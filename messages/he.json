@@ -2,12 +2,14 @@
   "common": {
     "appName": "מארגן טיולים",
     "tagline": "מתכננים טיולים ביחד — ציוד, מקומות ומשימות במקום אחד.",
-    "skipToContent": "דילוג לתוכן הראשי"
+    "skipToContent": "דילוג לתוכן הראשי",
+    "accountLink": "הגדרות החשבון של {name}"
   },
   "nav": {
     "label": "ניווט ראשי",
     "trips": "הטיולים שלי",
-    "settings": "הגדרות"
+    "settings": "הגדרות",
+    "account": "חשבון"
   },
   "home": {
     "title": "הטיולים שלי",
@@ -18,9 +20,120 @@
   "settings": {
     "title": "הגדרות",
     "languageTitle": "שפת הממשק",
-    "languageHint": "השינוי חל רק על הממשק שלך. תוכן שמשתתפים כתבו לעולם לא מתורגם."
+    "languageHint": "השינוי חל רק על הממשק שלך. תוכן שמשתתפים כתבו לעולם לא מתורגם.",
+    "profileTitle": "פרופיל",
+    "displayNameLabel": "שם תצוגה",
+    "displayNameHint": "השם שיוצג לאנשים שמתכננים איתך טיולים.",
+    "emailLabel": "אימייל",
+    "save": "שמירה",
+    "saving": "שומרים…",
+    "saved": "נשמר",
+    "photoLabel": "תמונת פרופיל",
+    "photoUpload": "העלאת תמונה",
+    "photoChange": "החלפת תמונה",
+    "photoRemove": "הסרת התמונה",
+    "photoUploading": "מעלים…",
+    "photoHint": "JPG‏, PNG או WebP. התמונה מוקטנת לריבוע קטן ופרטים פרטיים (כמו מיקום) מוסרים ממנה.",
+    "photoAlt": "תמונת הפרופיל של {name}",
+    "accountTitle": "חשבון",
+    "signOut": "התנתקות"
   },
   "language": {
     "switcherLabel": "שפת הממשק"
+  },
+  "auth": {
+    "emailLabel": "אימייל",
+    "passwordLabel": "סיסמה",
+    "newPasswordLabel": "סיסמה חדשה",
+    "confirmPasswordLabel": "אימות הסיסמה החדשה",
+    "passwordHint": "לפחות 8 תווים.",
+    "or": "או",
+    "continueWithGoogle": "המשך עם Google",
+    "signIn": {
+      "title": "התחברות",
+      "subtitle": "שמחים לראות אותך שוב במארגן טיולים.",
+      "submit": "התחברות",
+      "submitting": "מתחברים…",
+      "forgotPassword": "שכחת את הסיסמה?",
+      "noAccount": "חדש כאן?",
+      "createAccount": "יצירת חשבון"
+    },
+    "signUp": {
+      "title": "יצירת חשבון",
+      "subtitle": "מתכננים טיולים יחד עם חברים ובני משפחה.",
+      "submit": "יצירת חשבון",
+      "submitting": "יוצרים חשבון…",
+      "haveAccount": "כבר יש לך חשבון?",
+      "signInLink": "התחברות",
+      "checkEmailTitle": "בדקו את תיבת הדואר",
+      "checkEmailBody": "אם אפשר ליצור חשבון חדש עם הכתובת <bdi>{email}</bdi>, שלחנו אליה קישור לאישור. פתחו אותו כדי להשלים את ההרשמה."
+    },
+    "forgot": {
+      "title": "איפוס סיסמה",
+      "subtitle": "הזינו את כתובת האימייל ונשלח קישור לבחירת סיסמה חדשה.",
+      "submit": "שליחת קישור לאיפוס",
+      "submitting": "שולחים…",
+      "sentTitle": "בדקו את תיבת הדואר",
+      "sentBody": "אם קיים חשבון עבור <bdi>{email}</bdi>, שלחנו אליו קישור לאיפוס הסיסמה.",
+      "backToSignIn": "חזרה להתחברות"
+    },
+    "reset": {
+      "title": "בחירת סיסמה חדשה",
+      "submit": "עדכון הסיסמה",
+      "submitting": "מעדכנים…",
+      "doneTitle": "הסיסמה עודכנה",
+      "doneBody": "הסיסמה החדשה נשמרה, והמכשירים האחרים נותקו מהחשבון.",
+      "continue": "המשך למארגן טיולים",
+      "linkInvalidTitle": "תוקף הקישור פג",
+      "linkInvalidBody": "אפשר להשתמש בקישור לאיפוס סיסמה פעם אחת בלבד, ותוקפו מוגבל. בקשו קישור חדש.",
+      "requestNew": "בקשת קישור חדש"
+    },
+    "confirm": {
+      "title": "אישור כתובת האימייל",
+      "body": "לחצו על הכפתור כדי להשלים את אישור כתובת האימייל.",
+      "recoveryTitle": "איפוס סיסמה",
+      "recoveryBody": "לחצו על הכפתור כדי להמשיך לבחירת סיסמה חדשה.",
+      "submit": "המשך",
+      "submitting": "בודקים…"
+    },
+    "unconfirmed": {
+      "resend": "שליחה חוזרת של אימייל האישור",
+      "resent": "אם החשבון ממתין לאישור, שלחנו קישור חדש."
+    },
+    "errors": {
+      "invalidCredentials": "האימייל או הסיסמה שגויים.",
+      "emailNotConfirmed": "יש לאשר קודם את כתובת האימייל. הקישור נמצא בתיבת הדואר.",
+      "weakPassword": "בחרו סיסמה חזקה יותר: לפחות 8 תווים, ולא סיסמה נפוצה.",
+      "samePassword": "הסיסמה החדשה חייבת להיות שונה מהנוכחית.",
+      "rateLimited": "יותר מדי ניסיונות. המתינו כמה דקות ונסו שוב.",
+      "linkInvalid": "הקישור אינו תקין או שתוקפו פג. בקשו קישור חדש.",
+      "reauthenticationNeeded": "מטעמי אבטחה, יש להתחבר מחדש לפני שינוי הסיסמה.",
+      "oauthFailed": "ההתחברות עם Google לא הצליחה. נסו שוב.",
+      "unexpected": "משהו השתבש. נסו שוב."
+    },
+    "validation": {
+      "emailInvalid": "הזינו כתובת אימייל תקינה.",
+      "passwordRequired": "הזינו סיסמה.",
+      "passwordTooShort": "השתמשו בלפחות 8 תווים.",
+      "passwordTooLong": "השתמשו בעד 72 תווים.",
+      "passwordsDontMatch": "הסיסמאות אינן תואמות.",
+      "displayNameRequired": "הזינו שם.",
+      "displayNameTooLong": "השתמשו בעד 80 תווים."
+    }
+  },
+  "onboarding": {
+    "title": "ברוכים הבאים למארגן טיולים",
+    "subtitle": "שני פרטים קצרים לפני שמתחילים.",
+    "languageLabel": "שפת הממשק",
+    "languageHint": "אפשר לשנות זאת בכל עת בהגדרות. השינוי משפיע רק על המסכים שלך.",
+    "submit": "בואו נתחיל",
+    "submitting": "שומרים…"
+  },
+  "profile": {
+    "errors": {
+      "photoTooLarge": "בחרו תמונה קטנה מ־10MB.",
+      "photoType": "בחרו תמונה מסוג JPG‏, PNG או WebP.",
+      "photoFailed": "לא הצלחנו להעלות את התמונה. נסו שוב."
+    }
   }
 }

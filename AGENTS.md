@@ -24,6 +24,15 @@ milestone that has been explicitly approved.
 - Supabase clients: `@/lib/supabase/client` (browser) and `@/lib/supabase/server`
   (server). Never use the service-role key outside a `server-only` module.
 
+## Authentication
+
+- Identify the user on the server with `getCurrentUser()` / `getCurrentProfile()`
+  (`@/lib/auth/session`, verified via `getClaims()`); never trust `getSession()`.
+- Protected pages call `requireOnboardedProfile()`; the proxy redirect is only a convenience.
+- Redirect targets from user input go through `safeNextPath()`.
+- Auth responses must not reveal whether an account exists (sign-up, reset, resend).
+- Email links point at `SITE_URL` (configuration), never at request headers.
+
 ## Database (supabase/)
 
 - Every table in `public` must have RLS enabled and explicit GRANTs; nothing is
@@ -33,7 +42,9 @@ milestone that has been explicitly approved.
 - `SECURITY DEFINER` functions must `set search_path = ''`, use fully qualified
   names, and check `auth.uid()` and the caller's role first.
 - Views must be created `with (security_invoker = true)`.
-- Every migration ships with pgTAP tests in `supabase/tests/database/`.
+- Every migration ships with pgTAP tests in `supabase/tests/database/`, and
+  `npm run db:types` is re-run so `database.types.ts` matches the schema.
+- With explicit grants, remember `service_role` too when server-side admin code needs a table.
 
 ## Localization (English default, Hebrew RTL)
 

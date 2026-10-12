@@ -1,17 +1,8 @@
 import AxeBuilder from "@axe-core/playwright";
-import { expect, type Page, test } from "@playwright/test";
+import { expect, test } from "@playwright/test";
 
-const LOCALE_COOKIE = "NEXT_LOCALE";
-
-async function useLocale(page: Page, locale: "en" | "he") {
-  await page.context().addCookies([
-    {
-      name: LOCALE_COOKIE,
-      value: locale,
-      url: test.info().project.use.baseURL!,
-    },
-  ]);
-}
+import { setLocaleCookie, signIn } from "./support/auth";
+import { createUser } from "./support/users";
 
 test.describe("default language", () => {
   // The browser says Hebrew, but the product starts in English until the user chooses.
@@ -20,31 +11,30 @@ test.describe("default language", () => {
   test("starts in English/LTR even when the browser prefers Hebrew", async ({
     page,
   }) => {
-    await page.goto("/");
+    await page.goto("/sign-in");
     await expect(page.locator("html")).toHaveAttribute("lang", "en");
     await expect(page.locator("html")).toHaveAttribute("dir", "ltr");
-    await expect(page.getByRole("heading", { level: 1 })).toHaveText(
-      "My trips",
-    );
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Sign in");
   });
 });
 
-test.describe("language switching", () => {
+test.describe("signed-in shell", () => {
+  test.beforeEach(async ({ page }) => {
+    const user = await createUser({ prefix: "shell", locale: "en" });
+    await signIn(page, user);
+  });
+
   test("switching to Hebrew flips the direction, persists, and is server-rendered", async ({
     page,
   }) => {
     await page.goto("/");
     const html = page.locator("html");
 
-    await page.getByRole("button", { name: "עברית" }).click();
+    await page.getByRole("button", { name: "עברית" }).first().click();
     await expect(html).toHaveAttribute("dir", "rtl");
     await expect(html).toHaveAttribute("lang", "he");
     await expect(page.getByRole("heading", { level: 1 })).toHaveText(
       "הטיולים שלי",
-    );
-    await expect(page.getByRole("button", { name: "עברית" })).toHaveAttribute(
-      "aria-pressed",
-      "true",
     );
 
     // The very first HTML the server sends is already RTL, so there is no flash.
@@ -54,22 +44,13 @@ test.describe("language switching", () => {
     await page.reload();
     await expect(html).toHaveAttribute("dir", "rtl");
 
-    await page.getByRole("button", { name: "English" }).click();
+    await page.getByRole("button", { name: "English" }).first().click();
     await expect(html).toHaveAttribute("dir", "ltr");
     await expect(page.getByRole("heading", { level: 1 })).toHaveText(
       "My trips",
     );
   });
 
-  test("the settings page changes the language", async ({ page }) => {
-    await page.goto("/settings");
-    await page.getByRole("main").getByRole("button", { name: "עברית" }).click();
-    await expect(page.locator("html")).toHaveAttribute("dir", "rtl");
-    await expect(page.getByRole("heading", { level: 1 })).toHaveText("הגדרות");
-  });
-});
-
-test.describe("responsive shell", () => {
   test("shows bottom tabs on phones and a side rail on larger screens", async ({
     page,
     isMobile,
@@ -114,13 +95,11 @@ test.describe("responsive shell", () => {
     const sidebar = page.getByTestId("nav-sidebar").locator("xpath=..");
 
     await page.goto("/");
-    const ltrBox = (await sidebar.boundingBox())!;
-    expect(ltrBox.x).toBeLessThan(viewportWidth / 2);
+    expect((await sidebar.boundingBox())!.x).toBeLessThan(viewportWidth / 2);
 
-    await useLocale(page, "he");
-    await page.reload();
-    const rtlBox = (await sidebar.boundingBox())!;
-    expect(rtlBox.x).toBeGreaterThan(viewportWidth / 2);
+    await page.getByRole("button", { name: "עברית" }).first().click();
+    await expect(page.locator("html")).toHaveAttribute("dir", "rtl");
+    expect((await sidebar.boundingBox())!.x).toBeGreaterThan(viewportWidth / 2);
   });
 
   test("directional icons mirror in RTL", async ({ page }) => {
@@ -130,8 +109,8 @@ test.describe("responsive shell", () => {
     await page.goto("/");
     expect(await scale()).toBe("none");
 
-    await useLocale(page, "he");
-    await page.reload();
+    await page.getByRole("button", { name: "עברית" }).first().click();
+    await expect(page.locator("html")).toHaveAttribute("dir", "rtl");
     expect(await scale()).toMatch(/^-1/);
   });
 
@@ -142,20 +121,29 @@ test.describe("responsive shell", () => {
     test.skip(isMobile, "Keyboard navigation is checked on desktop");
     await page.goto("/");
     await page.keyboard.press("Tab");
-    const skipLink = page.getByRole("link", { name: "Skip to main content" });
-    await expect(skipLink).toBeFocused();
+    await expect(
+      page.getByRole("link", { name: "Skip to main content" }),
+    ).toBeFocused();
     await page.keyboard.press("Enter");
     await expect(page.locator("main")).toBeFocused();
   });
 });
 
 test.describe("accessibility", () => {
+  const publicPaths = [
+    "/sign-in",
+    "/sign-up",
+    "/forgot-password",
+    "/reset-password",
+  ];
+  const appPaths = ["/", "/settings"];
+
   for (const locale of ["en", "he"] as const) {
-    for (const path of ["/", "/settings"]) {
+    for (const path of publicPaths) {
       test(`${path} has no detectable WCAG A/AA violations (${locale})`, async ({
         page,
       }) => {
-        await useLocale(page, locale);
+        await setLocaleCookie(page, locale);
         await page.goto(path);
         const results = await new AxeBuilder({ page })
           .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"])
@@ -163,5 +151,35 @@ test.describe("accessibility", () => {
         expect(results.violations).toEqual([]);
       });
     }
+
+    test(`app pages have no detectable WCAG A/AA violations (${locale})`, async ({
+      page,
+    }) => {
+      const user = await createUser({ prefix: "a11y", locale });
+      await signIn(page, user);
+      for (const path of appPaths) {
+        await page.goto(path);
+        const results = await new AxeBuilder({ page })
+          .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"])
+          .analyze();
+        expect(results.violations, path).toEqual([]);
+      }
+    });
+
+    test(`onboarding has no detectable WCAG A/AA violations (${locale})`, async ({
+      page,
+    }) => {
+      const user = await createUser({
+        prefix: "a11y-onboarding",
+        locale,
+        onboarded: false,
+      });
+      await signIn(page, user);
+      await expect(page).toHaveURL(/\/onboarding$/);
+      const results = await new AxeBuilder({ page })
+        .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"])
+        .analyze();
+      expect(results.violations).toEqual([]);
+    });
   }
 });

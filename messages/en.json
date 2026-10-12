@@ -2,12 +2,14 @@
   "common": {
     "appName": "Trip Organizer",
     "tagline": "Plan trips together — equipment, places, and tasks in one place.",
-    "skipToContent": "Skip to main content"
+    "skipToContent": "Skip to main content",
+    "accountLink": "Account settings for {name}"
   },
   "nav": {
     "label": "Main navigation",
     "trips": "My trips",
-    "settings": "Settings"
+    "settings": "Settings",
+    "account": "Account"
   },
   "home": {
     "title": "My trips",
@@ -18,9 +20,120 @@
   "settings": {
     "title": "Settings",
     "languageTitle": "Interface language",
-    "languageHint": "This changes only your own interface. Content written by participants is never translated."
+    "languageHint": "This changes only your own interface. Content written by participants is never translated.",
+    "profileTitle": "Profile",
+    "displayNameLabel": "Display name",
+    "displayNameHint": "Shown to people you plan trips with.",
+    "emailLabel": "Email",
+    "save": "Save",
+    "saving": "Saving…",
+    "saved": "Saved",
+    "photoLabel": "Profile photo",
+    "photoUpload": "Upload photo",
+    "photoChange": "Change photo",
+    "photoRemove": "Remove photo",
+    "photoUploading": "Uploading…",
+    "photoHint": "JPG, PNG or WebP. It is resized to a small square and private details (such as location) are removed.",
+    "photoAlt": "Profile photo of {name}",
+    "accountTitle": "Account",
+    "signOut": "Sign out"
   },
   "language": {
     "switcherLabel": "Interface language"
+  },
+  "auth": {
+    "emailLabel": "Email",
+    "passwordLabel": "Password",
+    "newPasswordLabel": "New password",
+    "confirmPasswordLabel": "Confirm new password",
+    "passwordHint": "At least 8 characters.",
+    "or": "or",
+    "continueWithGoogle": "Continue with Google",
+    "signIn": {
+      "title": "Sign in",
+      "subtitle": "Welcome back to Trip Organizer.",
+      "submit": "Sign in",
+      "submitting": "Signing in…",
+      "forgotPassword": "Forgot your password?",
+      "noAccount": "New here?",
+      "createAccount": "Create an account"
+    },
+    "signUp": {
+      "title": "Create your account",
+      "subtitle": "Plan trips together with friends and family.",
+      "submit": "Create account",
+      "submitting": "Creating account…",
+      "haveAccount": "Already have an account?",
+      "signInLink": "Sign in",
+      "checkEmailTitle": "Check your email",
+      "checkEmailBody": "If <bdi>{email}</bdi> can be used for a new account, we sent it a confirmation link. Open it to finish signing up."
+    },
+    "forgot": {
+      "title": "Reset your password",
+      "subtitle": "Enter your email and we'll send you a link to choose a new password.",
+      "submit": "Send reset link",
+      "submitting": "Sending…",
+      "sentTitle": "Check your email",
+      "sentBody": "If an account exists for <bdi>{email}</bdi>, we sent it a link to reset the password.",
+      "backToSignIn": "Back to sign in"
+    },
+    "reset": {
+      "title": "Choose a new password",
+      "submit": "Update password",
+      "submitting": "Updating…",
+      "doneTitle": "Password updated",
+      "doneBody": "Your new password is saved, and other devices were signed out.",
+      "continue": "Continue to Trip Organizer",
+      "linkInvalidTitle": "This link has expired",
+      "linkInvalidBody": "Password reset links can be used once and expire after a while. Request a new one.",
+      "requestNew": "Request a new link"
+    },
+    "confirm": {
+      "title": "Confirm your email",
+      "body": "Press the button to finish confirming your email address.",
+      "recoveryTitle": "Reset your password",
+      "recoveryBody": "Press the button to continue to choosing a new password.",
+      "submit": "Continue",
+      "submitting": "Checking…"
+    },
+    "unconfirmed": {
+      "resend": "Resend confirmation email",
+      "resent": "If the account is waiting for confirmation, we sent a new link."
+    },
+    "errors": {
+      "invalidCredentials": "The email or password is incorrect.",
+      "emailNotConfirmed": "Please confirm your email address first. Check your inbox for the link.",
+      "weakPassword": "Choose a stronger password: at least 8 characters, not a common one.",
+      "samePassword": "The new password must be different from the current one.",
+      "rateLimited": "Too many attempts. Please wait a few minutes and try again.",
+      "linkInvalid": "This link is invalid or has expired. Please request a new one.",
+      "reauthenticationNeeded": "For your security, please sign in again before changing your password.",
+      "oauthFailed": "Signing in with Google didn't work. Please try again.",
+      "unexpected": "Something went wrong. Please try again."
+    },
+    "validation": {
+      "emailInvalid": "Enter a valid email address.",
+      "passwordRequired": "Enter your password.",
+      "passwordTooShort": "Use at least 8 characters.",
+      "passwordTooLong": "Use at most 72 characters.",
+      "passwordsDontMatch": "The passwords don't match.",
+      "displayNameRequired": "Enter a name.",
+      "displayNameTooLong": "Use at most 80 characters."
+    }
+  },
+  "onboarding": {
+    "title": "Welcome to Trip Organizer",
+    "subtitle": "Two quick details before you start.",
+    "languageLabel": "Interface language",
+    "languageHint": "You can change this any time in Settings. It only affects your own screens.",
+    "submit": "Get started",
+    "submitting": "Saving…"
+  },
+  "profile": {
+    "errors": {
+      "photoTooLarge": "Choose an image smaller than 10 MB.",
+      "photoType": "Choose a JPG, PNG or WebP image.",
+      "photoFailed": "The photo couldn't be uploaded. Please try again."
+    }
   }
 }

@@ -24,7 +24,7 @@ jobs:
       - run: npm run build
 
   e2e:
-    name: End-to-end (en/he × mobile/desktop)
+    name: End-to-end (auth, en/he × mobile/desktop)
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -34,6 +34,10 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npx playwright install --with-deps chromium
+      # Auth, database, storage and Mailpit (captured Auth emails) are needed;
+      # the remaining local services are skipped to keep CI fast.
+      - run: npx supabase start -x studio,edge-runtime,logflare,vector,supavisor,imgproxy,postgres-meta,realtime
+      - run: npm run env:local
       - run: npm run test:e2e
       - uses: actions/upload-artifact@v7
         if: failure()
