@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  redirectsSignedInUsers,
   isGuestOnlyPath,
   isProtectedPath,
   safeNextPath,
@@ -73,5 +74,21 @@ describe("signInPathFor", () => {
 
   it("omits next for the home page", () => {
     expect(signInPathFor("/")).toBe("/sign-in");
+  });
+});
+
+describe("redirectsSignedInUsers", () => {
+  it("keeps the session-ended sign-in page reachable with stale cookies", () => {
+    expect(redirectsSignedInUsers("/sign-in", "?reason=session-ended")).toBe(
+      false,
+    );
+    expect(redirectsSignedInUsers("/sign-in", "")).toBe(true);
+    expect(redirectsSignedInUsers("/sign-in", "?reason=password-changed")).toBe(
+      true,
+    );
+    expect(redirectsSignedInUsers("/sign-up", "?reason=session-ended")).toBe(
+      true,
+    );
+    expect(redirectsSignedInUsers("/settings", "")).toBe(false);
   });
 });

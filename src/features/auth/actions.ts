@@ -9,7 +9,11 @@ import {
   SIGN_IN_PATH,
 } from "@/domain/auth-routes";
 import { clearSessionCookies } from "@/lib/auth/clear-session";
-import { getCurrentUser } from "@/lib/auth/session";
+import {
+  getCurrentUser,
+  isSessionRevoked,
+  requireActiveUser,
+} from "@/lib/auth/session";
 import { syncLocaleAfterSignIn } from "@/lib/i18n/preference";
 import { siteUrl } from "@/lib/site-url";
 import { createIsolatedClient } from "@/lib/supabase/isolated";
@@ -227,6 +231,7 @@ export async function updatePassword(
   if (!(await getCurrentUser())) {
     return { status: "error", errorKey: "linkInvalid" };
   }
+  await requireActiveUser();
 
   const parsed = resetPasswordSchema.safeParse({
     password: text(formData, "password"),
@@ -244,8 +249,7 @@ export async function changePassword(
   _previous: AuthFormState,
   formData: FormData,
 ): Promise<AuthFormState> {
-  const user = await getCurrentUser();
-  if (!user) redirect(SIGN_IN_PATH);
+  const user = await requireActiveUser();
 
   const parsed = changePasswordSchema.safeParse({
     currentPassword: text(formData, "currentPassword"),
@@ -259,8 +263,18 @@ export async function changePassword(
     return { status: "error", errorKey: "samePassword" };
   }
 
+  // Brute-force protection: at most 5 failed attempts per account in 15 minutes
+  // (the check runs from our server, so Auth's per-IP limits cannot tell users apart).
+  const supabase = await createClient();
+  const { data: allowed, error: limitError } = await supabase.rpc(
+    "can_attempt_password_change",
+  );
+  if (limitError) return { status: "error", errorKey: "unexpected" };
+  if (!allowed) return { status: "error", errorKey: "rateLimited" };
+
   // Supabase Auth does not check a current password on update, so verify it here
   // with an isolated client (no cookies). Its temporary session is ended right away.
+  // The password is never logged or returned.
   const verifier = createIsolatedClient();
   const { error: verifyError } = await verifier.auth.signInWithPassword({
     email: user.email,
@@ -268,6 +282,9 @@ export async function changePassword(
   });
   if (verifyError) {
     const key = authErrorKey(verifyError);
+    if (key === "invalidCredentials") {
+      await supabase.rpc("record_failed_password_change");
+    }
     return {
       status: "error",
       errorKey: key === "invalidCredentials" ? "currentPasswordIncorrect" : key,
@@ -298,4 +315,12 @@ export async function signInWithGoogle(formData: FormData): Promise<void> {
     redirect(`${SIGN_IN_PATH}?error=oauth`);
   }
   redirect(data.url);
+}
+
+/**
+ * Called by the "session ended" sign-in page: removes this browser's cookies only
+ * if its session really was revoked, so a crafted link cannot sign anyone out.
+ */
+export async function clearStaleSession(): Promise<void> {
+  if (await isSessionRevoked()) await clearSessionCookies();
 }

@@ -2,8 +2,8 @@ import type { NextRequest } from "next/server";
 
 import {
   HOME_PATH,
-  isGuestOnlyPath,
   isProtectedPath,
+  redirectsSignedInUsers,
   signInPathFor,
 } from "@/domain/auth-routes";
 import { redirectWithCookies, updateSession } from "@/lib/supabase/proxy";
@@ -24,7 +24,7 @@ export async function proxy(request: NextRequest) {
       signInPathFor(`${pathname}${search}`),
     );
   }
-  if (isSignedIn && isGuestOnlyPath(pathname)) {
+  if (isSignedIn && redirectsSignedInUsers(pathname, search)) {
     return redirectWithCookies(request, response, HOME_PATH);
   }
   return response;

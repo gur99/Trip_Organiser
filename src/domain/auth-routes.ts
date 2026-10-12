@@ -6,8 +6,8 @@
 export const SIGN_IN_PATH = "/sign-in";
 export const HOME_PATH = "/";
 export const ONBOARDING_PATH = "/onboarding";
-/** Clears the cookies of a revoked session, then shows the sign-in page. */
-export const SESSION_ENDED_PATH = "/auth/session-ended";
+/** Sign-in page shown when a session was revoked (e.g. password changed elsewhere). */
+export const SESSION_ENDED_PATH = "/sign-in?reason=session-ended";
 
 /** Pages only for signed-out visitors; signed-in users are sent home. */
 const GUEST_ONLY_PATHS = ["/sign-in", "/sign-up", "/forgot-password"];
@@ -21,6 +21,23 @@ function matches(pathname: string, base: string) {
 
 export function isGuestOnlyPath(pathname: string): boolean {
   return GUEST_ONLY_PATHS.some((base) => matches(pathname, base));
+}
+
+/**
+ * Guest-only pages normally send signed-in users home. The "session ended" sign-in
+ * page must stay reachable: a revoked session still carries a validly signed token.
+ */
+export function redirectsSignedInUsers(
+  pathname: string,
+  search: string,
+): boolean {
+  if (
+    pathname === SIGN_IN_PATH &&
+    new URLSearchParams(search).get("reason") === "session-ended"
+  ) {
+    return false;
+  }
+  return isGuestOnlyPath(pathname);
 }
 
 export function isProtectedPath(pathname: string): boolean {

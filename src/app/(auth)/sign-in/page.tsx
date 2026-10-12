@@ -4,6 +4,7 @@ import { getTranslations } from "next-intl/server";
 
 import { FormAlert } from "@/components/forms/form-alert";
 import { AuthCard } from "@/features/auth/components/auth-card";
+import { ClearStaleSession } from "@/features/auth/components/clear-stale-session";
 import { GoogleButton } from "@/features/auth/components/google-button";
 import { SignInForm } from "@/features/auth/components/sign-in-form";
 
@@ -39,7 +40,10 @@ export default async function SignInPage({
         <FormAlert variant="success">{t("signIn.passwordChanged")}</FormAlert>
       ) : null}
       {reason === "session-ended" ? (
-        <FormAlert variant="success">{t("signIn.sessionEnded")}</FormAlert>
+        <>
+          <FormAlert variant="success">{t("signIn.sessionEnded")}</FormAlert>
+          <ClearStaleSession />
+        </>
       ) : null}
       {error === "oauth" ? (
         <FormAlert variant="error">{t("errors.oauthFailed")}</FormAlert>

@@ -17,11 +17,15 @@ export async function saveLocalePreference(
   userId: string,
   locale: Locale,
 ) {
-  const { error } = await supabase
+  const { data, error } = await supabase
     .from("profiles")
     .update({ preferred_locale: locale })
-    .eq("id", userId);
+    .eq("id", userId)
+    .select("id");
   if (error) throw error;
+  // No row: the session was revoked (RLS). Nothing is saved; the caller's page
+  // load will send the user to sign in again.
+  if (!data?.length) return;
 
   await supabase.auth.updateUser({ data: { locale } });
   await writeLocaleCookie(locale);

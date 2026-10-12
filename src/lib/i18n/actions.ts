@@ -1,7 +1,7 @@
 "use server";
 
 import { isLocale } from "@/domain/locale";
-import { getCurrentUser } from "@/lib/auth/session";
+import { getCurrentUser, requireActiveUser } from "@/lib/auth/session";
 import { createClient } from "@/lib/supabase/server";
 
 import { writeLocaleCookie } from "./locale-cookie";
@@ -17,8 +17,9 @@ export async function setLocale(locale: unknown): Promise<void> {
     throw new Error("Unsupported locale");
   }
 
-  const user = await getCurrentUser();
-  if (user) {
+  if (await getCurrentUser()) {
+    // Signed in: the session must still be active (redirects if it was revoked).
+    const user = await requireActiveUser();
     await saveLocalePreference(await createClient(), user.id, locale);
   } else {
     await writeLocaleCookie(locale);

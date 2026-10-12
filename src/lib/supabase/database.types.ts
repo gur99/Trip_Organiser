@@ -45,7 +45,14 @@ export type Database = {
       [_ in never]: never;
     };
     Functions: {
-      [_ in never]: never;
+      can_attempt_password_change: {
+        Args: Record<PropertyKey, never>;
+        Returns: boolean;
+      };
+      record_failed_password_change: {
+        Args: Record<PropertyKey, never>;
+        Returns: undefined;
+      };
     };
     Enums: {
       locale: "en" | "he";

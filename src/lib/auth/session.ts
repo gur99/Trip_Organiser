@@ -6,10 +6,13 @@ import { cache } from "react";
 import {
   ONBOARDING_PATH,
   SESSION_ENDED_PATH,
+  SIGN_IN_PATH,
   signInPathFor,
 } from "@/domain/auth-routes";
 import type { Locale } from "@/domain/locale";
 import { createClient } from "@/lib/supabase/server";
+
+import { clearSessionCookies } from "./clear-session";
 
 export interface CurrentUser {
   id: string;
@@ -68,6 +71,26 @@ export const getCurrentProfile = cache(async (): Promise<Profile | null> => {
  */
 export async function isSessionRevoked(): Promise<boolean> {
   return Boolean(await getCurrentUser()) && !(await getCurrentProfile());
+}
+
+/**
+ * For Server Actions (it may clear cookies) and other protected operations: a signed-in user whose
+ * session is still active. The token signature alone is not enough (a revoked
+ * session keeps a valid signature until it expires), so this also requires the
+ * profile to be visible through RLS, which checks the session. Redirects otherwise.
+ */
+export async function requireActiveUser(): Promise<
+  CurrentUser & { profile: Profile }
+> {
+  const user = await getCurrentUser();
+  if (!user) redirect(SIGN_IN_PATH);
+  const profile = await getCurrentProfile();
+  if (!profile) {
+    // Server Actions may change cookies: drop the dead session right away.
+    await clearSessionCookies();
+    redirect(SESSION_ENDED_PATH);
+  }
+  return { ...user, profile };
 }
 
 /** Use in protected layouts/pages: guarantees a signed-in, onboarded user. */

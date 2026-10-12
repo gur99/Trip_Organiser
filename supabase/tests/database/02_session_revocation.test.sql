@@ -2,7 +2,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 
-select plan(18);
+select plan(19);
 
 insert into auth.users (instance_id, id, aud, role, email, encrypted_password, created_at, updated_at)
 values
@@ -108,6 +108,17 @@ select is_empty(
       where schemaname in ('public', 'storage', 'realtime')
         and (coalesce(qual, '') ~ 'auth\.uid\(\)' or coalesce(with_check, '') ~ 'auth\.uid\(\)') $$,
   'no policy uses auth.uid() directly; policies must use private.current_user_id()');
+
+-- Performance guard: wrapped as (select private.current_user_id()), Postgres evaluates
+-- the session lookup once per query (an InitPlan) instead of once per row.
+select is_empty(
+  $$ select schemaname || '.' || tablename || ': ' || policyname
+       from pg_policies
+      where schemaname in ('public', 'storage', 'realtime')
+        and regexp_replace(coalesce(qual, '') || ' ' || coalesce(with_check, ''),
+                           'SELECT private\.current_user_id\(\)', '', 'g')
+            ~ 'private\.current_user_id\(\)' $$,
+  'every policy wraps current_user_id() in a sub-select (evaluated once per query)');
 
 select ok(not has_function_privilege('anon', 'private.current_user_id()', 'EXECUTE'),
   'anonymous visitors cannot call current_user_id()');

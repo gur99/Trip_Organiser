@@ -14,7 +14,7 @@ import {
   type SupabaseClient,
 } from "@supabase/supabase-js";
 import postgres from "postgres";
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 
 for (const file of [".env.local", ".env.e2e.local"]) {
   if (existsSync(file)) process.loadEnvFile(file);
@@ -420,5 +420,63 @@ describe("failed password changes revoke nothing", () => {
       .update({ display_name: "Renamed" })
       .eq("id", account.id);
     expect(await readsProfile(device.session.access_token)).toBe(true);
+  });
+});
+
+describe("Realtime broadcast cannot carry client-supplied data", () => {
+  /** Joins the user's private channel and records broadcast messages it receives. */
+  async function listen(token: string, userId: string) {
+    const client = freshClient();
+    await client.realtime.setAuth(token);
+    const received: unknown[] = [];
+    const channel = client.channel(`user:${userId}`, {
+      config: { private: true },
+    });
+    await new Promise<void>((resolve, reject) => {
+      channel
+        .on("broadcast", { event: "note" }, (message) =>
+          received.push(message.payload),
+        )
+        .subscribe((state) => {
+          if (state === "SUBSCRIBED") resolve();
+          else reject(new Error(state));
+        });
+    });
+    return { client, channel, received };
+  }
+
+  it("signed-in users cannot publish to private channels (no insert policy)", async () => {
+    const account = await createAccount();
+    const listener = await listen(
+      (await signInDevice(account.email)).session.access_token,
+      account.id,
+    );
+    const sender = await listen(
+      (await signInDevice(account.email)).session.access_token,
+      account.id,
+    );
+
+    // Without acknowledgements, send() only reports that the message left the client.
+    await sender.channel.send({
+      type: "broadcast",
+      event: "note",
+      payload: { secret: "from a client" },
+    });
+    await sleep(2000);
+    expect(listener.received).toEqual([]);
+
+    // Control: the listener does receive messages the server is allowed to send.
+    await admin
+      .channel(`user:${account.id}`, { config: { private: true } })
+      .httpSend("note", { from: "server" });
+    await vi.waitFor(
+      () => expect(listener.received).toEqual([{ from: "server" }]),
+      {
+        timeout: 5000,
+      },
+    );
+
+    await listener.client.removeAllChannels();
+    await sender.client.removeAllChannels();
   });
 });

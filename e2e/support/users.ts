@@ -75,3 +75,15 @@ export async function findUserIdByEmail(email: string): Promise<string> {
   if (!user) throw new Error(`No user ${email}`);
   return user.id;
 }
+
+/** Simulates a password change made elsewhere: every session of the user is revoked. */
+export async function changePasswordElsewhere(
+  userId: string,
+  password = "Changed-elsewhere-7!",
+) {
+  const { error } = await admin().auth.admin.updateUserById(userId, {
+    password,
+  });
+  if (error) throw error;
+  return password;
+}

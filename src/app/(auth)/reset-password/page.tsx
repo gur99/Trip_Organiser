@@ -5,7 +5,7 @@ import { getTranslations } from "next-intl/server";
 import { Button } from "@/components/ui/button";
 import { AuthCard } from "@/features/auth/components/auth-card";
 import { ResetPasswordForm } from "@/features/auth/components/reset-password-form";
-import { getCurrentUser } from "@/lib/auth/session";
+import { getCurrentProfile } from "@/lib/auth/session";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("auth.reset");
@@ -15,9 +15,11 @@ export async function generateMetadata(): Promise<Metadata> {
 /** Reached from the recovery email (which signs the user in) or while signed in. */
 export default async function ResetPasswordPage() {
   const t = await getTranslations("auth.reset");
-  const user = await getCurrentUser();
+  // The profile is only visible to an active session (RLS), so a revoked or
+  // missing session shows the "link expired" message instead of the form.
+  const profile = await getCurrentProfile();
 
-  if (!user) {
+  if (!profile) {
     return (
       <AuthCard title={t("linkInvalidTitle")} subtitle={t("linkInvalidBody")}>
         <Button asChild size="lg" className="h-11">

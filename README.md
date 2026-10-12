@@ -53,6 +53,8 @@ e2e/                 # Playwright specs
 
 ## Authentication
 
+See [docs/security.md](docs/security.md) for the security model and known limitations.
+
 - Email + password with email confirmation and password reset (Supabase Auth).
   Locally, every email is captured by Mailpit at http://127.0.0.1:54324.
 - Auth emails are localized (`supabase/templates/`); they use the user's saved language.
