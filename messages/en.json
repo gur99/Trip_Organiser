@@ -1,0 +1,26 @@
+{
+  "common": {
+    "appName": "Trip Organizer",
+    "tagline": "Plan trips together — equipment, places, and tasks in one place.",
+    "skipToContent": "Skip to main content"
+  },
+  "nav": {
+    "label": "Main navigation",
+    "trips": "My trips",
+    "settings": "Settings"
+  },
+  "home": {
+    "title": "My trips",
+    "emptyTitle": "No trips yet",
+    "emptyBody": "Trips you plan with friends and family will appear here.",
+    "languageLink": "Choose your language"
+  },
+  "settings": {
+    "title": "Settings",
+    "languageTitle": "Interface language",
+    "languageHint": "This changes only your own interface. Content written by participants is never translated."
+  },
+  "language": {
+    "switcherLabel": "Interface language"
+  }
+}

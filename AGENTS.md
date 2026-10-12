@@ -1,0 +1,49 @@
+<!-- BEGIN:nextjs-agent-rules -->
+
+## This is NOT the Next.js you know
+
+This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` (resolved from this file's directory; in monorepos the `next` package may not be visible from the repo root) before writing any code. Heed deprecation notices.
+
+This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
+
+<!-- END:nextjs-agent-rules -->
+
+# Trip Organizer — project conventions
+
+The full architecture and roadmap live in the approved plan (v5). Work only on the
+milestone that has been explicitly approved.
+
+## Architecture
+
+- Authorization and data invariants live in Postgres (RLS, constraints, triggers,
+  small RPCs). The UI may hide actions, but it never enforces security.
+- `src/domain/` is pure TypeScript (no React/Next imports) so it can be shared
+  with a future native client. Put business rules (progress, dates, locale) there.
+- Feature code goes in `src/features/<domain>/` (`api.ts`, `queries.ts`,
+  `schemas.ts`, `components/`). Personal and group equipment are separate modules.
+- Supabase clients: `@/lib/supabase/client` (browser) and `@/lib/supabase/server`
+  (server). Never use the service-role key outside a `server-only` module.
+
+## Database (supabase/)
+
+- Every table in `public` must have RLS enabled and explicit GRANTs; nothing is
+  exposed by default (`auto_expose_new_tables = false` plus default-privilege
+  revokes in the foundation migration).
+- Helper functions used by policies go in the `private` schema (not exposed by the API).
+- `SECURITY DEFINER` functions must `set search_path = ''`, use fully qualified
+  names, and check `auth.uid()` and the caller's role first.
+- Views must be created `with (security_invoker = true)`.
+- Every migration ships with pgTAP tests in `supabase/tests/database/`.
+
+## Localization (English default, Hebrew RTL)
+
+- No hard-coded UI strings: add keys to both `messages/en.json` and `messages/he.json`
+  (`npm run check:i18n` enforces parity and matching ICU arguments).
+- Use logical Tailwind utilities only (`ms-/me-/ps-/pe-/start-/end-/text-start`);
+  `npm run check:css` rejects physical left/right utilities.
+- Mirror directional icons with `rtl:-scale-x-100`; never mirror maps, photos or coordinates.
+- Render user-authored text with `dir="auto"`; it is never translated.
+
+## Before finishing a change
+
+`npm run check`, `npm run test:e2e`, and `npm run db:test` (with `npm run db:start` running).
