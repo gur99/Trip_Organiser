@@ -162,7 +162,7 @@ site_url = "http://localhost:3000"
 # The public URL that Auth serves on. Defaults to the API external URL with `/auth/v1` appended.
 # external_url = ""
 # A list of *exact* URLs that auth providers are permitted to redirect to post authentication.
-additional_redirect_urls = ["http://localhost:3000/**", "http://127.0.0.1:3000/**"]
+additional_redirect_urls = ["http://localhost:3000/**", "http://127.0.0.1:3000/**", "http://localhost:3100/**"]
 # How long tokens are valid for, in seconds. Defaults to 3600 (1 hour), maximum 604,800 (1 week).
 jwt_expiry = 3600
 # JWT issuer URL. If not set, defaults to auth.external_url.
@@ -206,9 +206,10 @@ anonymous_users = 30
 # Number of sessions that can be refreshed in a 5 minute interval per IP address.
 token_refresh = 150
 # Number of sign up and sign-in requests that can be made in a 5 minute interval per IP address (excludes anonymous users).
-sign_in_sign_ups = 30
+# Raised for the local E2E suite only; hosted projects keep their own (lower) limits.
+sign_in_sign_ups = 1000
 # Number of OTP / Magic link verifications that can be made in a 5 minute interval per IP address.
-token_verifications = 30
+token_verifications = 1000
 # Number of Web3 logins that can be made in a 5 minute interval per IP address.
 web3 = 30
 
@@ -249,6 +250,20 @@ otp_expiry = 3600
 # [auth.email.template.invite]
 # subject = "You have been invited"
 # content_path = "./supabase/templates/invite.html"
+
+# Trip Organizer: localized templates branch on the user's saved locale (user metadata).
+[auth.email.template.confirmation]
+subject = "{{ if eq .Data.locale \"he\" }}אישור כתובת האימייל · מארגן טיולים{{ else }}Confirm your email · Trip Organizer{{ end }}"
+content_path = "./supabase/templates/confirmation.html"
+
+[auth.email.template.recovery]
+subject = "{{ if eq .Data.locale \"he\" }}איפוס סיסמה · מארגן טיולים{{ else }}Reset your password · Trip Organizer{{ end }}"
+content_path = "./supabase/templates/recovery.html"
+
+[auth.email.notification.password_changed]
+enabled = true
+subject = "{{ if eq .Data.locale \"he\" }}הסיסמה שלך שונתה · מארגן טיולים{{ else }}Your password was changed · Trip Organizer{{ end }}"
+content_path = "./supabase/templates/password-changed.html"
 
 # Uncomment to customize notification email template
 # [auth.email.notification.password_changed]
@@ -321,6 +336,16 @@ max_frequency = "5s"
 # Use an external OAuth provider. The full list of providers are: `apple`, `azure`, `bitbucket`,
 # `discord`, `facebook`, `github`, `gitlab`, `google`, `keycloak`, `linkedin_oidc`, `notion`, `twitch`,
 # `twitter`, `x`, `slack`, `spotify`, `workos`, `zoom`.
+# Trip Organizer: Google sign-in. Disabled until OAuth credentials exist.
+# To enable locally: create a Google OAuth client (redirect URI
+# http://127.0.0.1:54321/auth/v1/callback), set enabled = true, put the client id below,
+# export SUPABASE_AUTH_EXTERNAL_GOOGLE_SECRET, and set NEXT_PUBLIC_AUTH_GOOGLE_ENABLED=true.
+[auth.external.google]
+enabled = false
+client_id = ""
+secret = "env(SUPABASE_AUTH_EXTERNAL_GOOGLE_SECRET)"
+skip_nonce_check = true
+
 [auth.external.apple]
 enabled = false
 client_id = ""
