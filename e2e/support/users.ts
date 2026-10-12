@@ -31,6 +31,8 @@ export async function createUser(
     displayName?: string;
     locale?: "en" | "he" | null;
     onboarded?: boolean;
+    /** false creates an account that still awaits email confirmation (no email is sent). */
+    confirmed?: boolean;
   } = {},
 ): Promise<TestUser> {
   const email = uniqueEmail(options.prefix ?? "user");
@@ -38,7 +40,7 @@ export async function createUser(
   const { data, error } = await admin().auth.admin.createUser({
     email,
     password: TEST_PASSWORD,
-    email_confirm: true,
+    email_confirm: options.confirmed ?? true,
     user_metadata: {
       display_name: displayName,
       ...(options.locale ? { locale: options.locale } : {}),

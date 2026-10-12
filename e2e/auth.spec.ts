@@ -97,16 +97,11 @@ test.describe("sign-up and email confirmation @desktop-only", () => {
   test("an unconfirmed account cannot sign in and can request a new link", async ({
     page,
   }) => {
-    const email = uniqueEmail("unconfirmed");
-    await page.goto("/sign-up");
-    await page.getByLabel("Email").fill(email);
-    await page.getByLabel("Password").fill(TEST_PASSWORD);
-    await page.getByRole("button", { name: "Create account" }).click();
-    await waitForEmail(email);
+    const user = await createUser({ prefix: "unconfirmed", confirmed: false });
 
     await page.goto("/sign-in");
-    await page.getByLabel("Email").fill(email);
-    await page.getByLabel("Password").fill(TEST_PASSWORD);
+    await page.getByLabel("Email").fill(user.email);
+    await page.getByLabel("Password").fill(user.password);
     await page.getByRole("button", { name: "Sign in" }).click();
     await expect(formAlert(page)).toContainText(
       "confirm your email address first",
@@ -115,8 +110,18 @@ test.describe("sign-up and email confirmation @desktop-only", () => {
     await page
       .getByRole("button", { name: "Resend confirmation email" })
       .click();
-    await expect(page.getByRole("status")).toContainText("we sent a new link");
-    await waitForEmail(email, { count: 2 });
+    await expect(formAlert(page).last()).toHaveText(
+      "If the account is waiting for confirmation, we sent a new link.",
+    );
+    await waitForEmail(user.email);
+
+    // Asking again right away is throttled by Auth, and the user is told so.
+    await page
+      .getByRole("button", { name: "Resend confirmation email" })
+      .click();
+    await expect(formAlert(page).last()).toHaveText(
+      "Too many attempts. Please wait a few minutes and try again.",
+    );
   });
 
   test("signing up with an existing address looks the same (no account enumeration)", async ({
@@ -295,8 +300,16 @@ test.describe("language preference", () => {
 });
 
 test.describe("password reset @desktop-only", () => {
-  test("resets the password through the emailed link", async ({ page }) => {
+  test("resets the password through the emailed link and signs out every device", async ({
+    page,
+    browser,
+  }) => {
     const user = await createUser({ prefix: "reset", locale: "he" });
+
+    // Another device is signed in before the reset.
+    const otherDevice = await browser.newContext();
+    const otherPage = await otherDevice.newPage();
+    await signIn(otherPage, user);
 
     await setLocaleCookie(page, "he");
     await page.goto("/forgot-password");
@@ -320,19 +333,27 @@ test.describe("password reset @desktop-only", () => {
     await page.getByLabel("סיסמה חדשה", { exact: true }).fill(newPassword);
     await page.getByLabel("אימות הסיסמה החדשה").fill(newPassword);
     await page.getByRole("button", { name: "עדכון הסיסמה" }).click();
-    await expect(page.getByRole("status")).toContainText("הסיסמה עודכנה");
+
+    // This device is signed out too, with a clear explanation.
+    await expect(page).toHaveURL(/\/sign-in\?reason=password-changed$/);
+    await expect(formAlert(page)).toContainText("נותק בכל המכשירים");
+    await page.goto("/");
+    await expect(page).toHaveURL(/\/sign-in$/);
+
+    // The other device is rejected on its next request.
+    await otherPage.goto("/settings");
+    await expect(otherPage).toHaveURL(/\/sign-in\?reason=session-ended$/);
+    await otherDevice.close();
 
     // A "password changed" security notice is sent in the user's language.
     const notice = await waitForEmail(user.email, { count: 2 });
     expect(notice.subject).toBe("הסיסמה שלך שונתה · מארגן טיולים");
 
     // The old password no longer works; the new one does.
-    await page.context().clearCookies();
-    await page.goto("/sign-in");
-    await page.getByLabel("Email").fill(user.email);
-    await page.getByLabel("Password").fill(user.password);
-    await page.getByRole("button", { name: "Sign in" }).click();
-    await expect(formAlert(page)).toBeVisible();
+    await page.getByLabel("אימייל").fill(user.email);
+    await page.getByLabel("סיסמה").fill(user.password);
+    await page.getByRole("button", { name: "התחברות" }).click();
+    await expect(formAlert(page)).toContainText("האימייל או הסיסמה שגויים");
     await signIn(page, { email: user.email, password: newPassword });
   });
 

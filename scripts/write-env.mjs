@@ -7,7 +7,13 @@
 import { readFileSync, writeFileSync } from "node:fs";
 
 const status = JSON.parse(readFileSync(0, "utf8"));
-for (const key of ["API_URL", "PUBLISHABLE_KEY", "SECRET_KEY", "MAILPIT_URL"]) {
+for (const key of [
+  "API_URL",
+  "PUBLISHABLE_KEY",
+  "SECRET_KEY",
+  "MAILPIT_URL",
+  "DB_URL",
+]) {
   if (!status[key]) throw new Error(`supabase status is missing ${key}`);
 }
 
@@ -29,6 +35,7 @@ writeFileSync(
     `SUPABASE_URL=${status.API_URL}`,
     `SUPABASE_SECRET_KEY=${status.SECRET_KEY}`,
     `MAILPIT_URL=${status.MAILPIT_URL}`,
+    `DB_URL=${status.DB_URL}`,
     "",
   ].join("\n"),
 );

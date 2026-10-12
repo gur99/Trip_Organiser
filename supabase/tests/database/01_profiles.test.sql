@@ -18,10 +18,16 @@ values
    'authenticated', 'authenticated', 'carol@example.test',
    '{"locale": "fr"}', now(), now());
 
-create function pg_temp.act_as(user_id uuid) returns void language sql as $$
-  select set_config('request.jwt.claims',
-    json_build_object('sub', user_id, 'role', 'authenticated')::text, true);
-  set local role authenticated;
+-- Acts as a user with a live session (the session id is in the token, as Auth issues it).
+create function pg_temp.act_as(user_id uuid) returns void language plpgsql as $$
+declare
+  sid uuid := gen_random_uuid();
+begin
+  insert into auth.sessions (id, user_id, created_at, updated_at) values (sid, user_id, now(), now());
+  perform set_config('request.jwt.claims',
+    json_build_object('sub', user_id, 'role', 'authenticated', 'session_id', sid)::text, true);
+  execute 'set local role authenticated';
+end;
 $$;
 
 -- Signup trigger ---------------------------------------------------------------
