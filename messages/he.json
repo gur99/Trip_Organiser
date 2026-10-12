@@ -36,7 +36,11 @@
     "photoHint": "JPG‏, PNG או WebP. התמונה מוקטנת לריבוע קטן ופרטים פרטיים (כמו מיקום) מוסרים ממנה.",
     "photoAlt": "תמונת הפרופיל של {name}",
     "accountTitle": "חשבון",
-    "signOut": "התנתקות"
+    "signOut": "התנתקות",
+    "passwordTitle": "סיסמה",
+    "passwordHint": "שינוי הסיסמה מנתק את החשבון בכל המכשירים, כולל המכשיר הזה.",
+    "changePassword": "שינוי הסיסמה",
+    "changingPassword": "משנים את הסיסמה…"
   },
   "language": {
     "switcherLabel": "שפת הממשק"
@@ -56,7 +60,9 @@
       "submitting": "מתחברים…",
       "forgotPassword": "שכחת את הסיסמה?",
       "noAccount": "חדש כאן?",
-      "createAccount": "יצירת חשבון"
+      "createAccount": "יצירת חשבון",
+      "sessionEnded": "החיבור שלך הסתיים, למשל בגלל שהסיסמה שונתה. יש להתחבר מחדש.",
+      "passwordChanged": "הסיסמה שונתה והחשבון נותק בכל המכשירים, כולל המכשיר הזה. התחברו עם הסיסמה החדשה."
     },
     "signUp": {
       "title": "יצירת חשבון",
@@ -81,9 +87,6 @@
       "title": "בחירת סיסמה חדשה",
       "submit": "עדכון הסיסמה",
       "submitting": "מעדכנים…",
-      "doneTitle": "הסיסמה עודכנה",
-      "doneBody": "הסיסמה החדשה נשמרה, והמכשירים האחרים נותקו מהחשבון.",
-      "continue": "המשך למארגן טיולים",
       "linkInvalidTitle": "תוקף הקישור פג",
       "linkInvalidBody": "אפשר להשתמש בקישור לאיפוס סיסמה פעם אחת בלבד, ותוקפו מוגבל. בקשו קישור חדש.",
       "requestNew": "בקשת קישור חדש"
@@ -109,7 +112,9 @@
       "linkInvalid": "הקישור אינו תקין או שתוקפו פג. בקשו קישור חדש.",
       "reauthenticationNeeded": "מטעמי אבטחה, יש להתחבר מחדש לפני שינוי הסיסמה.",
       "oauthFailed": "ההתחברות עם Google לא הצליחה. נסו שוב.",
-      "unexpected": "משהו השתבש. נסו שוב."
+      "unexpected": "משהו השתבש. נסו שוב.",
+      "currentPasswordIncorrect": "הסיסמה הנוכחית שגויה.",
+      "revocationUnconfirmed": "הסיסמה שונתה, אבל לא הצלחנו לוודא שכל המכשירים נותקו. התחברו מחדש ושנו את הסיסמה פעם נוספת."
     },
     "validation": {
       "emailInvalid": "הזינו כתובת אימייל תקינה.",
@@ -119,7 +124,8 @@
       "passwordsDontMatch": "הסיסמאות אינן תואמות.",
       "displayNameRequired": "הזינו שם.",
       "displayNameTooLong": "השתמשו בעד 80 תווים."
-    }
+    },
+    "currentPasswordLabel": "סיסמה נוכחית"
   },
   "onboarding": {
     "title": "ברוכים הבאים למארגן טיולים",

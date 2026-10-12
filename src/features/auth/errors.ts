@@ -8,6 +8,8 @@ export type AuthErrorKey =
   | "linkInvalid"
   | "reauthenticationNeeded"
   | "oauthFailed"
+  | "currentPasswordIncorrect"
+  | "revocationUnconfirmed"
   | "unexpected";
 
 const BY_CODE: Record<string, AuthErrorKey> = {
@@ -22,6 +24,7 @@ const BY_CODE: Record<string, AuthErrorKey> = {
   flow_state_not_found: "linkInvalid",
   bad_code_verifier: "linkInvalid",
   reauthentication_needed: "reauthenticationNeeded",
+  session_not_found: "linkInvalid",
 };
 
 /**

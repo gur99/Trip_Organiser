@@ -3,7 +3,11 @@ import "server-only";
 import { redirect } from "next/navigation";
 import { cache } from "react";
 
-import { ONBOARDING_PATH, signInPathFor } from "@/domain/auth-routes";
+import {
+  ONBOARDING_PATH,
+  SESSION_ENDED_PATH,
+  signInPathFor,
+} from "@/domain/auth-routes";
 import type { Locale } from "@/domain/locale";
 import { createClient } from "@/lib/supabase/server";
 
@@ -58,10 +62,24 @@ export const getCurrentProfile = cache(async (): Promise<Profile | null> => {
   };
 });
 
+/**
+ * True when the browser holds a correctly signed token but its session was revoked
+ * (for example after a password change on any device). RLS then hides the profile.
+ */
+export async function isSessionRevoked(): Promise<boolean> {
+  return Boolean(await getCurrentUser()) && !(await getCurrentProfile());
+}
+
 /** Use in protected layouts/pages: guarantees a signed-in, onboarded user. */
 export async function requireOnboardedProfile(currentPath: string) {
   const profile = await getCurrentProfile();
-  if (!profile) redirect(signInPathFor(currentPath));
+  if (!profile) {
+    redirect(
+      (await getCurrentUser())
+        ? SESSION_ENDED_PATH
+        : signInPathFor(currentPath),
+    );
+  }
   if (!profile.onboarded) redirect(ONBOARDING_PATH);
   return profile;
 }

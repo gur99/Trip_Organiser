@@ -16,7 +16,7 @@ export default async function SignInPage({
   searchParams,
 }: PageProps<"/sign-in">) {
   const t = await getTranslations("auth");
-  const { next, error } = await searchParams;
+  const { next, error, reason } = await searchParams;
   const nextPath = typeof next === "string" ? next : undefined;
 
   return (
@@ -35,6 +35,12 @@ export default async function SignInPage({
         </>
       }
     >
+      {reason === "password-changed" ? (
+        <FormAlert variant="success">{t("signIn.passwordChanged")}</FormAlert>
+      ) : null}
+      {reason === "session-ended" ? (
+        <FormAlert variant="success">{t("signIn.sessionEnded")}</FormAlert>
+      ) : null}
       {error === "oauth" ? (
         <FormAlert variant="error">{t("errors.oauthFailed")}</FormAlert>
       ) : null}

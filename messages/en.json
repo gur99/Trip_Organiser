@@ -36,7 +36,11 @@
     "photoHint": "JPG, PNG or WebP. It is resized to a small square and private details (such as location) are removed.",
     "photoAlt": "Profile photo of {name}",
     "accountTitle": "Account",
-    "signOut": "Sign out"
+    "signOut": "Sign out",
+    "passwordTitle": "Password",
+    "passwordHint": "Changing your password signs you out on all devices, including this one.",
+    "changePassword": "Change password",
+    "changingPassword": "Changing password…"
   },
   "language": {
     "switcherLabel": "Interface language"
@@ -56,7 +60,9 @@
       "submitting": "Signing in…",
       "forgotPassword": "Forgot your password?",
       "noAccount": "New here?",
-      "createAccount": "Create an account"
+      "createAccount": "Create an account",
+      "sessionEnded": "Your session ended, for example because your password was changed. Please sign in again.",
+      "passwordChanged": "Your password was changed and you were signed out on all devices, including this one. Sign in with your new password."
     },
     "signUp": {
       "title": "Create your account",
@@ -81,9 +87,6 @@
       "title": "Choose a new password",
       "submit": "Update password",
       "submitting": "Updating…",
-      "doneTitle": "Password updated",
-      "doneBody": "Your new password is saved, and other devices were signed out.",
-      "continue": "Continue to Trip Organizer",
       "linkInvalidTitle": "This link has expired",
       "linkInvalidBody": "Password reset links can be used once and expire after a while. Request a new one.",
       "requestNew": "Request a new link"
@@ -109,7 +112,9 @@
       "linkInvalid": "This link is invalid or has expired. Please request a new one.",
       "reauthenticationNeeded": "For your security, please sign in again before changing your password.",
       "oauthFailed": "Signing in with Google didn't work. Please try again.",
-      "unexpected": "Something went wrong. Please try again."
+      "unexpected": "Something went wrong. Please try again.",
+      "currentPasswordIncorrect": "Your current password is incorrect.",
+      "revocationUnconfirmed": "Your password was changed, but we couldn't confirm that all devices were signed out. Please sign in again and change your password once more."
     },
     "validation": {
       "emailInvalid": "Enter a valid email address.",
@@ -119,7 +124,8 @@
       "passwordsDontMatch": "The passwords don't match.",
       "displayNameRequired": "Enter a name.",
       "displayNameTooLong": "Use at most 80 characters."
-    }
+    },
+    "currentPasswordLabel": "Current password"
   },
   "onboarding": {
     "title": "Welcome to Trip Organizer",

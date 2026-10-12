@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 
 import { LanguageSwitcher } from "@/components/i18n/language-switcher";
+import { ChangePasswordForm } from "@/features/auth/components/change-password-form";
 import { SignOutButton } from "@/features/auth/components/sign-out-button";
 import { AvatarUploader } from "@/features/profile/components/avatar-uploader";
 import { DisplayNameForm } from "@/features/profile/components/display-name-form";
@@ -69,6 +70,10 @@ export default async function SettingsPage() {
       <Section id="settings-language" title={t("languageTitle")}>
         <LanguageSwitcher className="self-start" />
         <p className="text-sm text-muted-foreground">{t("languageHint")}</p>
+      </Section>
+
+      <Section id="settings-password" title={t("passwordTitle")}>
+        <ChangePasswordForm />
       </Section>
 
       <Section id="settings-account" title={t("accountTitle")}>

@@ -2,10 +2,14 @@ import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 
-import { HOME_PATH, signInPathFor } from "@/domain/auth-routes";
+import {
+  HOME_PATH,
+  SESSION_ENDED_PATH,
+  signInPathFor,
+} from "@/domain/auth-routes";
 import { AuthCard } from "@/features/auth/components/auth-card";
 import { OnboardingForm } from "@/features/profile/components/onboarding-form";
-import { getCurrentProfile } from "@/lib/auth/session";
+import { getCurrentProfile, getCurrentUser } from "@/lib/auth/session";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("onboarding");
@@ -15,7 +19,13 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function OnboardingPage() {
   const profile = await getCurrentProfile();
-  if (!profile) redirect(signInPathFor("/onboarding"));
+  if (!profile) {
+    redirect(
+      (await getCurrentUser())
+        ? SESSION_ENDED_PATH
+        : signInPathFor("/onboarding"),
+    );
+  }
   if (profile.onboarded) redirect(HOME_PATH);
 
   const t = await getTranslations("onboarding");

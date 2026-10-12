@@ -31,6 +31,8 @@ milestone that has been explicitly approved.
 - Protected pages call `requireOnboardedProfile()`; the proxy redirect is only a convenience.
 - Redirect targets from user input go through `safeNextPath()`.
 - Auth responses must not reveal whether an account exists (sign-up, reset, resend).
+- Changing/resetting a password revokes every session (database trigger) and the app
+  verifies the revocation before telling the user; keep it that way.
 - Email links point at `SITE_URL` (configuration), never at request headers.
 
 ## Database (supabase/)
@@ -39,6 +41,12 @@ milestone that has been explicitly approved.
   exposed by default (`auto_expose_new_tables = false` plus default-privilege
   revokes in the foundation migration).
 - Helper functions used by policies go in the `private` schema (not exposed by the API).
+- **Policies identify the user with `(select private.current_user_id())`, never
+  `auth.uid()`.** It returns the user only while their session exists, so a password
+  change revokes access immediately (pgTAP fails the build otherwise).
+- Never send confidential data over Realtime broadcast/presence: an already-joined
+  channel keeps receiving until the token expires. Use `postgres_changes` (RLS is
+  checked per event) to signal changes, then refetch through RLS.
 - `SECURITY DEFINER` functions must `set search_path = ''`, use fully qualified
   names, and check `auth.uid()` and the caller's role first.
 - Views must be created `with (security_invoker = true)`.

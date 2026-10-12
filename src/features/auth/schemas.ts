@@ -38,6 +38,17 @@ export const resetPasswordSchema = z
     path: ["confirmPassword"],
   });
 
+export const changePasswordSchema = z
+  .object({
+    currentPassword: z.string().min(1, { error: "passwordRequired" }),
+    password: newPassword,
+    confirmPassword: z.string(),
+  })
+  .refine((value) => value.password === value.confirmPassword, {
+    error: "passwordsDontMatch",
+    path: ["confirmPassword"],
+  });
+
 export type ValidationKey =
   | "emailInvalid"
   | "passwordRequired"

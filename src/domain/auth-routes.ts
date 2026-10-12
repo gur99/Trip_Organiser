@@ -6,6 +6,8 @@
 export const SIGN_IN_PATH = "/sign-in";
 export const HOME_PATH = "/";
 export const ONBOARDING_PATH = "/onboarding";
+/** Clears the cookies of a revoked session, then shows the sign-in page. */
+export const SESSION_ENDED_PATH = "/auth/session-ended";
 
 /** Pages only for signed-out visitors; signed-in users are sent home. */
 const GUEST_ONLY_PATHS = ["/sign-in", "/sign-up", "/forgot-password"];

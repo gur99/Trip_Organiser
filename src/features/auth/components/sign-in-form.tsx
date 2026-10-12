@@ -73,6 +73,11 @@ export function SignInForm({ next }: { next?: string }) {
           {resendState.status === "success" ? (
             <FormAlert variant="success">{t("unconfirmed.resent")}</FormAlert>
           ) : null}
+          {resendState.errorKey ? (
+            <FormAlert variant="error">
+              {t(`errors.${resendState.errorKey}`)}
+            </FormAlert>
+          ) : null}
         </form>
       ) : null}
     </div>

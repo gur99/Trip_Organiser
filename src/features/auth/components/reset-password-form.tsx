@@ -1,7 +1,5 @@
 "use client";
 
-import { CircleCheck } from "lucide-react";
-import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { useActionState } from "react";
 
@@ -19,22 +17,6 @@ export function ResetPasswordForm() {
     updatePassword,
     initialState,
   );
-
-  if (state.status === "success") {
-    return (
-      <div
-        role="status"
-        className="flex flex-col items-center gap-3 py-4 text-center"
-      >
-        <CircleCheck aria-hidden className="size-10 text-primary" />
-        <h2 className="text-lg font-medium">{t("reset.doneTitle")}</h2>
-        <p className="text-muted-foreground">{t("reset.doneBody")}</p>
-        <Button asChild size="lg" className="h-11">
-          <Link href="/">{t("reset.continue")}</Link>
-        </Button>
-      </div>
-    );
-  }
 
   return (
     <div className="flex flex-col gap-4">

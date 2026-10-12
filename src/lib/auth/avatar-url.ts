@@ -11,6 +11,6 @@ export const getAvatarUrl = cache(async (path: string | null) => {
   const supabase = await createClient();
   const { data } = await supabase.storage
     .from(AVATAR_BUCKET)
-    .createSignedUrl(path, 60 * 60);
+    .createSignedUrl(path, 10 * 60);
   return data?.signedUrl ?? null;
 });

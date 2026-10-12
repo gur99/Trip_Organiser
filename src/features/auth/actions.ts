@@ -8,13 +8,16 @@ import {
   safeNextPath,
   SIGN_IN_PATH,
 } from "@/domain/auth-routes";
+import { clearSessionCookies } from "@/lib/auth/clear-session";
 import { getCurrentUser } from "@/lib/auth/session";
 import { syncLocaleAfterSignIn } from "@/lib/i18n/preference";
 import { siteUrl } from "@/lib/site-url";
+import { createIsolatedClient } from "@/lib/supabase/isolated";
 import { createClient } from "@/lib/supabase/server";
 
 import { type AuthErrorKey, authErrorKey } from "./errors";
 import {
+  changePasswordSchema,
   fieldErrors,
   forgotPasswordSchema,
   resetPasswordSchema,
@@ -189,6 +192,34 @@ export async function verifyEmailLink(
   redirect(safeNextPath(text(formData, "next"), fallback));
 }
 
+/**
+ * Sets the new password, then proves the sign-out happened. A database trigger
+ * deletes every session of the account in the same transaction as the password
+ * change (all devices, including this one), and RLS rejects tokens of deleted
+ * sessions. We confirm that by checking that this request's own token can no
+ * longer read the profile, so we never report a global sign-out that did not happen.
+ */
+async function changePasswordAndSignOutEverywhere(
+  newPassword: string,
+): Promise<AuthFormState> {
+  const supabase = await createClient();
+  const { error } = await supabase.auth.updateUser({ password: newPassword });
+  if (error) {
+    return { status: "error", errorKey: authErrorKey(error) };
+  }
+
+  const { data: stillVisible, error: checkError } = await supabase
+    .from("profiles")
+    .select("id");
+  if (checkError || (stillVisible ?? []).length > 0) {
+    return { status: "error", errorKey: "revocationUnconfirmed" };
+  }
+
+  await clearSessionCookies();
+  redirect(`${SIGN_IN_PATH}?reason=password-changed`);
+}
+
+/** Password reset from the recovery email (the link signed the user in). */
 export async function updatePassword(
   _previous: AuthFormState,
   formData: FormData,
@@ -205,17 +236,46 @@ export async function updatePassword(
     return { status: "error", fieldErrors: fieldErrors(parsed.error) };
   }
 
-  const supabase = await createClient();
-  const { error } = await supabase.auth.updateUser({
-    password: parsed.data.password,
+  return changePasswordAndSignOutEverywhere(parsed.data.password);
+}
+
+/** Password change from settings; requires the current password. */
+export async function changePassword(
+  _previous: AuthFormState,
+  formData: FormData,
+): Promise<AuthFormState> {
+  const user = await getCurrentUser();
+  if (!user) redirect(SIGN_IN_PATH);
+
+  const parsed = changePasswordSchema.safeParse({
+    currentPassword: text(formData, "currentPassword"),
+    password: text(formData, "password"),
+    confirmPassword: text(formData, "confirmPassword"),
   });
-  if (error) {
-    return { status: "error", errorKey: authErrorKey(error) };
+  if (!parsed.success) {
+    return { status: "error", fieldErrors: fieldErrors(parsed.error) };
+  }
+  if (parsed.data.currentPassword === parsed.data.password) {
+    return { status: "error", errorKey: "samePassword" };
   }
 
-  // A reset usually means the password may be known to someone else.
-  await supabase.auth.signOut({ scope: "others" });
-  return { status: "success" };
+  // Supabase Auth does not check a current password on update, so verify it here
+  // with an isolated client (no cookies). Its temporary session is ended right away.
+  const verifier = createIsolatedClient();
+  const { error: verifyError } = await verifier.auth.signInWithPassword({
+    email: user.email,
+    password: parsed.data.currentPassword,
+  });
+  if (verifyError) {
+    const key = authErrorKey(verifyError);
+    return {
+      status: "error",
+      errorKey: key === "invalidCredentials" ? "currentPasswordIncorrect" : key,
+    };
+  }
+  await verifier.auth.signOut({ scope: "local" });
+
+  return changePasswordAndSignOutEverywhere(parsed.data.password);
 }
 
 export async function signOut(): Promise<void> {

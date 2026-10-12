@@ -58,6 +58,11 @@ e2e/                 # Playwright specs
 - Auth emails are localized (`supabase/templates/`); they use the user's saved language.
 - Sessions live in cookies and are refreshed by `src/proxy.ts`; pages and the database
   re-check access (RLS), so the proxy is only a convenience layer.
+- **Changing or resetting a password signs the account out on every device,
+  immediately.** A database trigger deletes all sessions in the same transaction as
+  the password change, and every RLS policy accepts a token only while its session
+  still exists, so unexpired tokens stop working at once (database, Storage,
+  Realtime joins and change events, Auth API). Access tokens last 15 minutes.
 - Google sign-in is wired but disabled until OAuth credentials exist. To enable it:
   1. In Google Cloud Console, create an OAuth client (type "Web application") with the
      redirect URI `http://127.0.0.1:54321/auth/v1/callback` (local) or
