@@ -1,4 +1,8 @@
-# Security model (as of M1)
+# Security model
+
+**Status:** implemented through M1 (2026-10-13). Sections describe what is **built and tested**
+unless marked _planned_. Every new milestone must keep these guarantees and add tests for its
+own tables (see the rules in [`CLAUDE.md`](../CLAUDE.md)).
 
 This document describes how Trip Organizer protects accounts and data, and the
 limits that remain. Every guarantee listed here is covered by automated tests;
@@ -116,3 +120,29 @@ Signing in with the new password works, and the old password is refused.
 5. **Reliance on Supabase internals.** The design depends on `auth.sessions` and
    on the `session_id` claim in each token. Both are part of Supabase's
    documented schema. Tests would fail if either changed.
+
+## Planned controls (later milestones)
+
+These are approved designs. They are not built yet.
+
+| Milestone | Control                                                                                                                                                                                                                                                                                                                                                                                              |
+| --------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| M2        | `trips` / `trip_members`: RLS for members only; trip details editable by the Owner only. No direct writes to `trip_members`; there is exactly one owner. Unauthorized trips return 404. The private `trip-covers` bucket allows member read and Owner write, up to 5 MB, with no SVG. Deletion removes files first, then the database rows in one transaction ([M02](milestones/M02-trips-core.md)). |
+| M3        | Invite tokens: 256-bit, stored only as a hash, moved into an httpOnly cookie, `no-referrer`, generic errors, expiry, revocation and rate limits. Invites always grant Editor. Removing a participant revokes access at once. Co-participants see only display name and avatar.                                                                                                                       |
+| M5        | Group quantities change only through the locking RPCs. Clients can't insert or delete allocations; they can update `status` only. Composite foreign keys tie every assignee to the same trip's members.                                                                                                                                                                                              |
+| M6        | `personal_items`: every policy is `user_id = current_user_id()`. No RPC or view reads it. It is never published to Realtime. Deletion counts never include other users' items.                                                                                                                                                                                                                       |
+| M7        | The MapTiler key is restricted to the app's origin.                                                                                                                                                                                                                                                                                                                                                  |
+| M10       | CSP and security headers. CAPTCHA (or client-IP forwarding) for Auth. Account deletion through one `server-only` service-role module. An orphan-file sweep. Per-trip row caps. Sentry with PII scrubbing.                                                                                                                                                                                            |
+
+## Deployment checklist (hosted Supabase and Vercel)
+
+- [ ] Apply all migrations. Confirm that `auto_expose_new_tables` is off, or that the
+      foundation migration's revokes are in effect.
+- [ ] Set the Auth JWT expiry to 900 s. Require email confirmation. Set the minimum password
+      length to 8. Add the production URLs to the redirect allow-list.
+- [ ] Upload the localized email templates (`supabase/templates/`) and their subjects
+      (`config.toml`). Configure an SMTP provider.
+- [ ] Realtime: turn on **"private channels only"**.
+- [ ] Before public launch: turn on Auth CAPTCHA, or forward the client IP.
+- [ ] Vercel: set `SITE_URL` to the production origin. Never add a secret key to any
+      `NEXT_PUBLIC_*` variable.

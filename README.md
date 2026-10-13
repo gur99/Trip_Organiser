@@ -3,7 +3,19 @@
 A collaborative, mobile-first trip planning web app (English + Hebrew/RTL), built
 with Next.js and Supabase.
 
-**Status:** Milestone M1 (Authentication, profiles, language preference).
+**Status:** M0 and M1 are complete. See [docs/project-status.md](docs/project-status.md).
+
+## Documentation
+
+| Document                                         | Purpose                                                  |
+| ------------------------------------------------ | -------------------------------------------------------- |
+| [CLAUDE.md](CLAUDE.md)                           | Rules and session protocol for every development session |
+| [docs/project-status.md](docs/project-status.md) | Current state, test status, next milestone               |
+| [docs/PRD.md](docs/PRD.md)                       | Approved product requirements                            |
+| [docs/architecture.md](docs/architecture.md)     | Architecture: built and planned                          |
+| [docs/decisions.md](docs/decisions.md)           | Decision log                                             |
+| [docs/security.md](docs/security.md)             | Security model, limitations, deployment checklist        |
+| [docs/milestones/](docs/milestones/README.md)    | Milestone specs and records                              |
 
 ## Requirements
 
