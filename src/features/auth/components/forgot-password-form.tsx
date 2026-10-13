@@ -1,0 +1,63 @@
+"use client";
+
+import { MailCheck } from "lucide-react";
+import { useTranslations } from "next-intl";
+import { useActionState } from "react";
+
+import { FormAlert } from "@/components/forms/form-alert";
+import { FormField } from "@/components/forms/form-field";
+import { richTags } from "@/components/i18n/rich-text";
+import { Button } from "@/components/ui/button";
+
+import { type AuthFormState, requestPasswordReset } from "../actions";
+
+const initialState: AuthFormState = { status: "idle" };
+
+export function ForgotPasswordForm() {
+  const t = useTranslations("auth");
+  const [state, formAction, isPending] = useActionState(
+    requestPasswordReset,
+    initialState,
+  );
+
+  if (state.status === "success") {
+    return (
+      <div
+        role="status"
+        className="flex flex-col items-center gap-3 py-4 text-center"
+      >
+        <MailCheck aria-hidden className="size-10 text-primary" />
+        <h2 className="text-lg font-medium">{t("forgot.sentTitle")}</h2>
+        <p className="text-muted-foreground">
+          {t.rich("forgot.sentBody", { email: state.email ?? "", ...richTags })}
+        </p>
+      </div>
+    );
+  }
+
+  return (
+    <div className="flex flex-col gap-4">
+      {state.errorKey ? (
+        <FormAlert variant="error">{t(`errors.${state.errorKey}`)}</FormAlert>
+      ) : null}
+      <form action={formAction} className="flex flex-col gap-4" noValidate>
+        <FormField
+          label={t("emailLabel")}
+          name="email"
+          type="email"
+          autoComplete="email"
+          dir="ltr"
+          required
+          defaultValue={state.email}
+          error={
+            state.fieldErrors?.email &&
+            t(`validation.${state.fieldErrors.email}`)
+          }
+        />
+        <Button type="submit" size="lg" className="h-11" disabled={isPending}>
+          {isPending ? t("forgot.submitting") : t("forgot.submit")}
+        </Button>
+      </form>
+    </div>
+  );
+}

@@ -23,7 +23,13 @@ function Brand() {
  * Mobile-first application frame. Uses logical properties only, so the same
  * markup mirrors correctly between LTR and RTL.
  */
-export function AppShell({ children }: { children: React.ReactNode }) {
+export function AppShell({
+  user,
+  children,
+}: {
+  user: { name: string; avatar: React.ReactNode };
+  children: React.ReactNode;
+}) {
   const t = useTranslations("common");
 
   return (
@@ -48,7 +54,19 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             <div className="md:invisible">
               <Brand />
             </div>
-            <LanguageSwitcher />
+            <div className="flex items-center gap-2">
+              <LanguageSwitcher />
+              <Link
+                href="/settings"
+                aria-label={t("accountLink", { name: user.name })}
+                className="flex items-center gap-2 rounded-full outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+              >
+                {user.avatar}
+                <bdi className="hidden max-w-32 truncate text-sm font-medium lg:inline">
+                  {user.name}
+                </bdi>
+              </Link>
+            </div>
           </header>
 
           <main

@@ -1,0 +1,32 @@
+{{ if eq .Data.locale "he" }}
+<div
+  dir="rtl"
+  lang="he"
+  style="font-family: Arial, sans-serif; text-align: right"
+>
+  <h2>אישור כתובת האימייל</h2>
+  <p>
+    תודה שנרשמת למארגן טיולים. כדי להשלים את ההרשמה, יש לאשר את כתובת האימייל:
+  </p>
+  <p>
+    <a href="{{ .RedirectTo }}&token_hash={{ .TokenHash }}&type=email"
+      >אישור כתובת האימייל</a
+    >
+  </p>
+  <p>אם לא נרשמת, אפשר להתעלם מהודעה זו.</p>
+</div>
+{{ else }}
+<div dir="ltr" lang="en" style="font-family: Arial, sans-serif">
+  <h2>Confirm your email</h2>
+  <p>
+    Thanks for signing up for Trip Organizer. Please confirm your email address
+    to finish:
+  </p>
+  <p>
+    <a href="{{ .RedirectTo }}&token_hash={{ .TokenHash }}&type=email"
+      >Confirm my email</a
+    >
+  </p>
+  <p>If you didn't sign up, you can ignore this email.</p>
+</div>
+{{ end }}
