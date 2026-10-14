@@ -3,19 +3,16 @@
 **This is the authoritative development status.** Update it at the end of every milestone,
 following the completion protocol in [milestones/README.md](milestones/README.md).
 
-Last updated: 2026-10-14, at the M2b Phase 1 review checkpoint.
+Last updated: 2026-10-15, at the M2b final review checkpoint.
 
 ## 1. Current milestone
 
-**M2b: Design Refresh — 🚧 in progress, waiting for the owner's review of the revised auth screens**
-([plan and progress](milestones/M02b-design-refresh.md)). The plan was approved in two
-phases. Phase 1 (foundations, shell, auth, onboarding, settings, dashboard, logo concept)
-is on `feature/design-refresh` with **draft PR #5**. The owner approved the logo, the
-dashboard and the visual language, and asked for full-screen photo backgrounds with a
-frosted card on the auth-style screens; that revision is built and in review (local
-screenshots in the git-ignored `design-review/`). **Do not start
-Phase 2 (trip form, workspace, trip settings), merge the PR, or start M3 without the
-owner's explicit approval.**
+**M2b: Design Refresh — 🚧 built, waiting for the owner's final visual review**
+([record](milestones/M02b-design-refresh.md)). Everything is on `feature/design-refresh`
+in **draft PR #5**. The owner approved Phase 1, the logo, the dashboard and the revised
+(full-screen, frosted) auth screens, then authorized Phase 2, which is built. **Do not
+merge PR #5 until the owner approves the final screenshots; do not start M3.** Local
+review screenshots are in the git-ignored `design-review/`.
 
 ## 2. Completed milestones
 
@@ -27,6 +24,11 @@ owner's explicit approval.**
 
 ## 3. Implemented features
 
+- **Design system (M2b, D38–D40):** "Sunlit coast" tokens, type scale, shadows and
+  utilities (`focus-ring`, `scrim-text`, `surface-frosted`); 44 px buttons; shared
+  components (`Card`, `SectionCard`, `IconSquare`, `StatTile`, `StatusPill`,
+  `EmptyState`, `PasswordField`, leading field icons); dialogs as bottom sheets on
+  phones; the brand mark, favicon and Apple icon.
 - **App shell:** a mobile-first responsive shell. Phones get bottom tabs; larger screens get
   a side rail on the start side. Includes a skip link. App-wide Sonner toasts.
 - **Languages:** English (default) and Hebrew/RTL, rendered on the server with no flash. There
@@ -61,16 +63,17 @@ owner's explicit approval.**
 
 See [architecture.md](architecture.md). Key entry points:
 
-| Area                          | Files                                                                                                                                                                        |
-| ----------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Identity                      | `src/lib/auth/session.ts`: `getCurrentUser` (signature only), `getCurrentProfile`, `requireActiveUser`, `requireOnboardedProfile`, `isSessionRevoked`, `endSessionIfRevoked` |
-| Session refresh and redirects | `src/proxy.ts`, `src/lib/supabase/proxy.ts`, `src/domain/auth-routes.ts`                                                                                                     |
-| Language                      | `src/domain/locale.ts`, `src/lib/i18n/*`, `messages/{en,he}.json`                                                                                                            |
-| Auth                          | `src/features/auth/*`, `src/app/(auth)/*`, `src/app/auth/callback/route.ts`                                                                                                  |
-| Profile                       | `src/features/profile/*`, `src/app/(onboarding)/*`, `src/app/(app)/settings/page.tsx`                                                                                        |
-| Trips                         | `src/domain/{calendar-date,trip-status}.ts`, `src/features/trips/*` (actions, queries, schemas, errors, cover, delete-trip, components), `src/app/(app)/{page.tsx,trips/*}`  |
-| Forms and UI                  | `src/components/forms/form-field.tsx` (`FieldShell`, `FormField`, `TextareaField`, `SelectField`), `src/components/ui/*` (incl. `alert-dialog`, `badge`, `sonner`)           |
-| Supabase clients              | `src/lib/supabase/{client,server,isolated}.ts`; generated `database.types.ts`                                                                                                |
+| Area                          | Files                                                                                                                                                                                     |
+| ----------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Identity                      | `src/lib/auth/session.ts`: `getCurrentUser` (signature only), `getCurrentProfile`, `requireActiveUser`, `requireOnboardedProfile`, `isSessionRevoked`, `endSessionIfRevoked`              |
+| Session refresh and redirects | `src/proxy.ts`, `src/lib/supabase/proxy.ts`, `src/domain/auth-routes.ts`                                                                                                                  |
+| Language                      | `src/domain/locale.ts`, `src/lib/i18n/*`, `messages/{en,he}.json`                                                                                                                         |
+| Auth                          | `src/features/auth/*`, `src/app/(auth)/*`, `src/app/auth/callback/route.ts`                                                                                                               |
+| Profile                       | `src/features/profile/*`, `src/app/(onboarding)/*`, `src/app/(app)/settings/page.tsx`                                                                                                     |
+| Trips                         | `src/domain/{calendar-date,trip-status}.ts`, `src/features/trips/*` (actions, queries, schemas, errors, cover, delete-trip, components), `src/app/(app)/{page.tsx,trips/*}`               |
+| Design system                 | `src/app/globals.css` (tokens, utilities), `src/components/ui/{card,stat-tile,status-pill,empty-state,icon-square}.tsx`, `src/components/brand/*`, `src/assets/images/` (+ `LICENSES.md`) |
+| Forms and UI                  | `src/components/forms/form-field.tsx` (`FieldShell`, `FormField`, `TextareaField`, `SelectField`), `src/components/ui/*` (incl. `alert-dialog`, `badge`, `sonner`)                        |
+| Supabase clients              | `src/lib/supabase/{client,server,isolated}.ts`; generated `database.types.ts`                                                                                                             |
 
 ## 5. Database migrations (applied, in order)
 
@@ -82,15 +85,15 @@ See [architecture.md](architecture.md). Key entry points:
 | `20261013020000_password_change_attempts.sql` | Per-account limiter for current-password verification                                                                                                                                                        |
 | `20261014000000_trips.sql`                    | `trip_role`/`trip_type` enums, `trips`, `trip_members`, `my_trips` view, membership helpers, `guard_row_update` trigger, `create_trip` / `begin_trip_deletion` / `delete_trip`, `trip-covers` bucket + guard |
 
-## 6. Test status (CI green on PR head `cded3e1`; identical counts locally)
+## 6. Test status (M2b final head, local; CI runs on PR #5)
 
-| Suite                      | Command                    | Count                                                                                                      |
-| -------------------------- | -------------------------- | ---------------------------------------------------------------------------------------------------------- |
-| Static checks + unit       | `npm run check`            | 165 unit tests (10 files)                                                                                  |
-| Database (pgTAP)           | `npm run db:test`          | 189 tests (5 files)                                                                                        |
-| Integration                | `npm run test:integration` | 27 (3 files)                                                                                               |
-| End-to-end + accessibility | `npm run test:e2e`         | 119 passed; 3 skipped by design (2 desktop-only layout checks on mobile, 1 phone-only tab test on desktop) |
-| Build                      | `npm run build`            | passes                                                                                                     |
+| Suite                      | Command                    | Count                                                                                              |
+| -------------------------- | -------------------------- | -------------------------------------------------------------------------------------------------- |
+| Static checks + unit       | `npm run check`            | 183 unit tests (11 files)                                                                          |
+| Database (pgTAP)           | `npm run db:test`          | 189 tests (5 files), unchanged                                                                     |
+| Integration                | `npm run test:integration` | 27 (3 files), unchanged                                                                            |
+| End-to-end + accessibility | `npm run test:e2e`         | 167 passed; 9 skipped by design (layout checks that run on only one of the phone/desktop projects) |
+| Build                      | `npm run build`            | passes                                                                                             |
 
 ## 7. Known bugs and limitations
 
@@ -109,9 +112,8 @@ See [architecture.md](architecture.md). Key entry points:
 - **npm audit:** the 9 "high" `braces` findings in dev-only tools remain (no upstream fix).
   Production dependencies report 0. Re-check in M10.
 - **Hebrew copy** needs review by a native speaker (planned for M10).
-- **M2b in progress:** the trip form, workspace and trip settings still use the M2
-  layout (with the new tokens) until Phase 2. The brand mark is a concept under review;
-  the favicon is unchanged.
+- **Text over photos:** axe cannot measure it; the contrast is guaranteed by the scrim
+  and frosted-surface math (see `globals.css`).
 - **Local Docker access:** a desktop session started before the user joined the `docker`
   group cannot reach Docker (and `sg docker` is not permitted there); the running local
   stack is still reachable over HTTP/Postgres. Re-login fixes it.
@@ -143,7 +145,7 @@ See [architecture.md](architecture.md). Key entry points:
 
 ## 10. Next milestone and dependencies
 
-**M2b: Design Refresh** ([plan](milestones/M02b-design-refresh.md); approved, Phase 1 built and in review):
+**M2b: Design Refresh** ([record](milestones/M02b-design-refresh.md); built, waiting for the final review and the merge of PR #5):
 visual design only, no business-logic, database, security or permission changes. Then
 **M3: Membership, invitations, realtime infrastructure**
 ([spec](milestones/M03-membership-invitations.md)); inputs from M2 are listed there. The milestones after it are M4 tasks; then M5/M6 equipment and

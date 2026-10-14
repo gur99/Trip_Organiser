@@ -322,9 +322,77 @@ reach Docker; `npm run db:test` runs in CI), `npm run test:integration` (27),
     on all four screens.
 - Review screenshots use natural sample names (owner request).
 
-**Next:** the owner's approval of the revised auth screens; then Phase 2 (steps 4–6)
-and the completion protocol.
+### Owner review of the revised auth screens (2026-10-15)
+
+Approved, with minor checks (all done in Phase 2): keep the card opacity (a softer
+frosted shadow with a top highlight was added), verify small phones with the
+keyboard open (new 320 × 480 test), check the benefit tiles at normal desktop size
+(readable; shown from `xl`), keep the responsive, RTL and accessibility behavior.
+Phase 2 was authorized at the same time.
 
 ## After implementation
 
-_Not completed (Phase 1 of 2 is built)._
+### What was implemented
+
+Everything in the plan, in two reviewed phases:
+
+- **Phase 1** (see "Progress" above): tokens and base components, shell, auth and
+  onboarding, account settings, dashboard, logo concept; then the owner-requested
+  immersive auth screens (D40).
+- **Phase 2:**
+  - **Trip form** (create and edit): numbered sections (1 Basics, 2 Dates, 3 Type and
+    description, 4 Cover) as cards on the create page and as divided sections inside
+    Trip settings; trip-type tiles as a native radio group ("Not specified" first,
+    same field name and values); a live length chip; the long-trip note and the
+    version-conflict panel in warning tokens; a cover drop zone (click, keyboard,
+    drag and drop) with a preview; a sticky action bar above the tab bar on phones.
+  - **Workspace:** a photo hero on the Overview only (cover or type gradient, text
+    scrim, status, name, destination, dates, an Owner-only "Edit trip" chip); a
+    compact title bar without photography on the functional sections (§9); section
+    tabs with a hover/focus tint pill; stat tiles (length, participants, type) that
+    lay out by their own width; a 20rem summary column on `lg` (first on phones);
+    `EmptyState` for placeholders, not-found and the error page.
+  - **Trip settings:** section cards, a danger zone on a danger tint, the
+    pending-deletion notice in warning tokens, the cover card with the type
+    fallback, the delete dialog as a bottom sheet on phones.
+  - **Brand:** favicon (16/32/48), `app/icon.svg` and a 180 px Apple icon from the
+    approved mark; the approved inverse variant in `BrandMark`.
+  - **Robustness:** long unbroken user content wraps instead of widening pages; the
+    auth header shows only the mark below 360 px.
+
+### Deviations from the plan (all reviewed or approved)
+
+- Auth screens: a full-screen photo with a frosted card instead of a split screen
+  with a gradient panel (owner request, D40).
+- The trip grid follows the available width (container queries; two columns around
+  1024 px, three from about 1220 px), approved by the owner (D40).
+- The hero uses minimum heights instead of fixed aspect ratios.
+- Photography appears on the trip Overview only, not on every workspace section
+  (design-guidelines §9 keeps functional screens photo-free).
+- The stat tiles live on the Overview (under the hero), not in the shared header.
+
+### Tests
+
+| Suite                                         | Result (local, final head)                                                              |
+| --------------------------------------------- | --------------------------------------------------------------------------------------- |
+| `npm run check`                               | 183 unit tests (18 new: `tripCountdown`, `pickNextTrip`)                                |
+| pgTAP                                         | 189/189, unchanged (run directly against the local DB; `npm run db:test` runs in CI)    |
+| `npm run test:integration`                    | 27/27, unchanged                                                                        |
+| `npm run test:e2e`                            | 167 passed, 9 skipped by design (new: `e2e/design.spec.ts`, `e2e/design-trips.spec.ts`) |
+| `npm run build`                               | passes                                                                                  |
+| Database / integration / Supabase client code | untouched (`supabase/`, `tests/integration/`, `src/lib/supabase/`)                      |
+
+### Known limitations
+
+- Axe cannot measure text over photographs; those ratios are guaranteed by the scrim
+  and frosted-surface math (`globals.css`, `AuthFrame`, `TripHero`).
+- The new Hebrew strings need a native speaker's review (M10).
+- The local design-review screenshots and seed data are not in the repository
+  (`design-review/` is git-ignored).
+
+### Handoff
+
+After the owner approves the final screenshots: confirm CI is green on the PR head,
+mark PR #5 ready, merge it with a merge commit, set this milestone and
+`docs/project-status.md` to ✅ Completed with the merge commit, and stop. M3 needs its
+own approval.
