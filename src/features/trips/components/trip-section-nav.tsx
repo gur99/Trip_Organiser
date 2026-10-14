@@ -96,12 +96,12 @@ export function TripSectionNav({ tripId }: { tripId: string }) {
     <nav
       aria-label={t("label")}
       data-testid="trip-sections"
-      className="sticky top-14 z-20 -mx-4 border-b bg-background/95 backdrop-blur"
+      className="sticky top-14 z-20 -mx-4 border-b bg-background/90 backdrop-blur-md md:-mx-6 lg:mx-0"
     >
       <div className="relative">
         <ul
           ref={scrollerRef}
-          className="flex snap-x scroll-px-10 [scrollbar-width:none] gap-1 overflow-x-auto px-4 [&::-webkit-scrollbar]:hidden"
+          className="flex snap-x scroll-px-10 [scrollbar-width:none] gap-1 overflow-x-auto px-4 md:px-6 lg:px-0 [&::-webkit-scrollbar]:hidden"
         >
           {SECTIONS.map(({ segment: target, key, icon: Icon }) => {
             const active = segment === target;
@@ -116,14 +116,17 @@ export function TripSectionNav({ tripId }: { tripId: string }) {
                   href={href}
                   aria-current={active ? "page" : undefined}
                   className={cn(
-                    "flex min-h-12 items-center gap-2 border-b-2 px-3 text-sm font-medium whitespace-nowrap focus-ring transition-colors outline-none focus-visible:rounded-lg focus-visible:ring-inset",
+                    "group flex min-h-12 items-center border-b-2 px-0.5 text-sm whitespace-nowrap transition-colors outline-none",
                     active
-                      ? "border-primary text-primary"
-                      : "border-transparent text-muted-foreground hover:text-foreground",
+                      ? "border-primary font-semibold text-primary"
+                      : "border-transparent font-medium text-muted-foreground hover:text-foreground",
                   )}
                 >
-                  <Icon aria-hidden className="size-4 shrink-0" />
-                  {t(key)}
+                  {/* A tint pill on hover and keyboard focus (the focus outline sits on it). */}
+                  <span className="flex min-h-9 items-center gap-2 rounded-lg px-2.5 transition-colors group-hover:bg-primary-tint group-focus-visible:bg-primary-tint group-focus-visible:outline-2 group-focus-visible:outline-ring">
+                    <Icon aria-hidden className="size-4 shrink-0" />
+                    {t(key)}
+                  </span>
                 </Link>
               </li>
             );

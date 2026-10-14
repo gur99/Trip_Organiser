@@ -26,10 +26,9 @@ export function FormAlert({
   variant,
   children,
   className,
-}: {
+  ...props
+}: Omit<React.ComponentProps<"div">, "role"> & {
   variant: keyof typeof STYLES;
-  children: React.ReactNode;
-  className?: string;
 }) {
   const { icon: Icon, className: tone } = STYLES[variant];
   return (
@@ -41,6 +40,7 @@ export function FormAlert({
         tone,
         className,
       )}
+      {...props}
     >
       <Icon aria-hidden className="mt-0.5 size-4 shrink-0" />
       <div>{children}</div>

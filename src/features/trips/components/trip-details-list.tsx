@@ -48,19 +48,28 @@ export function TripDetailsList({ trip }: { trip: Trip }) {
   }
 
   return (
-    <dl className="grid gap-x-6 gap-y-3 sm:grid-cols-[max-content_1fr]">
+    <dl className="flex flex-col divide-y">
       {rows.map(({ label, value, ltr }) => (
-        <div key={label} className="contents">
+        <div
+          key={label}
+          className="flex flex-col gap-0.5 py-2.5 first:pt-0 last:pb-0"
+        >
           <dt className="text-sm text-muted-foreground">{label}</dt>
-          <dd dir={ltr ? "ltr" : undefined} className="text-start">
+          <dd
+            dir={ltr ? "ltr" : undefined}
+            className="text-start font-medium wrap-anywhere"
+          >
             {value}
           </dd>
         </div>
       ))}
       {trip.description ? (
-        <div className="contents">
+        <div className="flex flex-col gap-0.5 py-2.5 last:pb-0">
           <dt className="text-sm text-muted-foreground">{t("description")}</dt>
-          <dd dir="auto" className="whitespace-pre-line">
+          <dd
+            dir="auto"
+            className="text-start wrap-anywhere whitespace-pre-line"
+          >
             {trip.description}
           </dd>
         </div>

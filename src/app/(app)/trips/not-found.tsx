@@ -3,7 +3,7 @@ import Link from "next/link";
 import { useTranslations } from "next-intl";
 
 import { buttonVariants } from "@/components/ui/button";
-import { cn } from "@/lib/utils";
+import { EmptyState } from "@/components/ui/empty-state";
 
 /**
  * Shown for any trip the user can't open: missing, deleted, or not theirs. The text
@@ -14,16 +14,21 @@ export default function TripNotFound() {
   return (
     <section
       aria-labelledby="trip-not-found"
-      className="mx-auto flex w-full max-w-3xl flex-col items-center gap-3 rounded-2xl border border-dashed px-6 py-12 text-center"
+      className="mx-auto w-full max-w-2xl"
     >
-      <MapPinOff aria-hidden className="size-10 text-primary" />
-      <h1 id="trip-not-found" className="text-xl font-semibold">
-        {t("title")}
-      </h1>
-      <p className="max-w-sm text-muted-foreground">{t("body")}</p>
-      <Link href="/" className={cn(buttonVariants(), "mt-2")}>
-        {t("back")}
-      </Link>
+      <EmptyState
+        icon={MapPinOff}
+        title={t("title")}
+        titleId="trip-not-found"
+        headingLevel={1}
+        action={
+          <Link href="/" className={buttonVariants()}>
+            {t("back")}
+          </Link>
+        }
+      >
+        {t("body")}
+      </EmptyState>
     </section>
   );
 }

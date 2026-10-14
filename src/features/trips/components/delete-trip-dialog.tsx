@@ -106,7 +106,7 @@ export function DeleteTripDialog({
       </AlertDialogTrigger>
       <AlertDialogContent>
         <AlertDialogHeader className="place-items-start text-start">
-          <AlertDialogTitle className="text-lg text-destructive">
+          <AlertDialogTitle className="text-destructive">
             {t.rich("title", { ...richTags, name: tripName })}
           </AlertDialogTitle>
           <AlertDialogDescription className="text-start text-foreground">
@@ -115,14 +115,14 @@ export function DeleteTripDialog({
         </AlertDialogHeader>
 
         <div className="flex flex-col gap-4 text-sm">
-          <div className="rounded-lg border border-destructive/30 bg-destructive/5 p-3">
-            <p className="font-medium">{t("lostTitle")}</p>
+          <div className="rounded-xl border border-destructive/25 bg-destructive-tint p-3">
+            <p className="font-semibold">{t("lostTitle")}</p>
             <ul className="mt-1 list-disc ps-5">
               <li>{t("lostDetails")}</li>
               <li>{t("lostShared")}</li>
               <li>{t("lostChecklists")}</li>
             </ul>
-            <p className="mt-2 font-medium">
+            <p className="mt-2 font-semibold">
               {t("participants", { count: otherParticipants })}
             </p>
           </div>

@@ -1,6 +1,6 @@
 "use client";
 
-import { ImagePlus, Mountain } from "lucide-react";
+import { ImagePlus } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useRef, useState, useTransition } from "react";
@@ -9,18 +9,22 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 
 import { removeTripCover, saveTripCover } from "../actions";
+import type { TripType } from "../schemas";
 import { ACCEPTED_COVER_TYPES } from "../cover";
 import { coverFileProblem, uploadCover } from "../upload-cover";
+import { TripCover } from "./trip-cover";
 
 /** Owner-only: upload, replace or remove the trip's cover photo. */
 export function CoverManager({
   tripId,
   tripName,
+  tripType,
   coverUrl,
   disabled,
 }: {
   tripId: string;
   tripName: string;
+  tripType: TripType | null;
   coverUrl: string | null;
   /** True while a started deletion is unfinished: the database refuses new files. */
   disabled: boolean;
@@ -57,19 +61,15 @@ export function CoverManager({
 
   return (
     <div className="flex flex-col gap-3">
-      {coverUrl ? (
-        // Private signed URL; see TripCard.
-        // eslint-disable-next-line @next/next/no-img-element
-        <img
-          src={coverUrl}
-          alt={tTrip("coverAlt", { name: tripName })}
-          className="aspect-[3/1] w-full rounded-xl bg-muted object-cover"
+      {/* Private signed URL (see TripCover); without one, the type's fallback. */}
+      <div className="aspect-[2/1] w-full overflow-hidden rounded-2xl sm:aspect-[3/1]">
+        <TripCover
+          tripType={tripType}
+          coverUrl={coverUrl ?? undefined}
+          sizes="(min-width: 768px) 42rem, 100vw"
+          alt={coverUrl ? tTrip("coverAlt", { name: tripName }) : ""}
         />
-      ) : (
-        <div className="flex aspect-[3/1] w-full items-center justify-center rounded-xl bg-primary/10 text-primary">
-          <Mountain aria-hidden className="size-10" />
-        </div>
-      )}
+      </div>
       <input
         ref={inputRef}
         type="file"

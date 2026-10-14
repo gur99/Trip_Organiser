@@ -25,12 +25,13 @@ export function StatTile({
     <div
       data-slot="stat-tile"
       className={cn(
-        "flex items-center gap-3 rounded-2xl border bg-card p-3 shadow-soft md:p-4",
+        // Narrow (three in a row on phones): icon above the text.
+        "flex h-full flex-col items-start gap-2 rounded-2xl border bg-card p-3 shadow-soft sm:flex-row sm:items-center sm:gap-3 md:p-4",
         className,
       )}
     >
       <IconSquare icon={icon} tone={tone} />
-      <div className="flex min-w-0 flex-col">
+      <div className="flex w-full min-w-0 flex-col">
         <span className="text-numeral font-bold tabular-nums">{value}</span>
         <span className="truncate text-sm text-muted-foreground">{label}</span>
       </div>
