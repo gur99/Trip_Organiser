@@ -45,12 +45,7 @@ export function ConfirmLinkForm({
         <input type="hidden" name="token_hash" value={tokenHash} />
         <input type="hidden" name="type" value={type} />
         <input type="hidden" name="next" value={next} />
-        <Button
-          type="submit"
-          size="lg"
-          className="h-11 w-full"
-          disabled={isPending}
-        >
+        <Button type="submit" className="w-full" disabled={isPending}>
           {isPending ? t("confirm.submitting") : t("confirm.submit")}
         </Button>
       </form>

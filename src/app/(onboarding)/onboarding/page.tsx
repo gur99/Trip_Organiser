@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Compass } from "lucide-react";
 import { redirect } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 
@@ -30,7 +31,7 @@ export default async function OnboardingPage() {
 
   const t = await getTranslations("onboarding");
   return (
-    <AuthCard title={t("title")} subtitle={t("subtitle")}>
+    <AuthCard icon={Compass} title={t("title")} subtitle={t("subtitle")}>
       <OnboardingForm displayName={profile.displayName} />
     </AuthCard>
   );

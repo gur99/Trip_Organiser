@@ -70,12 +70,12 @@ export function AvatarUploader({
 
   return (
     <div className="flex flex-col gap-3">
-      <div className="flex items-center gap-4">
+      <div className="flex flex-col items-start gap-3">
         <UserAvatar
           name={displayName}
           url={avatarUrl}
           alt={avatarUrl ? t("photoAlt", { name: displayName }) : undefined}
-          className="size-16 text-lg"
+          className="size-20 text-2xl font-semibold ring-4 ring-primary-tint"
         />
         <div className="flex flex-wrap gap-2">
           <input

@@ -1,21 +1,9 @@
-import { MapPinned } from "lucide-react";
-import { useTranslations } from "next-intl";
+import { AuthFrame } from "@/features/auth/components/auth-frame";
 
-/** First-run frame: no app navigation until the profile is set up. */
+/**
+ * First-run frame: no app navigation until the profile is set up. The language
+ * switcher lives inside the onboarding form, where it is one of the questions.
+ */
 export default function OnboardingLayout({ children }: LayoutProps<"/">) {
-  const t = useTranslations("common");
-
-  return (
-    <div className="flex min-h-dvh flex-col bg-sidebar">
-      <header className="flex h-14 items-center px-4">
-        <span className="flex items-center gap-2 font-semibold">
-          <MapPinned aria-hidden className="size-6 text-primary" />
-          {t("appName")}
-        </span>
-      </header>
-      <main className="mx-auto flex w-full max-w-md flex-1 flex-col justify-center px-4 py-8">
-        {children}
-      </main>
-    </div>
-  );
+  return <AuthFrame>{children}</AuthFrame>;
 }

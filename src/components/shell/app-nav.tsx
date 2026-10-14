@@ -34,7 +34,7 @@ export function AppNav({ variant }: { variant: "sidebar" | "bottom" }) {
       className={cn(
         variant === "sidebar"
           ? "hidden md:block"
-          : "fixed inset-x-0 bottom-0 z-40 border-t bg-background/95 pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden",
+          : "fixed inset-x-0 bottom-0 z-40 border-t bg-card/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-md md:hidden",
       )}
     >
       <ul
@@ -52,17 +52,23 @@ export function AppNav({ variant }: { variant: "sidebar" | "bottom" }) {
                 href={href}
                 aria-current={active ? "page" : undefined}
                 className={cn(
-                  "flex items-center rounded-lg font-medium transition-colors outline-none focus-visible:ring-3 focus-visible:ring-ring/50",
+                  "relative flex items-center rounded-xl focus-ring transition-colors",
                   variant === "sidebar"
-                    ? "min-h-10 gap-3 px-3 text-sm"
-                    : "min-h-14 flex-col justify-center gap-1 text-xs",
+                    ? "min-h-11 gap-3 px-3 text-sm font-medium"
+                    : // A short indicator bar on top of the active tab, plus a teal label.
+                      "min-h-16 flex-col justify-center gap-1 text-caption font-medium before:absolute before:top-0 before:h-0.75 before:w-10 before:rounded-b-full",
                   active
-                    ? "text-primary"
-                    : "text-muted-foreground hover:text-foreground",
-                  active && variant === "sidebar" && "bg-primary/10",
+                    ? variant === "sidebar"
+                      ? "bg-primary-tint font-semibold text-primary-strong"
+                      : "font-semibold text-primary before:bg-primary"
+                    : "text-muted-foreground hover:bg-muted hover:text-foreground",
                 )}
               >
-                <Icon aria-hidden className="size-5 shrink-0" />
+                <Icon
+                  aria-hidden
+                  className="size-5 shrink-0"
+                  strokeWidth={active ? 2.25 : 1.75}
+                />
                 <span>{t(labelKey)}</span>
               </Link>
             </li>

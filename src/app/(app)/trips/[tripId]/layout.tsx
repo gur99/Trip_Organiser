@@ -31,7 +31,7 @@ export default async function TripLayout({
   const coverUrls = await getCoverUrls([trip], "cover");
 
   return (
-    <div className="flex flex-col gap-4">
+    <div className="mx-auto flex w-full max-w-3xl flex-col gap-4">
       <TripHeader
         trip={trip}
         status={tripStatus(trip, requestTime())}

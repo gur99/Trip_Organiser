@@ -28,7 +28,8 @@ export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
-  themeColor: "#ffffff",
+  // The sand canvas (--background).
+  themeColor: "#faf7f2",
 };
 
 export default async function RootLayout({ children }: LayoutProps<"/">) {

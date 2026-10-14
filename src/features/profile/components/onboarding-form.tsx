@@ -50,7 +50,7 @@ export function OnboardingForm({ displayName }: { displayName: string }) {
         {state.errorKey ? (
           <FormAlert variant="error">{tAuth("errors.unexpected")}</FormAlert>
         ) : null}
-        <Button type="submit" size="lg" className="h-11" disabled={isPending}>
+        <Button type="submit" disabled={isPending}>
           {isPending ? t("submitting") : t("submit")}
         </Button>
       </form>

@@ -3,6 +3,7 @@ import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 
 import { AuthCard } from "@/features/auth/components/auth-card";
+import { AuthSwitch } from "@/features/auth/components/auth-switch";
 import { GoogleButton } from "@/features/auth/components/google-button";
 import { SignUpForm } from "@/features/auth/components/sign-up-form";
 
@@ -18,6 +19,7 @@ export default async function SignUpPage() {
     <AuthCard
       title={t("signUp.title")}
       subtitle={t("signUp.subtitle")}
+      switcher={<AuthSwitch current="signUp" />}
       footer={
         <>
           {t("signUp.haveAccount")}{" "}
