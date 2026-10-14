@@ -10,12 +10,16 @@ export function Brand({
   href,
   className,
   tone = "default",
-  compact = false,
+  compact,
 }: {
   href?: string;
   className?: string;
-  /** On very narrow screens show only the mark (the name stays readable to screen readers). */
-  compact?: boolean;
+  /**
+   * On narrow screens show only the mark (the name stays readable to screen
+   * readers): "phone" below 420 px (app header, next to the avatar), "narrow" below
+   * 360 px (auth header).
+   */
+  compact?: "phone" | "narrow";
   /** "inverse" for use over photos and gradients (white text). */
   tone?: "default" | "inverse";
 }) {
@@ -26,7 +30,8 @@ export function Brand({
       <span
         className={cn(
           "text-base font-bold tracking-tight whitespace-nowrap rtl:tracking-normal",
-          compact && "max-[419px]:sr-only",
+          compact === "phone" && "max-[419px]:sr-only",
+          compact === "narrow" && "max-[359px]:sr-only",
           tone === "inverse" ? "text-white" : "text-foreground",
         )}
       >

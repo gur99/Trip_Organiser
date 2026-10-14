@@ -59,7 +59,7 @@ export function AuthFrame({
       <div className="mx-auto grid min-h-dvh w-full max-w-7xl grid-rows-[auto_auto_1fr] [grid-template-areas:'header'_'aside'_'main'] lg:grid-cols-[minmax(0,28rem)_1fr] lg:grid-rows-[auto_1fr] lg:gap-x-16 lg:px-8 lg:[grid-template-areas:'header_header'_'main_aside']">
         <header className="flex h-16 items-center justify-between gap-3 px-4 [grid-area:header] sm:h-20 sm:px-6 lg:px-0">
           <span className="flex min-h-11 items-center rounded-full surface-frosted px-3 shadow-soft">
-            <Brand />
+            <Brand compact="narrow" />
           </span>
           {headerEnd ? (
             <div className="rounded-lg shadow-soft">{headerEnd}</div>
@@ -87,7 +87,7 @@ export function AuthFrame({
             {BENEFITS.map(({ icon: Icon, title, body }) => (
               <li
                 key={title}
-                className="flex flex-col gap-2 rounded-2xl surface-frosted p-4 shadow-raised"
+                className="flex flex-col gap-2 rounded-2xl border border-white/60 surface-frosted p-4 shadow-frosted"
               >
                 <span
                   aria-hidden

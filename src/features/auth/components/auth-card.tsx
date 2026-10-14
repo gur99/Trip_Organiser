@@ -26,7 +26,7 @@ export function AuthCard({
   return (
     <section
       aria-labelledby="auth-title"
-      className="flex w-full flex-col gap-6 rounded-3xl border border-white/60 surface-frosted p-5 shadow-raised sm:p-8"
+      className="flex w-full flex-col gap-6 rounded-3xl border border-white/60 surface-frosted p-5 shadow-frosted sm:p-8"
     >
       {switcher}
       <header className={cn("flex flex-col gap-1.5", Icon && "items-start")}>

@@ -38,7 +38,7 @@ export function AppShell({
 
         <div className="flex min-w-0 flex-1 flex-col">
           <header className="sticky top-0 z-30 flex h-14 items-center justify-between gap-3 border-b bg-card/85 px-4 backdrop-blur-md md:justify-end md:px-6">
-            <Brand href="/" compact className="md:hidden" />
+            <Brand href="/" compact="phone" className="md:hidden" />
             <div className="flex items-center gap-2">
               <LanguageSwitcher />
               <Link

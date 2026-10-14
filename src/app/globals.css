@@ -54,6 +54,9 @@
   --shadow-soft:
     0 1px 2px rgb(16 38 61 / 0.04), 0 4px 16px rgb(16 38 61 / 0.06);
   --shadow-raised: 0 8px 32px rgb(16 38 61 / 0.12);
+  /* Frosted glass over photos: a deeper, softer drop plus a thin top highlight. */
+  --shadow-frosted:
+    0 18px 48px rgb(16 38 61 / 0.22), inset 0 1px 0 rgb(255 255 255 / 0.7);
   /* Type scale (design-guidelines §4). */
   --text-display: 2rem;
   --text-display--line-height: 1.15;

@@ -24,8 +24,13 @@ export function SignUpForm() {
         role="status"
         className="flex flex-col items-center gap-3 py-4 text-center"
       >
-        <MailCheck aria-hidden className="size-10 text-primary" />
-        <h2 className="text-lg font-medium">{t("signUp.checkEmailTitle")}</h2>
+        <span
+          aria-hidden
+          className="flex size-16 items-center justify-center rounded-full bg-primary-tint text-primary-strong"
+        >
+          <MailCheck className="size-8" strokeWidth={1.75} />
+        </span>
+        <h2 className="text-h2 font-semibold">{t("signUp.checkEmailTitle")}</h2>
         <p className="text-muted-foreground">
           {t.rich("signUp.checkEmailBody", {
             email: state.email ?? "",
