@@ -9,8 +9,11 @@ Last updated: 2026-10-14, after M2 was merged and the design direction was appro
 
 **None in progress.** The next milestone is **M2b: Design Refresh**
 ([plan](milestones/M02b-design-refresh.md)), which brings the M0–M2 screens in line with the
-approved [design guidelines](design-guidelines.md) (D38) before M3. Its plan is **not
-approved yet**; wait for explicit approval. Do not start M3 before M2b.
+approved [design guidelines](design-guidelines.md) (D38) before M3. The owner answered
+the plan's questions (logo concept review, screenshot checkpoint after the dashboard, six
+past trips + "Show all", subtle greeting). A new session must read `CLAUDE.md`, this file,
+`design-guidelines.md` and the M2b plan, propose implementation steps and **wait for
+approval**. Do not start M3 before M2b.
 
 ## 2. Completed milestones
 

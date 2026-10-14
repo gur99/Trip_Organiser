@@ -1,7 +1,10 @@
 # M2b — Design Refresh
 
-**Status:** 📋 Planned — **not approved yet.** The owner approved the design direction (D38)
-and asked to review this plan before any visual change is made.
+**Status:** 📋 Planned. The owner approved the direction (D38) and answered the plan's
+questions (see "Owner decisions" below). **Implementation has not started.** The session
+that implements M2b must first read `CLAUDE.md`, `docs/project-status.md`,
+`docs/design-guidelines.md` and this file, then propose its implementation steps and wait
+for explicit approval.
 **Depends on:** M2 (done). **Runs before** M3.
 
 ## Before implementation
@@ -54,7 +57,7 @@ listed here is in scope unless marked optional.
 | New: `EmptyState`                           | Icon on a tint circle, title, one sentence, one action. Used by the dashboard, placeholders, not-found and error pages.                                                                                                                                             |
 | `AlertDialog`                               | Below 640 px it renders as a bottom sheet (full width, rounded top, safe-area padding); centered dialog from 640 px. Same Radix focus handling.                                                                                                                     |
 | `FormAlert`, toasts                         | Semantic tint styles; Sonner themed with the tokens (position and labels unchanged).                                                                                                                                                                                |
-| Brand mark                                  | An original, simple SVG mark (mountain + wave), replacing the generic map-pin icon in the header, rail and auth frame. Not derived from any reference image. _(Needs approval: question 1.)_                                                                        |
+| Brand mark                                  | An original, simple SVG mark (mountain + wave), replacing the generic map-pin icon in the header, rail and auth frame. Not derived from any reference image. The concept is reviewed by the owner before adoption (decision 1).                                     |
 
 #### 2. App shell — `src/components/shell/*`
 
@@ -94,7 +97,7 @@ listed here is in scope unless marked optional.
   gradient in the trip-type hue with the type icon. Grid: one column on phones, two from
   640 px, three from `lg`.
 - Past trips: the first 6 are shown, followed by a "Show all past trips (n)" disclosure
-  button. _(Question 3.)_
+  button. (Decision 3.)
 - Empty state via `EmptyState`.
 - New pure helpers in `src/domain/` (presentation only, unit-tested): `tripCountdown()`
   (uses the trip's time zone, like `tripStatus`) and `pickNextTrip()`.
@@ -182,7 +185,7 @@ hints). Safe-area insets are respected for the tab bar, sheets and the action ba
   Server Action guard test must pass untouched. A changed migration or test count there
   is a scope violation.
 - **Review artifacts:** a before/after screenshot set (en/he × phone/desktop for each
-  screen), shared with the owner and not committed. _(Question 2.)_
+  screen), shared with the owner and not committed. (Decision 2: a review checkpoint after step 3.)
 - **Gates:** `npm run check`, `db:test`, `test:integration`, `test:e2e`, `build`, all green
   locally and in CI.
 
@@ -220,13 +223,19 @@ hints). Safe-area insets are respected for the tab bar, sheets and the action ba
 M3 features (participants, invitations, Realtime), dark mode, licensed photography (until
 approved), a marketing landing page, and any reference-image asset.
 
-### Questions for the owner
+### Owner decisions (2026-10-14)
 
-1. Approve an original SVG brand mark (mountain + wave) replacing the map-pin icon?
-2. Do you want a review checkpoint with screenshots after step 3 (foundations, shell,
-   auth and dashboard) before the form and workspace work?
-3. Collapse past trips after 6, or always show all of them?
-4. The dashboard greeting "Hi {name}": keep it or leave it out?
+1. **Logo:** create an original mountain-and-wave mark that fits the Sunlit Coast identity:
+   simple, recognizable at small sizes (favicon/tab, 24 px header) and suitable for a
+   future mobile app icon. **Present the concept for review before adopting it** (show
+   it at 16, 24, 48 and 192 px, on the canvas and on teal, in both languages' headers).
+2. **Review checkpoint:** after steps 1–3 (foundations, shell, authentication, dashboard),
+   share screenshots (en/he × phone/desktop) and **wait for the owner's review** before
+   the trip form, workspace and settings work.
+3. **Past trips:** show up to six past trips, then a "Show all" option.
+4. **Greeting:** keep a subtle, localized greeting with the user's display name (for
+   example meta-sized muted text above or beside the page title). It must not compete
+   visually with the next-trip banner.
 
 ## After implementation
 
