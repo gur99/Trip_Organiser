@@ -241,6 +241,21 @@
   );
 }
 
+/*
+ * A frosted-glass surface over photography (auth screens): 90 % white with a soft
+ * backdrop blur. Inside it, muted text, links/buttons and control outlines use
+ * darker values, so every element keeps its contrast (text >= 4.5:1, outlines
+ * >= 3:1) even in the worst case of a black backdrop. The ratios do not rely on
+ * the blur, so browsers without backdrop-filter stay readable.
+ */
+@utility surface-frosted {
+  --muted-foreground: oklch(0.45 0.035 247);
+  --primary: var(--primary-strong);
+  --input: oklch(0.55 0.027 248);
+  background-color: color-mix(in oklab, var(--card) 90%, transparent);
+  backdrop-filter: blur(20px) saturate(1.4);
+}
+
 @layer base {
   * {
     @apply border-border outline-ring;

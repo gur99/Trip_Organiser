@@ -7,11 +7,13 @@ Last updated: 2026-10-14, at the M2b Phase 1 review checkpoint.
 
 ## 1. Current milestone
 
-**M2b: Design Refresh — 🚧 in progress, waiting for the owner's Phase 1 review**
+**M2b: Design Refresh — 🚧 in progress, waiting for the owner's review of the revised auth screens**
 ([plan and progress](milestones/M02b-design-refresh.md)). The plan was approved in two
 phases. Phase 1 (foundations, shell, auth, onboarding, settings, dashboard, logo concept)
-is on `feature/design-refresh` with a **draft PR**; screenshots and the logo concept were
-shared for review (local copies in the git-ignored `design-review/`). **Do not start
+is on `feature/design-refresh` with **draft PR #5**. The owner approved the logo, the
+dashboard and the visual language, and asked for full-screen photo backgrounds with a
+frosted card on the auth-style screens; that revision is built and in review (local
+screenshots in the git-ignored `design-review/`). **Do not start
 Phase 2 (trip form, workspace, trip settings), merge the PR, or start M3 without the
 owner's explicit approval.**
 

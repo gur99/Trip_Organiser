@@ -2,7 +2,10 @@ import type { LucideIcon } from "lucide-react";
 
 import { cn } from "@/lib/utils";
 
-/** Shared card for the authentication and onboarding pages. */
+/**
+ * Shared card for the authentication and onboarding pages: a frosted-glass surface
+ * over the full-screen photo (see AuthFrame for the contrast reasoning).
+ */
 export function AuthCard({
   title,
   subtitle,
@@ -23,7 +26,7 @@ export function AuthCard({
   return (
     <section
       aria-labelledby="auth-title"
-      className="flex w-full flex-col gap-6 rounded-2xl border bg-card p-5 shadow-soft sm:p-8"
+      className="flex w-full flex-col gap-6 rounded-3xl border border-white/60 surface-frosted p-5 shadow-raised sm:p-8"
     >
       {switcher}
       <header className={cn("flex flex-col gap-1.5", Icon && "items-start")}>
@@ -43,7 +46,7 @@ export function AuthCard({
       </header>
       {children}
       {footer ? (
-        <footer className="border-t pt-5 text-sm text-muted-foreground">
+        <footer className="border-t border-foreground/10 pt-5 text-sm text-muted-foreground">
           {footer}
         </footer>
       ) : null}

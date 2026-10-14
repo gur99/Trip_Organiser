@@ -301,6 +301,40 @@ test.describe("design refresh: layout", () => {
     }
   });
 
+  test("auth screens show a full-screen photo behind a frosted card that stays readable", async ({
+    page,
+  }) => {
+    const check = async (label: string) => {
+      const viewport = page.viewportSize()!;
+      // The photo covers the whole viewport…
+      const photo = await box(page.locator("img[alt='']").first());
+      expect(photo.width, label).toBeGreaterThanOrEqual(viewport.width - 1);
+      expect(photo.height, label).toBeGreaterThanOrEqual(viewport.height - 1);
+      // …and the card is at least 90 % opaque white (the contrast budget relies on it).
+      const alpha = await page
+        .locator('section[aria-labelledby="auth-title"]')
+        .evaluate((element) => {
+          const probe = document.createElement("canvas").getContext("2d")!;
+          probe.fillStyle = getComputedStyle(element).backgroundColor;
+          probe.fillRect(0, 0, 1, 1);
+          return probe.getImageData(0, 0, 1, 1).data[3] / 255;
+        });
+      expect(alpha, label).toBeGreaterThanOrEqual(0.89);
+    };
+
+    for (const path of ["/sign-in", "/sign-up", "/forgot-password"]) {
+      await page.goto(path);
+      await check(path);
+    }
+    const user = await createUser({
+      prefix: "frosted-onboarding",
+      onboarded: false,
+    });
+    await signIn(page, user);
+    await expect(page).toHaveURL(/\/onboarding$/);
+    await check("/onboarding");
+  });
+
   test("the sign-in | create-account switch marks the current page", async ({
     page,
   }) => {

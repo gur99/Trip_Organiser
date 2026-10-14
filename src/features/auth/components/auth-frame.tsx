@@ -12,13 +12,20 @@ const BENEFITS = [
 ] as const;
 
 /**
- * Frame for the authentication and onboarding pages.
- * - Phones: brand bar, a short photo band with the headline, then the card.
- * - From `lg`: a split screen, with the card on the start side and a photo panel
- *   with the headline and three benefits on the end side.
- * One <Image> serves both layouts (grid areas move it), so phones never download a
- * second copy. Text on the photo always sits on an ink scrim (>= 4.5:1); the
- * benefits sit on an almost opaque white card. Photos are never mirrored.
+ * Immersive frame for the authentication and onboarding pages: the owner's alpine
+ * image fills the whole screen, and the form sits on a frosted-glass card above it.
+ *
+ * Readability:
+ * - The card is `surface-frosted` (90 % white + blur, with darker muted text, links
+ *   and outlines inside), so it passes contrast even over a black backdrop.
+ * - White text on the photo always sits on an ink gradient: >= 70 % ink behind the
+ *   desktop headline and body (4.5:1), >= 60 % behind the large phone headline.
+ * - Brand and language controls sit on opaque or frosted pills, never bare.
+ *
+ * Layout: phones and tablets stack header, a short headline and the card; from `lg`
+ * the card sits on the start side and the headline at the bottom of the end side,
+ * with three benefit tiles from `xl` (they are too cramped at 1024 px). Grid areas move the one headline element, so the DOM
+ * order (header, main, aside) stays the same. Photos are never mirrored.
  */
 export function AuthFrame({
   headerEnd,
@@ -30,65 +37,71 @@ export function AuthFrame({
   const t = useTranslations("auth.panel");
 
   return (
-    <div className="grid min-h-dvh grid-rows-[auto_auto_1fr] [grid-template-areas:'header'_'photo'_'main'] lg:grid-cols-2 lg:grid-rows-[auto_1fr] lg:[grid-template-areas:'header_photo'_'main_photo']">
-      <header className="flex h-16 items-center justify-between gap-4 px-4 [grid-area:header] sm:px-6">
-        <Brand />
-        {headerEnd}
-      </header>
+    <div className="relative isolate min-h-dvh">
+      {/* The photo and its overlays cover the whole page, however tall it grows. */}
+      <div aria-hidden className="absolute inset-0 -z-10 bg-primary-strong">
+        <Image
+          src={alpineLake}
+          alt=""
+          fill
+          placeholder="blur"
+          fetchPriority="high"
+          loading="eager"
+          sizes="100vw"
+          className="object-cover object-[50%_35%]"
+        />
+        {/* Phones/tablets: darker at the top, behind the headline. */}
+        <div className="absolute inset-0 bg-linear-to-b from-scrim/75 via-scrim/35 via-35% to-scrim/25 lg:hidden" />
+        {/* Desktop: a light wash, darker at the bottom, behind the headline. */}
+        <div className="absolute inset-0 hidden bg-linear-to-t from-scrim/88 via-scrim/70 via-45% to-scrim/10 to-85% lg:block" />
+      </div>
 
-      <main className="mx-auto flex w-full max-w-md flex-col justify-center px-4 pt-4 pb-10 [grid-area:main] sm:pt-6 lg:py-10">
-        {children}
-      </main>
+      <div className="mx-auto grid min-h-dvh w-full max-w-7xl grid-rows-[auto_auto_1fr] [grid-template-areas:'header'_'aside'_'main'] lg:grid-cols-[minmax(0,28rem)_1fr] lg:grid-rows-[auto_1fr] lg:gap-x-16 lg:px-8 lg:[grid-template-areas:'header_header'_'main_aside']">
+        <header className="flex h-16 items-center justify-between gap-3 px-4 [grid-area:header] sm:h-20 sm:px-6 lg:px-0">
+          <span className="flex min-h-11 items-center rounded-full surface-frosted px-3 shadow-soft">
+            <Brand />
+          </span>
+          {headerEnd ? (
+            <div className="rounded-lg shadow-soft">{headerEnd}</div>
+          ) : null}
+        </header>
 
-      <aside
-        aria-labelledby="auth-panel-title"
-        className="px-4 [grid-area:photo] sm:px-6 lg:sticky lg:top-0 lg:h-dvh lg:p-3"
-      >
-        <div className="relative isolate flex h-36 flex-col justify-end overflow-hidden rounded-3xl bg-primary-strong p-5 sm:h-44 lg:h-full lg:p-10 xl:p-12">
-          <Image
-            src={alpineLake}
-            alt=""
-            fill
-            placeholder="blur"
-            fetchPriority="high"
-            loading="eager"
-            sizes="(min-width: 1024px) 50vw, 100vw"
-            className="-z-10 object-cover object-[50%_40%]"
-          />
-          {/* Ink scrim from the bottom: the text area stays at >= 70 % ink. */}
-          <div
-            aria-hidden
-            className="absolute inset-0 -z-10 bg-linear-to-t from-scrim/85 via-scrim/60 via-50% to-scrim/0 lg:via-scrim/75 lg:via-55% lg:to-scrim/10"
-          />
+        <main className="mx-auto flex w-full max-w-md flex-col justify-start px-4 pt-2 pb-10 [grid-area:main] sm:px-6 lg:mx-0 lg:justify-center lg:px-0 lg:py-12">
+          {children}
+        </main>
+
+        <aside
+          aria-labelledby="auth-panel-title"
+          className="mx-auto w-full max-w-md px-4 pt-4 pb-6 [grid-area:aside] sm:px-6 sm:pt-8 lg:mx-0 lg:flex lg:max-w-xl lg:flex-col lg:justify-end lg:justify-self-end lg:px-0 lg:pt-0 lg:pb-14"
+        >
           <h2
             id="auth-panel-title"
-            className="max-w-md text-h1 font-bold text-white lg:text-display-lg"
+            className="text-h1 font-bold text-white drop-shadow-sm sm:text-display lg:text-display-lg"
           >
             {t("headline")}
           </h2>
           <p className="mt-3 hidden max-w-md text-lg text-white lg:block">
             {t("body")}
           </p>
-          <ul className="mt-8 hidden max-w-lg flex-col gap-4 rounded-2xl bg-card/95 p-5 text-card-foreground shadow-raised lg:flex">
+          <ul className="mt-8 hidden gap-3 xl:grid xl:grid-cols-3">
             {BENEFITS.map(({ icon: Icon, title, body }) => (
-              <li key={title} className="flex items-start gap-3">
+              <li
+                key={title}
+                className="flex flex-col gap-2 rounded-2xl surface-frosted p-4 shadow-raised"
+              >
                 <span
                   aria-hidden
-                  className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-primary-tint text-primary-strong"
+                  className="flex size-9 items-center justify-center rounded-xl bg-primary-tint text-primary-strong"
                 >
                   <Icon className="size-5" />
                 </span>
-                <div className="flex flex-col">
-                  <span className="font-semibold">{t(title)}</span>
-                  <span className="text-sm text-muted-foreground">
-                    {t(body)}
-                  </span>
-                </div>
+                <span className="font-semibold">{t(title)}</span>
+                <span className="text-sm text-muted-foreground">{t(body)}</span>
               </li>
             ))}
           </ul>
-        </div>
-      </aside>
+        </aside>
+      </div>
     </div>
   );
 }

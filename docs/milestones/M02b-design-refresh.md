@@ -287,8 +287,9 @@ approved), a marketing landing page, and any reference-image asset.
   1024 px screens show two columns, three appear from about 1220 px.
 - The hero uses minimum heights (288/320/384 px) instead of fixed aspect ratios, which
   clipped text at tablet widths.
-- The auth panel uses the approved alpine photo instead of a gradient (§9 allows
-  licensed photography on auth screens).
+- The auth screens use the approved alpine photo instead of a gradient (§9 allows
+  licensed photography on auth screens); after the owner's review it became a
+  full-screen background with a frosted card (see below).
 - Trip pages (form, workspace, settings) keep their M2 layout at `max-w-3xl` but already
   pick up the new tokens and buttons; their redesign is Phase 2.
 
@@ -298,8 +299,31 @@ reach Docker; `npm run db:test` runs in CI), `npm run test:integration` (27),
 `npm run test:e2e` (148 passed, 6 skipped by design) and `npm run build`. Nothing under
 `supabase/`, `tests/integration/` or `src/lib/supabase/` changed.
 
-**Next:** the owner's review of the Phase 1 screenshots and the logo; then Phase 2
-(steps 4–6) and the completion protocol.
+### Owner review of Phase 1 (2026-10-15)
+
+- **Approved:** the brand mark and its inverse (white-tile) variant for teal surfaces
+  (favicon/app icon may be prepared on the branch but reach `main` only with the
+  merge); the dashboard column logic (one column on phones, two around 1024 px,
+  three from about 1220 px); the dashboard (hero, cards, grouping, "Show all past
+  trips"); the overall visual language; the alpine image (preferred over a gradient).
+- **Required revision (done, in review):** the auth-style screens (sign in, create
+  account, forgot password, onboarding) use the alpine image as a **full-screen
+  background** with a **frosted, semi-transparent card**:
+  - `surface-frosted` utility: 90 % white + 20 px backdrop blur; inside it, muted
+    text, links/buttons and control outlines use darker values so text stays
+    ≥ 4.5:1 and outlines ≥ 3:1 even over a black backdrop (the ratios do not rely
+    on the blur).
+  - White text on the photo sits on ink gradients (≥ 70 % behind the desktop
+    headline and body, ≥ 60 % behind the large phone headline). Brand and language
+    controls sit on frosted/opaque pills.
+  - Desktop: card on the start side, headline at the bottom of the end side, three
+    frosted benefit tiles from `xl`. Phones/tablets: header, headline, card.
+  - New E2E check: the photo covers the viewport and the card stays ≥ 90 % opaque
+    on all four screens.
+- Review screenshots use natural sample names (owner request).
+
+**Next:** the owner's approval of the revised auth screens; then Phase 2 (steps 4–6)
+and the completion protocol.
 
 ## After implementation
 
