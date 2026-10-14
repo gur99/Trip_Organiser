@@ -82,7 +82,9 @@ export async function addMember(
 export async function getTrip(tripId: string) {
   const { data, error } = await admin()
     .from("trips")
-    .select("name, description, destination_text, cover_path, version")
+    .select(
+      "name, description, destination_text, cover_path, version, trip_type, custom_type_label",
+    )
     .eq("id", tripId)
     .maybeSingle();
   if (error) throw error;

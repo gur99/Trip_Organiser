@@ -335,6 +335,54 @@ test.describe("design refresh: layout", () => {
     await check("/onboarding");
   });
 
+  test("auth screens stay usable on a small phone with the keyboard open", async ({
+    page,
+  }) => {
+    // 320 × 480 approximates a small phone whose on-screen keyboard covers the
+    // lower half: every field and button must scroll into view, uncovered.
+    await page.setViewportSize({ width: 320, height: 480 });
+    const reachable = async (label: string) => {
+      const controls = page.locator(
+        'main input:not([type="hidden"]):not([tabindex="-1"]), main button, main a',
+      );
+      const count = await controls.count();
+      expect(count, label).toBeGreaterThan(0);
+      for (let index = 0; index < count; index++) {
+        const control = controls.nth(index);
+        await control.scrollIntoViewIfNeeded();
+        await expect(control, label).toBeInViewport();
+        // Nothing (a sticky bar, the photo layer) sits on top of it.
+        const onTop = await control.evaluate((element) => {
+          const rect = element.getBoundingClientRect();
+          const hit = document.elementFromPoint(
+            rect.left + rect.width / 2,
+            rect.top + rect.height / 2,
+          );
+          return !!hit && (element === hit || element.contains(hit));
+        });
+        expect(onTop, `${label} control ${index}`).toBe(true);
+      }
+      expect(
+        await page.evaluate(
+          () => document.documentElement.scrollWidth - window.innerWidth,
+        ),
+        label,
+      ).toBeLessThanOrEqual(0);
+    };
+
+    for (const path of ["/sign-in", "/sign-up", "/forgot-password"]) {
+      await page.goto(path);
+      await reachable(path);
+    }
+    const user = await createUser({
+      prefix: "small-onboarding",
+      onboarded: false,
+    });
+    await signIn(page, user);
+    await expect(page).toHaveURL(/\/onboarding$/);
+    await reachable("/onboarding");
+  });
+
   test("the sign-in | create-account switch marks the current page", async ({
     page,
   }) => {
@@ -361,6 +409,8 @@ test.describe("design refresh: layout", () => {
       isMobile,
     }) => {
       test.skip(isMobile, "The width sweep runs on the desktop project");
+      // 9 pages × 4 widths.
+      test.setTimeout(120_000);
       const widths = [375, 768, 1024, 1440];
       const overflow = () =>
         page.evaluate(
@@ -388,7 +438,7 @@ test.describe("design refresh: layout", () => {
         displayName: "Maximiliana Alexandrovna Konstantinopolskaya",
       });
       // Long, unbroken user content must not widen the page either.
-      await seedTrip(user.id, {
+      const tripId = await seedTrip(user.id, {
         name: "Supercalifragilisticexpialidocious-expedition-to-the-mountains",
         destination:
           "Llanfairpwllgwyngyllgogerychwyrndrobwllllantysiliogogogoch",
@@ -398,7 +448,16 @@ test.describe("design refresh: layout", () => {
       });
       await page.setViewportSize({ width: 1440, height: 900 });
       await signIn(page, user);
-      for (const path of ["/", "/settings"]) await sweep(path);
+      for (const path of [
+        "/",
+        "/settings",
+        "/trips/new",
+        `/trips/${tripId}`,
+        `/trips/${tripId}/equipment`,
+        `/trips/${tripId}/settings`,
+      ]) {
+        await sweep(path);
+      }
     });
   }
 
