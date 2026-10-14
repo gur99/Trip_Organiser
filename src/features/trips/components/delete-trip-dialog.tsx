@@ -25,9 +25,6 @@ import { deleteTrip } from "../actions";
 import type { TripErrorKey } from "../errors";
 import { normalizeText } from "../schemas";
 
-/** Solid red with white text: the tinted shadcn variant is below AA contrast. */
-const DESTRUCTIVE = "h-11 bg-destructive text-white hover:bg-destructive/90";
-
 /**
  * Permanent deletion (D10): a prominent warning, the trip name typed exactly
  * (case-sensitive, surrounding spaces ignored), then deletion with the Owner's own
@@ -102,12 +99,12 @@ export function DeleteTripDialog({
       }}
     >
       <AlertDialogTrigger asChild>
-        <Button variant="destructive" className={`${DESTRUCTIVE} self-start`}>
+        <Button variant="destructive" className="self-start">
           <Trash2 aria-hidden />
           {triggerLabel}
         </Button>
       </AlertDialogTrigger>
-      <AlertDialogContent className="max-w-[calc(100%-2rem)] data-[size=default]:max-w-[calc(100%-2rem)] sm:max-w-md data-[size=default]:sm:max-w-md">
+      <AlertDialogContent>
         <AlertDialogHeader className="place-items-start text-start">
           <AlertDialogTitle className="text-lg text-destructive">
             {t.rich("title", { ...richTags, name: tripName })}
@@ -151,13 +148,12 @@ export function DeleteTripDialog({
         </div>
 
         <AlertDialogFooter>
-          <AlertDialogCancel className="h-11" disabled={isPending}>
+          <AlertDialogCancel disabled={isPending}>
             {t("cancel")}
           </AlertDialogCancel>
           <Button
             type="button"
             variant="destructive"
-            className={DESTRUCTIVE}
             disabled={!matches || isPending}
             onClick={confirm}
           >

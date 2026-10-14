@@ -39,6 +39,38 @@
   --color-popover: var(--popover);
   --color-card-foreground: var(--card-foreground);
   --color-card: var(--card);
+  --color-primary-strong: var(--primary-strong);
+  --color-primary-tint: var(--primary-tint);
+  --color-primary-bright: var(--primary-bright);
+  --color-accent-coral: var(--accent-coral);
+  --color-accent-coral-soft: var(--accent-coral-soft);
+  --color-accent-coral-tint: var(--accent-coral-tint);
+  --color-success: var(--success);
+  --color-success-tint: var(--success-tint);
+  --color-warning: var(--warning);
+  --color-warning-tint: var(--warning-tint);
+  --color-destructive-tint: var(--destructive-tint);
+  --color-scrim: var(--scrim);
+  --shadow-soft:
+    0 1px 2px rgb(16 38 61 / 0.04), 0 4px 16px rgb(16 38 61 / 0.06);
+  --shadow-raised: 0 8px 32px rgb(16 38 61 / 0.12);
+  /* Type scale (design-guidelines §4). */
+  --text-display: 2rem;
+  --text-display--line-height: 1.15;
+  --text-display-lg: 2.5rem;
+  --text-display-lg--line-height: 1.15;
+  --text-h1: 1.5rem;
+  --text-h1--line-height: 1.25;
+  --text-h1-lg: 1.75rem;
+  --text-h1-lg--line-height: 1.25;
+  --text-h2: 1.125rem;
+  --text-h2--line-height: 1.35;
+  --text-meta: 0.875rem;
+  --text-meta--line-height: 1.45;
+  --text-caption: 0.75rem;
+  --text-caption--line-height: 1.4;
+  --text-numeral: 1.5rem;
+  --text-numeral--line-height: 1.1;
   --radius-sm: calc(var(--radius) * 0.6);
   --radius-md: calc(var(--radius) * 0.8);
   --radius-lg: var(--radius);
@@ -48,41 +80,107 @@
   --radius-4xl: calc(var(--radius) * 2.6);
 }
 
-/* Brand: a calm travel teal. Dark theme tokens are kept for a later milestone. */
+/*
+ * "Sunlit coast" palette (design-guidelines §3.2, D38). Contrast ratios are listed in
+ * the guidelines; text on a tint always uses the matching strong color. Coral never
+ * styles an action. Dark theme tokens below are kept for a later milestone.
+ */
 :root {
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.145 0 0);
+  --background: oklch(0.977 0.007 80.7);
+  --foreground: oklch(0.263 0.052 251.3);
   --card: oklch(1 0 0);
-  --card-foreground: oklch(0.145 0 0);
+  --card-foreground: oklch(0.263 0.052 251.3);
   --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.145 0 0);
-  --primary: oklch(0.5 0.11 195);
-  --primary-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.97 0 0);
-  --secondary-foreground: oklch(0.205 0 0);
-  --muted: oklch(0.97 0 0);
-  /* Darker than the shadcn default so hints and initials meet WCAG AA (4.5:1) on muted surfaces. */
-  --muted-foreground: oklch(0.5 0 0);
-  --accent: oklch(0.97 0 0);
-  --accent-foreground: oklch(0.205 0 0);
-  --destructive: oklch(0.577 0.245 27.325);
-  --border: oklch(0.922 0 0);
-  --input: oklch(0.922 0 0);
-  --ring: oklch(0.62 0.1 195);
+  --popover-foreground: oklch(0.263 0.052 251.3);
+  --primary: oklch(0.539 0.09 211);
+  --primary-foreground: oklch(1 0 0);
+  --primary-strong: oklch(0.476 0.08 211.3);
+  --primary-tint: oklch(0.957 0.015 202.1);
+  --primary-bright: oklch(0.717 0.105 206.3);
+  --secondary: oklch(0.955 0.008 80.7);
+  --secondary-foreground: oklch(0.263 0.052 251.3);
+  /* A warm neutral surface; muted text on it stays above 4.5:1. */
+  --muted: oklch(0.955 0.008 80.7);
+  --muted-foreground: oklch(0.52 0.031 246.7);
+  /* shadcn's hover/selection surface (not the coral accent). */
+  --accent: oklch(0.957 0.015 202.1);
+  --accent-foreground: oklch(0.476 0.08 211.3);
+  --accent-coral: oklch(0.546 0.178 32.8);
+  --accent-coral-soft: oklch(0.702 0.16 30.7);
+  --accent-coral-tint: oklch(0.944 0.025 32.9);
+  --success: oklch(0.513 0.114 157.3);
+  --success-tint: oklch(0.958 0.017 164.7);
+  --warning: oklch(0.508 0.108 73.3);
+  --warning-tint: oklch(0.969 0.035 87.1);
+  --destructive: oklch(0.527 0.189 24.7);
+  --destructive-tint: oklch(0.957 0.018 17.5);
+  /* Decorative hairlines only; control outlines use --input (3:1, WCAG 1.4.11). */
+  --border: oklch(0.909 0.015 80.7);
+  --input: oklch(0.617 0.025 248.2);
+  --ring: oklch(0.539 0.09 211);
   --chart-1: oklch(0.87 0 0);
   --chart-2: oklch(0.556 0 0);
   --chart-3: oklch(0.439 0 0);
   --chart-4: oklch(0.371 0 0);
   --chart-5: oklch(0.269 0 0);
-  --radius: 0.625rem;
-  --sidebar: oklch(0.985 0.005 195);
-  --sidebar-foreground: oklch(0.145 0 0);
-  --sidebar-primary: oklch(0.5 0.11 195);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.97 0 0);
-  --sidebar-accent-foreground: oklch(0.205 0 0);
-  --sidebar-border: oklch(0.922 0 0);
-  --sidebar-ring: oklch(0.62 0.1 195);
+  --radius: 0.75rem;
+  --sidebar: oklch(1 0 0);
+  --sidebar-foreground: oklch(0.263 0.052 251.3);
+  --sidebar-primary: oklch(0.539 0.09 211);
+  --sidebar-primary-foreground: oklch(1 0 0);
+  --sidebar-accent: oklch(0.957 0.015 202.1);
+  --sidebar-accent-foreground: oklch(0.476 0.08 211.3);
+  --sidebar-border: oklch(0.909 0.015 80.7);
+  --sidebar-ring: oklch(0.539 0.09 211);
+  /* Ink scrim behind text on photos and gradients: >= 4.5:1 for white text even
+     over a white photo (65 % ink gives 4.9:1; the text area sits at 75 %). */
+  --scrim: oklch(0.263 0.052 251.3);
+  /* The "sun" highlight on cover fallbacks sits at the top-end corner. */
+  --sun-x: 85%;
+  --cover-angle: 160deg;
+  /*
+   * Cover fallbacks: one calm golden-hour gradient per trip type, so a trip without
+   * a photo still looks intentional (design-guidelines §9). Decorative only; any
+   * text on them sits on the ink scrim.
+   */
+  --cover-hiking: oklch(0.82 0.06 225), oklch(0.5 0.085 215);
+  --cover-camping: oklch(0.86 0.08 120), oklch(0.47 0.08 160);
+  --cover-vacation: oklch(0.91 0.08 85), oklch(0.6 0.1 200);
+  --cover-road-trip: oklch(0.89 0.09 75), oklch(0.56 0.13 40);
+  --cover-custom: oklch(0.87 0.05 340), oklch(0.5 0.09 290);
+  --cover-none: oklch(0.9 0.03 80), oklch(0.476 0.08 211.3);
+}
+
+[dir="rtl"] {
+  --sun-x: 15%;
+  --cover-angle: 200deg;
+}
+
+@layer components {
+  .cover-fallback {
+    background:
+      radial-gradient(
+        circle at var(--sun-x) 24%,
+        oklch(0.97 0.06 85 / 0.85) 0,
+        oklch(0.97 0.06 85 / 0) 30%
+      ),
+      linear-gradient(var(--cover-angle), var(--cover-stops, var(--cover-none)));
+  }
+  .cover-fallback[data-type="hiking"] {
+    --cover-stops: var(--cover-hiking);
+  }
+  .cover-fallback[data-type="camping"] {
+    --cover-stops: var(--cover-camping);
+  }
+  .cover-fallback[data-type="vacation"] {
+    --cover-stops: var(--cover-vacation);
+  }
+  .cover-fallback[data-type="road_trip"] {
+    --cover-stops: var(--cover-road-trip);
+  }
+  .cover-fallback[data-type="custom"] {
+    --cover-stops: var(--cover-custom);
+  }
 }
 
 .dark {
@@ -119,14 +217,55 @@
   --sidebar-ring: oklch(0.556 0 0);
 }
 
+/* One visible focus style for every control: a solid primary outline, offset so it
+   stays distinct from teal fills (>= 3:1 against the canvas, WCAG 1.4.11). */
+@utility focus-ring {
+  outline: none;
+  &:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+}
+
+/*
+ * Ink scrim behind a block of white text on a photo: >= 72 % ink under the text
+ * (white then reaches >= 4.5:1 even over a white photo), fading out across the
+ * block's top padding, where there is no text. Use with a top padding >= 3.5rem.
+ */
+@utility scrim-text {
+  background-image: linear-gradient(
+    to top,
+    color-mix(in oklab, var(--scrim) 88%, transparent) 0%,
+    color-mix(in oklab, var(--scrim) 72%, transparent) calc(100% - 3.5rem),
+    color-mix(in oklab, var(--scrim) 0%, transparent) 100%
+  );
+}
+
 @layer base {
   * {
-    @apply border-border outline-ring/50;
+    @apply border-border outline-ring;
   }
   body {
     @apply bg-background text-foreground;
+    line-height: 1.55;
+  }
+  /* Hebrew: no letter-spacing, no italics (guidelines §4). */
+  :lang(he) {
+    letter-spacing: normal;
   }
   html {
     @apply font-sans;
+  }
+}
+
+/* Respect reduced motion everywhere: no sheet slides, zooms or hover transitions. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
   }
 }

@@ -116,7 +116,7 @@ export function TripSectionNav({ tripId }: { tripId: string }) {
                   href={href}
                   aria-current={active ? "page" : undefined}
                   className={cn(
-                    "flex min-h-12 items-center gap-2 border-b-2 px-3 text-sm font-medium whitespace-nowrap transition-colors outline-none focus-visible:rounded-lg focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:ring-inset",
+                    "flex min-h-12 items-center gap-2 border-b-2 px-3 text-sm font-medium whitespace-nowrap focus-ring transition-colors outline-none focus-visible:rounded-lg focus-visible:ring-inset",
                     active
                       ? "border-primary text-primary"
                       : "border-transparent text-muted-foreground hover:text-foreground",

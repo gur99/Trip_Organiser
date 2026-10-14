@@ -24,7 +24,7 @@ export function TripHeader({
     <header className="flex flex-col gap-3">
       <Link
         href="/"
-        className="inline-flex min-h-11 items-center gap-1 self-start rounded-lg pe-2 text-sm font-medium text-muted-foreground outline-none hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50"
+        className="inline-flex min-h-11 items-center gap-1 self-start rounded-lg pe-2 text-sm font-medium text-muted-foreground focus-ring outline-none hover:text-foreground"
       >
         <ChevronLeft aria-hidden className="size-4 rtl:-scale-x-100" />
         {t("back")}

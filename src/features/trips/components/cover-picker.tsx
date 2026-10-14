@@ -76,7 +76,6 @@ export function CoverPicker({
         <Button
           type="button"
           variant="outline"
-          className="h-11"
           disabled={disabled}
           onClick={() => inputRef.current?.click()}
         >
@@ -87,7 +86,6 @@ export function CoverPicker({
           <Button
             type="button"
             variant="ghost"
-            className="h-11"
             disabled={disabled}
             onClick={() => onChange(null)}
           >

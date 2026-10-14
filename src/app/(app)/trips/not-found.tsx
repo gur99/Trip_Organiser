@@ -14,14 +14,14 @@ export default function TripNotFound() {
   return (
     <section
       aria-labelledby="trip-not-found"
-      className="flex flex-col items-center gap-3 rounded-2xl border border-dashed px-6 py-12 text-center"
+      className="mx-auto flex w-full max-w-3xl flex-col items-center gap-3 rounded-2xl border border-dashed px-6 py-12 text-center"
     >
       <MapPinOff aria-hidden className="size-10 text-primary" />
       <h1 id="trip-not-found" className="text-xl font-semibold">
         {t("title")}
       </h1>
       <p className="max-w-sm text-muted-foreground">{t("body")}</p>
-      <Link href="/" className={cn(buttonVariants(), "mt-2 h-11 px-4")}>
+      <Link href="/" className={cn(buttonVariants(), "mt-2")}>
         {t("back")}
       </Link>
     </section>

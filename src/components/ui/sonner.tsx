@@ -22,7 +22,9 @@ export function Toaster({
       toastOptions={{
         closeButtonAriaLabel: closeLabel,
         classNames: {
-          toast: "font-sans text-sm",
+          toast: "font-sans text-sm shadow-raised",
+          success: "[&_[data-icon]]:text-success",
+          error: "[&_[data-icon]]:text-destructive",
         },
       }}
       style={
@@ -30,7 +32,7 @@ export function Toaster({
           "--normal-bg": "var(--popover)",
           "--normal-text": "var(--popover-foreground)",
           "--normal-border": "var(--border)",
-          "--border-radius": "var(--radius)",
+          "--border-radius": "calc(var(--radius) * 1.4)",
         } as React.CSSProperties
       }
       {...props}

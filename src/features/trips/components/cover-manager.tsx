@@ -88,7 +88,6 @@ export function CoverManager({
         <Button
           type="button"
           variant="outline"
-          className="h-11"
           disabled={disabled || busy}
           onClick={() => inputRef.current?.click()}
         >
@@ -103,7 +102,6 @@ export function CoverManager({
           <Button
             type="button"
             variant="ghost"
-            className="h-11"
             disabled={busy}
             onClick={() =>
               startRemoving(async () => {

@@ -1,6 +1,7 @@
+import { CircleAlert, type LucideIcon } from "lucide-react";
 import { useId } from "react";
 
-import { Input } from "@/components/ui/input";
+import { controlClasses, Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { cn } from "@/lib/utils";
@@ -38,7 +39,9 @@ export function FieldShell({
 
   return (
     <div className={cn("flex flex-col gap-1.5", className)}>
-      <Label htmlFor={id}>{label}</Label>
+      <Label htmlFor={id} className="font-semibold">
+        {label}
+      </Label>
       {children({
         id,
         "aria-invalid": error ? true : undefined,
@@ -50,22 +53,58 @@ export function FieldShell({
         </p>
       ) : null}
       {error ? (
-        <p id={errorId} className="text-sm text-destructive">
-          {error}
+        <p
+          id={errorId}
+          className="flex items-start gap-1.5 text-sm text-destructive"
+        >
+          <CircleAlert aria-hidden className="mt-0.5 size-4 shrink-0" />
+          <span>{error}</span>
         </p>
       ) : null}
     </div>
   );
 }
 
+/**
+ * A control with a decorative icon on its start side (and optionally a control on
+ * its end side). Left-to-right fields such as email and password keep their own
+ * direction in Hebrew, so the icon follows the field, not the page; a field whose
+ * direction follows its content gets room on both sides.
+ */
+export function IconControl({
+  icon: Icon,
+  dir,
+  end,
+  children,
+}: {
+  icon: LucideIcon;
+  dir?: string;
+  end?: React.ReactNode;
+  children: (paddingClass: string) => React.ReactNode;
+}) {
+  const fixed = dir === "ltr" || dir === "rtl";
+  const padding = fixed ? cn("ps-10", end && "pe-12") : "px-10";
+  return (
+    <div className="relative" dir={fixed ? dir : undefined}>
+      <Icon
+        aria-hidden
+        className="pointer-events-none absolute start-3 top-1/2 size-5 -translate-y-1/2 text-muted-foreground"
+      />
+      {children(padding)}
+      {end ? <div className="absolute end-0 top-0">{end}</div> : null}
+    </div>
+  );
+}
+
 type FormFieldProps = Omit<React.ComponentProps<typeof Input>, "id"> &
-  FieldProps;
+  FieldProps & { icon?: LucideIcon };
 
 export function FormField({
   label,
   hint,
   error,
   className,
+  icon,
   ...inputProps
 }: FormFieldProps) {
   return (
@@ -75,7 +114,17 @@ export function FormField({
       error={error}
       className={className}
     >
-      {(control) => <Input {...control} className="h-11" {...inputProps} />}
+      {(control) =>
+        icon ? (
+          <IconControl icon={icon} dir={inputProps.dir}>
+            {(padding) => (
+              <Input {...control} className={padding} {...inputProps} />
+            )}
+          </IconControl>
+        ) : (
+          <Input {...control} {...inputProps} />
+        )
+      }
     </FieldShell>
   );
 }
@@ -97,9 +146,7 @@ export function TextareaField({
       error={error}
       className={className}
     >
-      {(control) => (
-        <Textarea {...control} className="min-h-24" {...textareaProps} />
-      )}
+      {(control) => <Textarea {...control} {...textareaProps} />}
     </FieldShell>
   );
 }
@@ -125,7 +172,7 @@ export function SelectField({
       {(control) => (
         <select
           {...control}
-          className="h-11 w-full min-w-0 rounded-lg border border-input bg-transparent px-2.5 text-base transition-colors outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 md:text-sm"
+          className={cn(controlClasses, "h-11 px-3")}
           {...selectProps}
         >
           {children}

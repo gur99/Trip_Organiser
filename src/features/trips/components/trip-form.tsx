@@ -304,13 +304,12 @@ function TripFormInner({
             <p>{t("conflict.body")}</p>
           </div>
           <div className="flex flex-wrap gap-2">
-            <Button type="submit" className="h-11" disabled={isPending}>
+            <Button type="submit" disabled={isPending}>
               {t("conflict.keepMine")}
             </Button>
             <Button
               type="button"
               variant="outline"
-              className="h-11"
               disabled={isPending}
               onClick={() =>
                 onLoadLatest?.({
@@ -334,7 +333,7 @@ function TripFormInner({
         <div className="flex flex-wrap items-center gap-3">
           <Button
             type="submit"
-            className="h-11 w-full sm:w-auto sm:px-6"
+            className="w-full sm:w-auto sm:px-6"
             disabled={isPending || (mode === "create" && isSuccess)}
           >
             {mode === "create"
