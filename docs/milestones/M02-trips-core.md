@@ -1,7 +1,13 @@
 # M2 — Trips core and permanent deletion
 
-**Status:** 📋 Planned. This is the next milestone, and it is **not approved yet**.
+**Status:** ✅ Completed (PR #3, merged with a merge commit; see [project-status.md](../project-status.md)).
 **Depends on:** M1
+
+> **Approved refinements (2026-10-14), applied below and recorded as D32–D37:**
+> trip dates have no 2000–2100 limit (D33); ownership lives only in `trip_members.role`
+> (D32); deletion marks the trip first and a database lock stops cover uploads from
+> racing it (D34); Sonner toasts (D35); a fresh name per cover upload (D36); TanStack
+> Query stays deferred to M3 (D37). Trip type and destination are optional.
 
 ## Before implementation
 
@@ -25,7 +31,7 @@ participants can reach, edit trip details (Owner only), and permanently delete a
 - Create-trip form:
   - Name (required) and description.
   - Destination as free text.
-  - Start and end dates.
+  - Start and end dates (any valid ISO date; end ≥ start).
   - Timezone (pre-filled from the device).
   - Type, including custom with a label.
   - Optional cover image.
@@ -36,7 +42,8 @@ participants can reach, edit trip details (Owner only), and permanently delete a
 - A private `trip-covers` bucket using the path `trip-covers/{trip_id}/…`:
   - Members can read; only the Owner can write.
   - Limits: 5 MB; JPEG, PNG and WebP only (no SVG).
-  - The browser generates `cover.webp` (≤ 1600px) and `thumb.webp` (about 400px).
+  - The browser generates a cover (longest side ≤ 1600px) and a thumbnail (about 400px),
+    stored as `<trip id>/<upload id>-cover.webp` and `-thumb.webp` (D36).
   - Images are served through signed URLs.
 - Trip workspace: `/trips/[tripId]` with a membership guard. A non-member or a missing trip
   gets **404**, never 403. The workspace navigation (Overview, Equipment, Map, Tasks, plus
@@ -53,18 +60,20 @@ participants can reach, edit trip details (Owner only), and permanently delete a
    - Other users' personal items are **never** counted (relevant from M6).
 3. The Owner must type the trip name exactly (case-sensitive, trimmed).
 4. A server action, running with the Owner's session and never the service role:
-   1. Re-checks the Owner and the typed name.
+   1. Calls `begin_trip_deletion(trip_id, confirm_name)`, which re-checks the Owner and the
+      typed name and marks the trip (`deletion_started_at`). From then on the database
+      refuses new cover files (D34).
    2. Removes every object under `trip-covers/{trip_id}/`, handling pagination.
-   3. Calls `delete_trip(trip_id, confirm_name)`, which re-checks and deletes everything in a
-      single transaction through FK cascades.
+   3. Calls `delete_trip(trip_id, confirm_name)`, which re-checks, refuses while any file
+      remains, and deletes everything in a single transaction through FK cascades.
 5. Failure matrix:
 
-| Outcome                | State                                            | User sees                                                            | Recovery           |
-| ---------------------- | ------------------------------------------------ | -------------------------------------------------------------------- | ------------------ |
-| Storage fails          | DB untouched; some files may be gone             | "Couldn't delete the trip. Nothing was removed from your trip data." | Retry (idempotent) |
-| Storage OK, DB fails   | Trip intact, cover missing (shows a placeholder) | Same error                                                           | Retry              |
-| Both OK, response lost | Deleted                                          | 404 → "Trip deleted"                                                 | —                  |
-| Both OK                | Deleted                                          | Toast, then redirect to the dashboard                                | —                  |
+| Outcome                | State                                                                                           | User sees                                                            | Recovery           |
+| ---------------------- | ----------------------------------------------------------------------------------------------- | -------------------------------------------------------------------- | ------------------ |
+| Storage fails          | Trip data intact and marked as being deleted; some files may be gone; no new cover can be added | "Couldn't delete the trip. Nothing was removed from your trip data." | Retry (idempotent) |
+| Storage OK, DB fails   | Trip intact, cover missing (shows a placeholder)                                                | Same error                                                           | Retry              |
+| Both OK, response lost | Deleted                                                                                         | 404 → "Trip deleted"                                                 | —                  |
+| Both OK                | Deleted                                                                                         | Toast, then redirect to the dashboard                                | —                  |
 
 Other participants hit a 404 on their next request and see "This trip is no longer available".
 
@@ -75,7 +84,8 @@ Other participants hit a 404 on their next request and see "This trip is no long
   - Grants are explicit, including `service_role` where needed.
   - pgTAP tests cover every role × table × operation.
 - The `trips` table, column by column:
-  - `start_date` and `end_date` are `date`, with `end ≥ start` and years between 2000 and 2100.
+  - `start_date` and `end_date` are `date`, with `end ≥ start`. The only range rule is the
+    ISO 8601 four-digit year the date format needs (0001-01-01 to 9999-12-31, D33).
   - `timezone` is checked against `pg_timezone_names` (by trigger).
   - Text columns have length checks.
   - `version` is managed by a trigger.
@@ -112,7 +122,7 @@ Other participants hit a 404 on their next request and see "This trip is no long
 - **Unit:** trip status across timezones, DST and day boundaries; Zod schemas.
 - **pgTAP:**
   - Non-members see nothing.
-  - `end < start` is rejected; long trips are accepted.
+  - `end < start` is rejected; long trips and dates outside 2000–2100 are accepted.
   - An Editor's UPDATE is denied.
   - `delete_trip` is rejected for an Editor or a wrong name.
   - Cascades are complete.
@@ -134,4 +144,155 @@ Other participants hit a 404 on their next request and see "This trip is no long
 
 ## After implementation
 
-_Not started._
+### What was implemented
+
+All of the scope, plus the two refinements approved before development:
+
+- **Dashboard (`/`):** Active, Upcoming and Past groups, derived from today's date in each
+  trip's own time zone (`src/domain/trip-status.ts`). One query through the `my_trips`
+  view (trip, my role, participant count) and one batched signed-URL request for the
+  thumbnails. An empty state links to the create form.
+- **Create (`/trips/new`):** name, optional destination and description, dates, a time zone
+  pre-filled from the device (localized zone names), optional type with a custom label,
+  and an optional cover. A live, non-blocking warning appears above 365 days. The cover is
+  uploaded right after the trip exists (only the Owner may write to its folder); if that
+  fails, the trip is kept and a toast says so.
+- **Workspace (`/trips/[tripId]`):** a membership guard in the layout. A missing, deleted,
+  foreign or malformed trip id renders the same page with a real HTTP 404. A header shows
+  name, destination, dates, status, participants and the cover. Sticky, horizontally
+  scrollable section tabs (Overview, Equipment, Map & route, Tasks, Participants,
+  Settings) show edge fades, arrow buttons for mouse users and keep the current tab in
+  view without scrolling the page. Equipment, Map, Tasks and Participants are placeholders.
+- **Settings:** the Owner edits details with a version check; a conflict keeps the user's
+  input and offers "save mine anyway" or "show the latest". The Owner can replace or remove
+  the cover. Editors see the details read-only.
+- **Permanent deletion:** the D10/D22 workflow with the D34 refinement. The dialog lists
+  what will be lost and how many other participants lose access, needs the exact name,
+  and then runs `begin_trip_deletion` → Storage sweep → `delete_trip` with the Owner's
+  session. A toast confirms and the user returns to the dashboard. Any failure is safe to
+  retry, and an unfinished deletion is shown to the Owner in Settings.
+- **Notifications:** Sonner toasts, localized labels, placed above the phone tab bar.
+
+### Important architectural decisions
+
+D32–D37 ([decisions.md](../decisions.md)):
+
+- **D32:** ownership only in `trip_members.role` (partial unique index); `trips.created_by`
+  is an immutable audit column.
+- **D33:** no 2000–2100 limit; only the ISO four-digit-year range (0001–9999) is enforced.
+- **D34:** deletion marker plus a `storage.objects` trigger that takes `FOR KEY SHARE` on
+  the trip row, so uploads and deletion are serialized in the database.
+- **D35:** Sonner for success and error notifications.
+- **D36:** a fresh `<trip id>/<upload id>` prefix per cover upload.
+- **D37:** TanStack Query stays deferred to M3; M2 uses Server Components and Server Actions.
+
+Facts discovered during M2:
+
+- The Storage API checks RLS in a separate, rolled-back transaction before it receives the
+  file, then inserts the object row as an admin role (`completeUpload`, storage-api
+  v1.79). A policy alone therefore cannot stop an upload that started before deletion;
+  a trigger can, because it runs inside the inserting transaction. If the trigger refuses
+  the row, Storage deletes the uploaded blob itself.
+- `storage.protect_delete` blocks SQL deletes from `storage.objects`; files must be removed
+  through the Storage API, which is why deletion sweeps files before `delete_trip`.
+- `postgres` holds the TRIGGER privilege on `storage.objects` but does not own it: it can
+  create the trigger but cannot disable or drop it. Change its behavior with
+  `create or replace function private.guard_trip_cover_object()`.
+- The foundation's default-privilege revoke also covers `pg_temp` functions in pgTAP tests;
+  grant EXECUTE on test helpers that run as `authenticated`.
+- Chrome's `Intl.supportedValuesOf('timeZone')` returns legacy names (`Asia/Calcutta`,
+  `Europe/Kiev`); all 425 zones from Chrome and Node exist in Postgres' `pg_timezone_names`.
+- Next.js 16.4's `error.js` receives `retry()` (preferred) as well as `reset()`.
+
+### Files and modules changed
+
+- **Database:** `supabase/migrations/20261014000000_trips.sql`,
+  `supabase/tests/database/04_trips.test.sql`, `src/lib/supabase/database.types.ts`.
+- **Domain:** `src/domain/calendar-date.ts`, `src/domain/trip-status.ts` (+ tests).
+- **Feature:** `src/features/trips/` — `schemas.ts`, `errors.ts`, `cover.ts`,
+  `upload-cover.ts`, `delete-trip.ts`, `queries.ts`, `actions.ts`, `trips.test.ts`, and
+  `components/` (trip form, timezone select, cover picker and manager, card, header,
+  section tabs, details list, display helpers, delete dialog, placeholder).
+- **Routes:** `src/app/(app)/page.tsx` (dashboard), `src/app/(app)/trips/{new,[tripId]}/…`,
+  `src/app/(app)/trips/{not-found,error}.tsx`.
+- **Shared:** `src/components/forms/form-field.tsx` (`FieldShell`, `TextareaField`,
+  `SelectField`), `src/components/ui/{alert-dialog,badge,textarea,sonner}.tsx`,
+  `src/app/layout.tsx` (Toaster), `src/components/shell/app-nav.tsx` (My trips stays
+  current under `/trips/*`), `src/lib/auth/session.ts` (`endSessionIfRevoked`),
+  `src/features/profile/resize-image.ts` (`toMaxSideWebp`),
+  `src/features/auth/schemas.ts` (generic `fieldErrors`).
+- **Messages:** `messages/{en,he}.json` (`home`, `trips`, `trip`, toast labels).
+- **Dependencies:** `sonner@2.0.8`.
+- **Tests:** `tests/integration/{helpers,trips.test,trip-deletion.test}.ts`,
+  `e2e/trips.spec.ts`, `e2e/support/trips.ts`, `e2e/support/auth.ts` (15 s sign-in bound).
+
+### Database changes
+
+`20261014000000_trips.sql`:
+
+- Enums `trip_role`, `trip_type`.
+- `trips` (named constraints, `deletion_started_at`, `version`) and `trip_members`
+  (one Owner per trip). RLS: members read; the Owner updates allowed columns only; no
+  INSERT/DELETE grants; no client writes to `trip_members`.
+- Triggers: `private.guard_row_update()` (shared: immutable columns, `version` bumped only
+  by real edits, `updated_at`), timezone validation, deletion guard.
+- Helpers: `private.trip_role`, `private.is_trip_member`, `private.trip_id_from_cover_path`,
+  `private.can_write_trip_cover`, `private.lock_trip_for_deletion`.
+- View `my_trips` (`security_invoker`).
+- RPCs: `create_trip`, `begin_trip_deletion`, `delete_trip`.
+- Private bucket `trip-covers` (5 MB, JPEG/PNG/WebP) with member-read and Owner-write
+  policies, and the `trip_covers_guard` trigger on `storage.objects`.
+
+### Tests executed and results
+
+Locally, on a freshly reset database:
+
+| Suite                      | Result                                                                                     |
+| -------------------------- | ------------------------------------------------------------------------------------------ |
+| `npm run check`            | passes; 165 unit tests (10 files)                                                          |
+| `npm run db:test`          | 189 pgTAP tests (5 files), 114 of them new                                                 |
+| `npm run test:integration` | 27 (16 new)                                                                                |
+| `npm run test:e2e`         | 119 passed, 3 skipped by design (desktop-only layout checks; tab overflow is a phone test) |
+| `npm run build`            | passes                                                                                     |
+
+Negative checks (protection disabled → tests fail):
+
+- Owner check removed from the trips UPDATE policy → 3 pgTAP tests fail.
+- Storage guard trigger neutralized → 3 pgTAP tests and 2 deterministic lock-ordering
+  integration tests fail. (The real-upload race test is an end-to-end invariant check;
+  small uploads rarely hit the window, so it is not the proof.)
+
+The E2E trips spec was also run with `--repeat-each=2`; the one failure (a sign-in redirect
+over 5 s while the machine had 2 GB free) led to the explicit 15 s bound, after which the
+full suite passed without retries.
+
+### Known issues
+
+- None open. Accepted limitations are in [security.md](../security.md): cover signed URLs
+  are 10-minute bearer links; members can see co-members' user ids (profiles stay private
+  until M3); if removing a replaced cover's old files fails, they remain until the M10
+  sweep; a started deletion cannot be cancelled, only retried.
+- Hebrew copy still needs a native speaker's review (M10).
+
+### Git commits and pull requests
+
+Branch `feature/trips-core`, PR #3:
+
+- `feat(db): add trips, membership, cover storage and permanent deletion`
+- `feat(trips): add calendar-date and trip-status domain rules`
+- `feat(trips): add dashboard, trip creation, workspace, settings and deletion`
+- `test(trips): cover authorization, deletion failures and upload races end to end`
+- `docs: record M2 completion and decisions D32–D37`
+
+### Completion status
+
+Completed once PR #3 is merged with green CI (recorded in
+[project-status.md](../project-status.md)).
+
+### Remaining work
+
+- M3 builds on this: invitations, `transfer_ownership` (demote the old Owner before
+  promoting the new one, because the one-Owner index is not deferrable), `leave_trip`,
+  co-participant profile visibility, Realtime and TanStack Query.
+- Hosted Supabase: confirm the migration can create `trip_covers_guard` on
+  `storage.objects` (see the deployment checklist in security.md).

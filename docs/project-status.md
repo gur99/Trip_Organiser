@@ -3,12 +3,13 @@
 **This is the authoritative development status.** Update it at the end of every milestone,
 following the completion protocol in [milestones/README.md](milestones/README.md).
 
-Last updated: 2026-10-13, after M1 was merged.
+Last updated: 2026-10-14, at the end of M2 (PR #3).
 
 ## 1. Current milestone
 
-**None in progress.** The next milestone is **M2: Trips core and permanent deletion**
-([spec](milestones/M02-trips-core.md)). It is **not approved yet**; wait for explicit approval.
+**None in progress.** The next milestone is **M3: Membership, invitations, realtime
+infrastructure** ([spec](milestones/M03-membership-invitations.md)). It is **not approved
+yet**; wait for explicit approval.
 
 ## 2. Completed milestones
 
@@ -16,11 +17,12 @@ Last updated: 2026-10-13, after M1 was merged.
 | --- | ------------------------------------------------------------------------ | --------------------------------------- | ------------------------------------------------------- |
 | M0  | Foundations                                                              | `62bf5a5`, `8ea46f5` (direct to `main`) | [M00-foundations.md](milestones/M00-foundations.md)     |
 | M1  | Authentication, profiles, language preference, immediate global sign-out | PR #1 → merge commit `ceae728`          | [M01-auth-profiles.md](milestones/M01-auth-profiles.md) |
+| M2  | Trips core and permanent deletion                                        | PR #3 → merge commit (see §9)           | [M02-trips-core.md](milestones/M02-trips-core.md)       |
 
 ## 3. Implemented features
 
 - **App shell:** a mobile-first responsive shell. Phones get bottom tabs; larger screens get
-  a side rail on the start side. Includes a skip link.
+  a side rail on the start side. Includes a skip link. App-wide Sonner toasts.
 - **Languages:** English (default) and Hebrew/RTL, rendered on the server with no flash. There
   is no browser detection. The language is saved to the profile, follows the user across
   devices, and survives sign-out.
@@ -29,46 +31,60 @@ Last updated: 2026-10-13, after M1 was merged.
   localized.
 - **Onboarding** (name and language) and **settings** (name, private avatar, language,
   password, sign-out).
+- **Trips (M2):**
+  - Dashboard grouped Active / Upcoming / Past by each trip's own time zone, with
+    thumbnails, participant counts and an empty state.
+  - Create a trip: name, optional destination/description/type (custom label), dates
+    (any length, soft warning above 365 days), device-prefilled time zone, optional cover.
+  - Workspace `/trips/[id]` behind a membership guard (same 404 for every unavailable
+    trip), with scrollable section tabs. Equipment, Map, Tasks and Participants are
+    placeholders for later milestones.
+  - Owner-only settings: version-checked edits with conflict handling, cover replace and
+    remove, and permanent deletion by typing the name (files first, retry-safe, race-free
+    with uploads). Editors see details read-only.
 - **Security:**
   - Immediate global sign-out on password change or reset, enforced in the database.
-  - Session-aware RLS everywhere.
-  - Server Actions require an active session.
+  - Session-aware RLS everywhere, including every trip table and the cover bucket.
+  - Server Actions require an active session; zero-row writes check the session first.
   - Brute-force limit on the current-password check.
   - Safe redirects, no account enumeration, and email links that scanners can't consume.
-- **Not built yet:** trips, participants, equipment, maps, tasks and the overview. The home
-  page shows an empty "My trips" placeholder.
+- **Not built yet:** invitations and participants (M3), tasks (M4), equipment (M5/M6), maps
+  and route (M7/M8), overview content (M9).
 
 ## 4. Architecture and important modules
 
 See [architecture.md](architecture.md). Key entry points:
 
-| Area                          | Files                                                                                                                                                 |
-| ----------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Identity                      | `src/lib/auth/session.ts`: `getCurrentUser` (signature only), `getCurrentProfile`, `requireActiveUser`, `requireOnboardedProfile`, `isSessionRevoked` |
-| Session refresh and redirects | `src/proxy.ts`, `src/lib/supabase/proxy.ts`, `src/domain/auth-routes.ts`                                                                              |
-| Language                      | `src/domain/locale.ts`, `src/lib/i18n/*`, `messages/{en,he}.json`                                                                                     |
-| Auth                          | `src/features/auth/*`, `src/app/(auth)/*`, `src/app/auth/callback/route.ts`                                                                           |
-| Profile                       | `src/features/profile/*`, `src/app/(onboarding)/*`, `src/app/(app)/settings/page.tsx`                                                                 |
-| Supabase clients              | `src/lib/supabase/{client,server,isolated}.ts`; generated `database.types.ts`                                                                         |
+| Area                          | Files                                                                                                                                                                        |
+| ----------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Identity                      | `src/lib/auth/session.ts`: `getCurrentUser` (signature only), `getCurrentProfile`, `requireActiveUser`, `requireOnboardedProfile`, `isSessionRevoked`, `endSessionIfRevoked` |
+| Session refresh and redirects | `src/proxy.ts`, `src/lib/supabase/proxy.ts`, `src/domain/auth-routes.ts`                                                                                                     |
+| Language                      | `src/domain/locale.ts`, `src/lib/i18n/*`, `messages/{en,he}.json`                                                                                                            |
+| Auth                          | `src/features/auth/*`, `src/app/(auth)/*`, `src/app/auth/callback/route.ts`                                                                                                  |
+| Profile                       | `src/features/profile/*`, `src/app/(onboarding)/*`, `src/app/(app)/settings/page.tsx`                                                                                        |
+| Trips                         | `src/domain/{calendar-date,trip-status}.ts`, `src/features/trips/*` (actions, queries, schemas, errors, cover, delete-trip, components), `src/app/(app)/{page.tsx,trips/*}`  |
+| Forms and UI                  | `src/components/forms/form-field.tsx` (`FieldShell`, `FormField`, `TextareaField`, `SelectField`), `src/components/ui/*` (incl. `alert-dialog`, `badge`, `sonner`)           |
+| Supabase clients              | `src/lib/supabase/{client,server,isolated}.ts`; generated `database.types.ts`                                                                                                |
 
 ## 5. Database migrations (applied, in order)
 
-| Migration                                     | Contents                                                                                                                                    |
-| --------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
-| `20261012000000_foundation.sql`               | `private` schema; nothing executable or readable by API roles by default                                                                    |
-| `20261013000000_profiles.sql`                 | `locale` enum, `profiles` + RLS + signup trigger, private `avatars` bucket + policies                                                       |
-| `20261013010000_session_revocation.sql`       | `private.current_user_id()`, password-change revocation trigger, policies moved to the session-aware check, Realtime private-channel policy |
-| `20261013020000_password_change_attempts.sql` | Per-account limiter for current-password verification                                                                                       |
+| Migration                                     | Contents                                                                                                                                                                                                     |
+| --------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `20261012000000_foundation.sql`               | `private` schema; nothing executable or readable by API roles by default                                                                                                                                     |
+| `20261013000000_profiles.sql`                 | `locale` enum, `profiles` + RLS + signup trigger, private `avatars` bucket + policies                                                                                                                        |
+| `20261013010000_session_revocation.sql`       | `private.current_user_id()`, password-change revocation trigger, policies moved to the session-aware check, Realtime private-channel policy                                                                  |
+| `20261013020000_password_change_attempts.sql` | Per-account limiter for current-password verification                                                                                                                                                        |
+| `20261014000000_trips.sql`                    | `trip_role`/`trip_type` enums, `trips`, `trip_members`, `my_trips` view, membership helpers, `guard_row_update` trigger, `create_trip` / `begin_trip_deletion` / `delete_trip`, `trip-covers` bucket + guard |
 
-## 6. Test status (CI green on PR head `bf53c9f` and on `main` merge commit `ceae728`)
+## 6. Test status (local, end of M2; CI result recorded in §9)
 
-| Suite                      | Command                    | Count                                                                             |
-| -------------------------- | -------------------------- | --------------------------------------------------------------------------------- |
-| Static checks + unit       | `npm run check`            | 86 unit tests (7 files)                                                           |
-| Database (pgTAP)           | `npm run db:test`          | 75 tests (4 files)                                                                |
-| Integration                | `npm run test:integration` | 11                                                                                |
-| End-to-end + accessibility | `npm run test:e2e`         | 90 passed; 2 skipped by design (desktop-only layout checks on the mobile project) |
-| Build                      | `npm run build`            | passes, also without env vars                                                     |
+| Suite                      | Command                    | Count                                                                                                      |
+| -------------------------- | -------------------------- | ---------------------------------------------------------------------------------------------------------- |
+| Static checks + unit       | `npm run check`            | 165 unit tests (10 files)                                                                                  |
+| Database (pgTAP)           | `npm run db:test`          | 189 tests (5 files)                                                                                        |
+| Integration                | `npm run test:integration` | 27 (3 files)                                                                                               |
+| End-to-end + accessibility | `npm run test:e2e`         | 119 passed; 3 skipped by design (2 desktop-only layout checks on mobile, 1 phone-only tab test on desktop) |
+| Build                      | `npm run build`            | passes                                                                                                     |
 
 ## 7. Known bugs and limitations
 
@@ -76,19 +92,23 @@ See [architecture.md](architecture.md). Key entry points:
 - **Security limitations** (details in [security.md](security.md)):
   - Already-joined Realtime broadcast channels keep receiving for up to 15 minutes after
     revocation.
-  - Signed avatar URLs live for 10 minutes.
+  - Signed avatar and cover URLs live for 10 minutes.
+  - Members can see co-members' user ids (profiles stay private until M3).
+  - Old cover files are removed best effort when a cover is replaced (M10 sweep).
   - Pages already rendered stay visible but cannot fetch anything.
   - Auth per-IP limits see the server's IP.
-  - The design depends on Supabase's `auth.sessions` table and the `session_id` claim.
-- **npm audit:** 9 "high" findings from `braces`, which only dev tools use (the ESLint plugin
-  and the shadcn CLI). No fix is available upstream. Production dependencies report 0. Re-check
-  in M10.
+  - The design depends on Supabase's `auth.sessions` table, the `session_id` claim, and
+    Storage writing object rows through Postgres.
+- **A started trip deletion cannot be cancelled**, only retried (by design, D34).
+- **npm audit:** the 9 "high" `braces` findings in dev-only tools remain (no upstream fix).
+  Production dependencies report 0. Re-check in M10.
 - **Hebrew copy** needs review by a native speaker (planned for M10).
 
 ## 8. Outstanding external configuration (owner's actions)
 
 - **Supabase Cloud** projects (staging and production): apply the migrations, set the auth
-  redirect URLs and email templates, and **turn on Realtime "private channels only"**.
+  redirect URLs and email templates, **turn on Realtime "private channels only"**, and
+  confirm the `trip_covers_guard` trigger exists after migrating (security.md checklist).
 - **Vercel:** environment variables `NEXT_PUBLIC_SUPABASE_URL`,
   `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, `SITE_URL`.
 - **Google OAuth:** optional; steps are in `README.md`.
@@ -98,14 +118,18 @@ See [architecture.md](architecture.md). Key entry points:
 ## 9. Repository and branch state
 
 - Repository: <https://github.com/gur99/Trip_Organiser> (private). The default branch is `main`.
-- `main` = `ceae728` (M1 merge), plus later documentation-only commits.
-- `feature/authentication` is merged and kept on GitHub; delete it only with approval.
+- M2 was developed on `feature/trips-core` and merged through PR #3 (merge commit and CI
+  result are recorded in the follow-up docs commit on `main`).
+- Merged branches kept on GitHub: `feature/authentication`, `docs/milestone-workflow`,
+  `feature/trips-core`. Delete them only with approval.
 - Local development: Docker plus `npm run db:start`, then `npm run env:local`, then
-  `npm run dev`. Full instructions are in `README.md`.
+  `npm run dev`. Full instructions are in `README.md`. In an older shell session Docker may
+  need `sg docker -c "…"` (for example `npm run db:types` and `npm run db:test`).
 
 ## 10. Next milestone and dependencies
 
-**M2: Trips core and permanent deletion** ([spec](milestones/M02-trips-core.md)). It depends on
-M1 (done). The milestones after it are M3 membership and invitations, then M4 tasks. M5/M6
-equipment and M7 places can run in parallel after M4. Next come M8 route, M9 overview and
-M10 hardening. See the [milestone index](milestones/README.md).
+**M3: Membership, invitations, realtime infrastructure**
+([spec](milestones/M03-membership-invitations.md)). It depends on M2 (done). Inputs from M2
+are listed in the M3 spec. The milestones after it are M4 tasks; then M5/M6 equipment and
+M7 places can run in parallel. Next come M8 route, M9 overview and M10 hardening. See the
+[milestone index](milestones/README.md).

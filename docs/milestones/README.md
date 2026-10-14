@@ -9,8 +9,8 @@ to continue using only this repository, with no access to earlier chats.
 | --- | --------------------------------------------------------------------------------- | ----------------------------------- | ------------------------------------ |
 | M0  | [Foundations](M00-foundations.md)                                                 | ✅ Completed                        | —                                    |
 | M1  | [Authentication, profiles, language preference](M01-auth-profiles.md)             | ✅ Completed                        | M0                                   |
-| M2  | [Trips core and permanent deletion](M02-trips-core.md)                            | 📋 Planned (next; not yet approved) | M1                                   |
-| M3  | [Membership, invitations, realtime infrastructure](M03-membership-invitations.md) | 📋 Planned                          | M2                                   |
+| M2  | [Trips core and permanent deletion](M02-trips-core.md)                            | ✅ Completed                        | M1                                   |
+| M3  | [Membership, invitations, realtime infrastructure](M03-membership-invitations.md) | 📋 Planned (next; not yet approved) | M2                                   |
 | M4  | [Tasks](M04-tasks.md)                                                             | 📋 Planned                          | M3                                   |
 | M5  | [Group equipment](M05-group-equipment.md)                                         | 📋 Planned                          | M4                                   |
 | M6  | [Personal equipment](M06-personal-equipment.md)                                   | 📋 Planned                          | M5 (shares templates and categories) |

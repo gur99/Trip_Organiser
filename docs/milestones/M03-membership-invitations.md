@@ -45,6 +45,27 @@ Shared trip data starts updating live for everyone viewing it.
   - Version-conflict helpers.
   - Mapping from database error codes to localized messages.
 
+### Inputs from M2 (already built)
+
+- `trip_members (trip_id, user_id, role)` with a **non-deferrable** partial unique index
+  for one Owner per trip: `transfer_ownership` must demote the current Owner before
+  promoting the new one, in one transaction. There are no client write grants or
+  policies; every membership change is a SECURITY DEFINER RPC that checks the caller with
+  `private.current_user_id()` / `private.trip_role()`.
+- `trip_members.user_id` references `profiles (id)` with `ON DELETE CASCADE`. The
+  `shares_trip_with` profile policy can be built on `private.is_trip_member()`.
+- `trips.deletion_started_at`: invitation RPCs should refuse trips whose deletion has
+  started. Inserting a `trip_members` row already takes `FOR KEY SHARE` on the trip
+  through the FK, which serializes it with `begin_trip_deletion`'s `FOR UPDATE`.
+- `my_trips` view (`my_role`, `participant_count`), `readTrip()` / `getTripForMember()` in
+  `src/features/trips/queries.ts`, and the workspace guard in
+  `src/app/(app)/trips/[tripId]/layout.tsx`. The Participants tab is a placeholder page.
+- Shared `private.guard_row_update()` trigger for new tables (`trip_invites`).
+- `endSessionIfRevoked()` for zero-row writes, Sonner toasts (`toast` from `sonner`), and
+  `features/trips/errors.ts` as the pattern for mapping RPC error codes to translation keys.
+- E2E fixtures: `e2e/support/trips.ts` (`seedTrip`, `addMember`) add Editors directly
+  until invitations exist; switch the tests to real invitations where it matters.
+
 ### Acceptance criteria
 
 - An invited user joins as an Editor after authenticating.
