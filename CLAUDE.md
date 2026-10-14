@@ -27,7 +27,8 @@ rules that always apply.
 | Current status, what's built, next step                  | `docs/project-status.md`                                      |
 | Approved product behavior (wins over the original brief) | `docs/PRD.md` (original: `docs/archive/PRD-v1.2-original.md`) |
 | How the code is structured, built vs planned             | `docs/architecture.md`                                        |
-| Why things are the way they are (D1…D37)                 | `docs/decisions.md`                                           |
+| Why things are the way they are (D1…D38)                 | `docs/decisions.md`                                           |
+| Approved visual design rules (tokens, components, RTL)   | `docs/design-guidelines.md`                                   |
 | Security model and known limitations                     | `docs/security.md`                                            |
 | Milestone specs, records, and the protocols              | `docs/milestones/`                                            |
 | Setup and scripts                                        | `README.md`                                                   |
@@ -69,6 +70,17 @@ rules that always apply.
   enforces this.
 - Native mobile apps are a future consideration only. Keep the architecture compatible, but
   don't build them.
+
+## Design rules
+
+- Follow [`docs/design-guidelines.md`](docs/design-guidelines.md) (approved, D38) for every
+  screen: tokens only, deep teal for all actions and navigation, coral only as a small
+  highlight, Rubik, cards and empty states per the guidelines, ≥ 4.5:1 text contrast.
+- Photography only where the guidelines allow it (dashboard, trip Overview), and only
+  licensed images. `references/` holds the owner's local inspiration images: never commit,
+  bundle, modify or reuse them.
+- Existing screens change only through the Design Refresh milestone (M2b) once its plan is
+  approved.
 
 ## Architecture conventions
 

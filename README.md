@@ -7,15 +7,16 @@ with Next.js and Supabase.
 
 ## Documentation
 
-| Document                                         | Purpose                                                  |
-| ------------------------------------------------ | -------------------------------------------------------- |
-| [CLAUDE.md](CLAUDE.md)                           | Rules and session protocol for every development session |
-| [docs/project-status.md](docs/project-status.md) | Current state, test status, next milestone               |
-| [docs/PRD.md](docs/PRD.md)                       | Approved product requirements                            |
-| [docs/architecture.md](docs/architecture.md)     | Architecture: built and planned                          |
-| [docs/decisions.md](docs/decisions.md)           | Decision log                                             |
-| [docs/security.md](docs/security.md)             | Security model, limitations, deployment checklist        |
-| [docs/milestones/](docs/milestones/README.md)    | Milestone specs and records                              |
+| Document                                               | Purpose                                                  |
+| ------------------------------------------------------ | -------------------------------------------------------- |
+| [CLAUDE.md](CLAUDE.md)                                 | Rules and session protocol for every development session |
+| [docs/project-status.md](docs/project-status.md)       | Current state, test status, next milestone               |
+| [docs/PRD.md](docs/PRD.md)                             | Approved product requirements                            |
+| [docs/architecture.md](docs/architecture.md)           | Architecture: built and planned                          |
+| [docs/decisions.md](docs/decisions.md)                 | Decision log                                             |
+| [docs/security.md](docs/security.md)                   | Security model, limitations, deployment checklist        |
+| [docs/design-guidelines.md](docs/design-guidelines.md) | Approved visual design rules (tokens, components, RTL)   |
+| [docs/milestones/](docs/milestones/README.md)          | Milestone specs and records                              |
 
 ## Requirements
 

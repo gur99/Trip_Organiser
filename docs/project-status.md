@@ -3,13 +3,14 @@
 **This is the authoritative development status.** Update it at the end of every milestone,
 following the completion protocol in [milestones/README.md](milestones/README.md).
 
-Last updated: 2026-10-14, after M2 was merged.
+Last updated: 2026-10-14, after M2 was merged and the design direction was approved.
 
 ## 1. Current milestone
 
-**None in progress.** The next milestone is **M3: Membership, invitations, realtime
-infrastructure** ([spec](milestones/M03-membership-invitations.md)). It is **not approved
-yet**; wait for explicit approval.
+**None in progress.** The next milestone is **M2b: Design Refresh**
+([plan](milestones/M02b-design-refresh.md)), which brings the M0–M2 screens in line with the
+approved [design guidelines](design-guidelines.md) (D38) before M3. Its plan is **not
+approved yet**; wait for explicit approval. Do not start M3 before M2b.
 
 ## 2. Completed milestones
 
@@ -119,7 +120,8 @@ See [architecture.md](architecture.md). Key entry points:
 
 - Repository: <https://github.com/gur99/Trip_Organiser> (private). The default branch is `main`.
 - `main` = `9c3e868` (M2 merge, PR #3), plus later documentation-only commits. CI was green
-  on all 3 jobs for PR head `cded3e1`, with no retried tests.
+  on all 3 jobs for PR head `cded3e1` (no retried tests) and on `main` at `782d19c`, which
+  contains the merge (the run for the merge commit itself was superseded by that push).
 - `references/` holds the owner's design reference images. It is git-ignored on purpose:
   never commit, bundle or modify those files.
 - Merged branches kept on GitHub: `feature/authentication`, `docs/milestone-workflow`,
@@ -130,8 +132,9 @@ See [architecture.md](architecture.md). Key entry points:
 
 ## 10. Next milestone and dependencies
 
+**M2b: Design Refresh** ([plan](milestones/M02b-design-refresh.md), not yet approved):
+visual design only, no business-logic, database, security or permission changes. Then
 **M3: Membership, invitations, realtime infrastructure**
-([spec](milestones/M03-membership-invitations.md)). It depends on M2 (done). Inputs from M2
-are listed in the M3 spec. The milestones after it are M4 tasks; then M5/M6 equipment and
+([spec](milestones/M03-membership-invitations.md)); inputs from M2 are listed there. The milestones after it are M4 tasks; then M5/M6 equipment and
 M7 places can run in parallel. Next come M8 route, M9 overview and M10 hardening. See the
 [milestone index](milestones/README.md).
