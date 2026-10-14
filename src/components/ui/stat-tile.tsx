@@ -22,18 +22,17 @@ export function StatTile({
   className?: string;
 }) {
   return (
-    <div
-      data-slot="stat-tile"
-      className={cn(
-        // Narrow (three in a row on phones): icon above the text.
-        "flex h-full flex-col items-start gap-2 rounded-2xl border bg-card p-3 shadow-soft sm:flex-row sm:items-center sm:gap-3 md:p-4",
-        className,
-      )}
-    >
-      <IconSquare icon={icon} tone={tone} />
-      <div className="flex w-full min-w-0 flex-col">
-        <span className="text-numeral font-bold tabular-nums">{value}</span>
-        <span className="truncate text-sm text-muted-foreground">{label}</span>
+    // Lays out by its own width (container query), not the viewport: stacked
+    // when narrow (three in a row on phones and tablets), side by side from 12rem.
+    <div data-slot="stat-tile" className={cn("@container h-full", className)}>
+      <div className="flex h-full flex-col items-start gap-2 rounded-2xl border bg-card p-3 shadow-soft @min-[12rem]:flex-row @min-[12rem]:items-center @min-[12rem]:gap-3 @min-[12rem]:p-4">
+        <IconSquare icon={icon} tone={tone} />
+        <div className="flex w-full min-w-0 flex-col">
+          <span className="text-numeral font-bold tabular-nums">{value}</span>
+          <span className="truncate text-sm text-muted-foreground">
+            {label}
+          </span>
+        </div>
       </div>
     </div>
   );
