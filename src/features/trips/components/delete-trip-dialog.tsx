@@ -25,6 +25,9 @@ import { deleteTrip } from "../actions";
 import type { TripErrorKey } from "../errors";
 import { normalizeText } from "../schemas";
 
+/** Solid red with white text: the tinted shadcn variant is below AA contrast. */
+const DESTRUCTIVE = "h-11 bg-destructive text-white hover:bg-destructive/90";
+
 /**
  * Permanent deletion (D10): a prominent warning, the trip name typed exactly
  * (case-sensitive, surrounding spaces ignored), then deletion with the Owner's own
@@ -99,7 +102,7 @@ export function DeleteTripDialog({
       }}
     >
       <AlertDialogTrigger asChild>
-        <Button variant="destructive" className="h-11 self-start">
+        <Button variant="destructive" className={`${DESTRUCTIVE} self-start`}>
           <Trash2 aria-hidden />
           {triggerLabel}
         </Button>
@@ -154,7 +157,7 @@ export function DeleteTripDialog({
           <Button
             type="button"
             variant="destructive"
-            className="h-11 bg-destructive text-white hover:bg-destructive/90"
+            className={DESTRUCTIVE}
             disabled={!matches || isPending}
             onClick={confirm}
           >
