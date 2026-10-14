@@ -93,6 +93,21 @@ export async function requireActiveUser(): Promise<
   return { ...user, profile };
 }
 
+/**
+ * For Server Actions after a write was refused or matched no rows: re-checks the
+ * session without the per-request cache. If it was revoked meanwhile, the session
+ * ends (cookies cleared, redirect) instead of the write being reported as a
+ * normal failure. Returns when the session is still active.
+ */
+export async function endSessionIfRevoked(): Promise<void> {
+  const supabase = await createClient();
+  const { data } = await supabase.from("profiles").select("id").maybeSingle();
+  if (!data) {
+    await clearSessionCookies();
+    redirect(SESSION_ENDED_PATH);
+  }
+}
+
 /** Use in protected layouts/pages: guarantees a signed-in, onboarded user. */
 export async function requireOnboardedProfile(currentPath: string) {
   const profile = await getCurrentProfile();

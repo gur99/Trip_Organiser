@@ -59,11 +59,13 @@ export type ValidationKey =
   | "displayNameTooLong";
 
 /** First error message (a translation key) for each invalid field. */
-export function fieldErrors(error: z.ZodError): Record<string, ValidationKey> {
-  const result: Record<string, ValidationKey> = {};
+export function fieldErrors<Key extends string = ValidationKey>(
+  error: z.ZodError,
+): Record<string, Key> {
+  const result: Record<string, Key> = {};
   for (const issue of error.issues) {
     const field = String(issue.path[0] ?? "form");
-    result[field] ??= issue.message as ValidationKey;
+    result[field] ??= issue.message as Key;
   }
   return result;
 }
