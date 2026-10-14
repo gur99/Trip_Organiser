@@ -1,66 +1,77 @@
-import { MapPin, Mountain, Users } from "lucide-react";
+import { CalendarDays, MapPin, Users } from "lucide-react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 
 import type { TripStatus } from "@/domain/trip-status";
 
 import type { Trip } from "../queries";
+import { TripCover } from "./trip-cover";
 import { TripDateRange, TripStatusBadge } from "./trip-display";
 
-/** One dashboard card. The whole card is a single link to the trip workspace. */
+/** Width the card image is shown at in the dashboard grid (1 / 2 / 3 columns). */
+const CARD_IMAGE_SIZES =
+  "(min-width: 1024px) 22rem, (min-width: 640px) 50vw, 100vw";
+
+/**
+ * One dashboard card, photo on top (design-guidelines §8.2): 16:9 on phones, 4:3
+ * in the multi-column grid, the status pill over the image. The whole card is a
+ * single link to the trip workspace.
+ */
 export function TripCard({
   trip,
   status,
   thumbUrl,
+  coverUrl,
 }: {
   trip: Trip;
   status: TripStatus;
   thumbUrl: string | undefined;
+  coverUrl: string | undefined;
 }) {
   const t = useTranslations("trips");
 
   return (
-    <li>
+    <li className="min-w-0">
       <Link
         href={`/trips/${trip.id}`}
         data-testid="trip-card"
-        className="flex gap-3 rounded-2xl border p-3 transition-colors outline-none hover:bg-muted/50 focus-visible:ring-3 focus-visible:ring-ring/50"
+        className="group flex h-full flex-col overflow-hidden rounded-2xl border bg-card shadow-soft focus-ring transition-shadow hover:shadow-raised"
       >
-        <div className="flex size-20 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-primary/10 text-primary">
-          {thumbUrl ? (
-            // A private, short-lived signed URL: it must not go through the Next.js
-            // image optimizer, which would cache the image on the server.
-            // eslint-disable-next-line @next/next/no-img-element
-            <img src={thumbUrl} alt="" className="size-full object-cover" />
-          ) : (
-            <Mountain aria-hidden className="size-8" />
-          )}
+        <div className="relative aspect-video overflow-hidden sm:aspect-[4/3]">
+          <TripCover
+            tripType={trip.tripType}
+            thumbUrl={thumbUrl}
+            coverUrl={coverUrl}
+            sizes={CARD_IMAGE_SIZES}
+            className="transition-transform duration-300 group-hover:scale-[1.03]"
+          />
+          <TripStatusBadge
+            status={status}
+            className="absolute start-3 top-3 shadow-soft"
+          />
         </div>
-        <div className="flex min-w-0 flex-1 flex-col gap-1">
-          <div className="flex items-start justify-between gap-2">
-            <h3 dir="auto" className="min-w-0 truncate font-medium">
-              {trip.name}
-            </h3>
-            <TripStatusBadge status={status} />
-          </div>
+        <div className="flex flex-1 flex-col gap-1.5 p-4">
+          <h3 dir="auto" className="truncate text-start text-h2 font-semibold">
+            {trip.name}
+          </h3>
           {trip.destination ? (
-            <p className="flex min-w-0 items-center gap-1 text-sm text-muted-foreground">
+            <p className="flex min-w-0 items-center gap-1.5 text-sm text-muted-foreground">
               <MapPin aria-hidden className="size-4 shrink-0" />
               <bdi dir="auto" className="truncate">
                 {trip.destination}
               </bdi>
             </p>
           ) : null}
-          <TripDateRange
-            startDate={trip.startDate}
-            endDate={trip.endDate}
-            className="text-sm"
-          />
-          <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground">
-            <span className="flex items-center gap-1">
-              <Users aria-hidden className="size-3.5" />
+          <p className="flex items-center gap-1.5 text-sm text-muted-foreground">
+            <CalendarDays aria-hidden className="size-4 shrink-0" />
+            <TripDateRange startDate={trip.startDate} endDate={trip.endDate} />
+          </p>
+          <p className="mt-auto flex flex-wrap items-center gap-x-3 gap-y-1 border-t pt-3 text-sm text-muted-foreground">
+            <span className="flex items-center gap-1.5">
+              <Users aria-hidden className="size-4" />
               {t("card.participants", { count: trip.participantCount })}
             </span>
+            <span aria-hidden>·</span>
             <span>{t("card.role", { role: t(`roles.${trip.myRole}`) })}</span>
           </p>
         </div>
