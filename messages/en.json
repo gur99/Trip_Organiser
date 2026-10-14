@@ -86,7 +86,11 @@
       "save": "Save changes",
       "saving": "Saving…",
       "saved": "Changes saved",
-      "cancel": "Cancel"
+      "cancel": "Cancel",
+      "sectionBasics": "Basics",
+      "sectionDetails": "Type and description",
+      "sectionCover": "Cover photo (optional)",
+      "coverDrop": "or drag a photo here"
     },
     "validation": {
       "nameRequired": "Enter a name for the trip.",
@@ -193,6 +197,14 @@
       "confirm": "Delete permanently",
       "deleting": "Deleting…",
       "cancel": "Cancel"
+    },
+    "edit": "Edit trip",
+    "stats": {
+      "label": "Trip at a glance",
+      "days": "{count, plural, one {Day} other {Days}}",
+      "participants": "{count, plural, one {Participant} other {Participants}}",
+      "type": "Trip type",
+      "noType": "Type not set"
     }
   },
   "settings": {

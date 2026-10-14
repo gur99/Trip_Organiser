@@ -86,7 +86,11 @@
       "save": "שמירת השינויים",
       "saving": "שומרים…",
       "saved": "השינויים נשמרו",
-      "cancel": "ביטול"
+      "cancel": "ביטול",
+      "sectionBasics": "פרטים בסיסיים",
+      "sectionDetails": "סוג ותיאור",
+      "sectionCover": "תמונת שער (לא חובה)",
+      "coverDrop": "או גררו לכאן תמונה"
     },
     "validation": {
       "nameRequired": "הזינו שם לטיול.",
@@ -193,6 +197,14 @@
       "confirm": "מחיקה לצמיתות",
       "deleting": "מוחקים…",
       "cancel": "ביטול"
+    },
+    "edit": "עריכת הטיול",
+    "stats": {
+      "label": "הטיול במבט מהיר",
+      "days": "{count, plural, one {יום} other {ימים}}",
+      "participants": "{count, plural, one {משתתף} other {משתתפים}}",
+      "type": "סוג הטיול",
+      "noType": "לא נבחר סוג"
     }
   },
   "settings": {

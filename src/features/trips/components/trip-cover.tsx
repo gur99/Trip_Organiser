@@ -12,7 +12,7 @@ import { cn } from "@/lib/utils";
 
 import type { TripType } from "../schemas";
 
-const TYPE_ICONS: Record<TripType | "none", LucideIcon> = {
+export const TYPE_ICONS: Record<TripType | "none", LucideIcon> = {
   camping: Tent,
   hiking: Footprints,
   vacation: TreePalm,

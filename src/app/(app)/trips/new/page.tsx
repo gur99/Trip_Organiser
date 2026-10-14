@@ -14,7 +14,7 @@ export default async function NewTripPage() {
   const t = await getTranslations("trips.new");
 
   return (
-    <div className="mx-auto flex w-full max-w-3xl flex-col gap-6">
+    <div className="mx-auto flex w-full max-w-2xl flex-col gap-6">
       <div className="flex flex-col gap-2">
         <Link
           href="/"
@@ -23,7 +23,7 @@ export default async function NewTripPage() {
           <ChevronLeft aria-hidden className="size-4 rtl:-scale-x-100" />
           {t("back")}
         </Link>
-        <h1 className="text-2xl font-semibold">{t("title")}</h1>
+        <h1 className="text-h1 font-bold md:text-h1-lg">{t("title")}</h1>
         <p className="text-muted-foreground">{t("subtitle")}</p>
       </div>
       <TripForm mode="create" />
