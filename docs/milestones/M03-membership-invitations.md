@@ -1,7 +1,7 @@
 # M3 — Membership, invitations, realtime infrastructure
 
 **Status:** 📋 Planned
-**Depends on:** M2
+**Depends on:** M2. Starts after the Design Refresh (M2b); follow [design-guidelines.md](../design-guidelines.md).
 
 ## Before implementation
 

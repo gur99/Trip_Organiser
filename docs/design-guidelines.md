@@ -1,14 +1,28 @@
 # Design guidelines
 
-**Status: 📝 PROPOSED — not approved.** Written on 2026-10-14 after M2. Until the product
-owner approves this document, it is a proposal: do not apply it to the application, and
-do not treat it as binding. After approval, record the decision in
-[decisions.md](decisions.md) and update this status line.
+**Status: ✅ APPROVED IN PRINCIPLE (2026-10-14, D38).** The product owner approved the
+"Sunlit coast" direction with the refinements below. The rules are binding for new work,
+but **existing screens change only through the Design Refresh milestone**
+([M02b](milestones/M02b-design-refresh.md)), whose implementation plan needs its own
+approval. Changing a rule here needs the owner's approval and a new D# entry.
+
+Owner refinements (2026-10-14), already reflected throughout this document:
+
+- Warm, clean, modern travel-inspired design; polished, intuitive and mobile-first.
+- Trip photography is an important element, especially on the dashboard and the trip
+  Overview, and it is **avoided in functional screens** such as equipment and tasks.
+- **Deep teal is the primary action and navigation color. Coral is a sparing highlight
+  accent, never a competing action color.**
+- Accessible contrast everywhere; Rubik stays the primary font; consistent Hebrew RTL and
+  English LTR layouts.
+- Real photography is supported, but **only appropriately licensed images** may become
+  application content. The 11 reference screenshots are never reused as assets. Where no
+  suitable image exists, use gradients and relevant icons.
 
 Every rule below is marked:
 
 - **[Implemented]** — already true in `main` (through M2). Changing it is a redesign.
-- **[Proposed]** — a recommendation from this document. Not built.
+- **[Proposed]** — an approved rule that existing screens do not follow yet. It is applied to existing screens by the Design Refresh (M2b) and followed by all new work.
 
 This document must be understandable without the reference images (they stay local and
 are never committed; see §1).
@@ -26,23 +40,23 @@ The owner keeps 11 design reference images in `references/` (git-ignored, local 
 not commit, bundle, rename or modify them). They are **inspiration, not specifications**.
 All show a fictional "Trip Organiser" web app in Hebrew (RTL) on a desktop browser.
 
-| #   | What the image shows                                                                                                                                                                                                                 | Take                                                                                                        | Leave                                                                                       |
-| --- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------- |
-| 1   | Signed-in home: greeting + large destination photo hero with a countdown card; quick stats (trips, destinations, completed lists); next task; recent activity; a row of trip cards with photo, month chip, flag, dates, status pill. | Photo hero for the next trip, countdown, trip cards with large photo and status pill, quick-action row.     | Weather, budget, activity feed (out of MVP), top horizontal app nav (we are mobile-first).  |
-| 2   | Marketing landing page: big two-tone headline (navy + teal), coral primary CTA + outline secondary, four feature tiles with tinted icon squares, stats strip, testimonials.                                                          | Two-tone headline idea, tinted icon squares, generous whitespace.                                           | Fake social proof (user counts, ratings), testimonials, pricing — no marketing site in MVP. |
-| 3   | Sign-in: split screen, form card on one side, sunset photo with headline and three benefit icons on the other; segmented sign-in/sign-up tabs; inputs with leading icons; password eye toggle.                                       | Split layout on desktop, benefit icons, leading input icons, show-password toggle, segmented auth switch.   | Testimonial card.                                                                           |
-| 4   | Create-trip wizard: 7-step stepper; destination search with photo tiles; date range with a "7 days" chip; traveler-type selection tiles; recommended templates panel.                                                                | Live trip-length chip, selection tiles with a check badge, clear section numbering on long forms.           | 7-step wizard (our create form is short; a wizard adds steps), curated destination photos.  |
-| 5   | Trip overview: wide photo hero with name/flag/dates/"edit trip"; stat tiles (days, nights, destinations, travelers); icon tab row; cards for route map (dashed line), route progress, bookings, weather, budget, tasks, documents.   | Hero + stat tiles, icon tabs with underline, card grid with "see all" links, numbered stops, task progress. | Bookings, weather, budget and documents cards (not in the PRD).                             |
-| 6   | Itinerary: horizontal day chips, day hero, vertical timeline of activities with photos, drag handles, map with numbered photo markers and **solid route lines and "14 km"**.                                                         | Day chips, timeline with times, drag handles + "add to this day" dashed button, numbered markers.           | Solid route lines, distances and durations — **forbidden by D4**.                           |
-| 7   | Budget: donut, per-category bars with colored icon chips, expense table, smart tips.                                                                                                                                                 | Category color chips (icon on tinted square) for equipment categories.                                      | Budgets and expenses (deferred beyond the MVP).                                             |
-| 8   | Packing & tasks: category cards (photo, icon, "6/10 done", progress bar, checkboxes, "+ add item"), overall progress ring, reminders.                                                                                                | Category cards with counts and progress, inline "+ add item", overall progress ring.                        | Reminders (deferred), mixing tasks into the packing list.                                   |
-| 9   | Inspiration: search hero with filter chips; destination, hotel and restaurant cards with ratings.                                                                                                                                    | Filter-chip row pattern.                                                                                    | The whole discovery feature, ratings, bookings.                                             |
-| 10  | Collaboration: participant list with avatars, organizer crown, online dots; pending invites with emails; "copy invite link"; shared tasks with assignee avatars and "All 6 / Open 4 / Done 2" chips; group chat.                     | Participant rows, Owner marker, invite-link card, assignee avatars on tasks, filter chips with counts.      | Chat, presence dots (deferred), emails visible to everyone (Owner only, M3).                |
-| 11  | Hebrew landing hero: full-bleed mountain photo, centered headline, frosted-glass feature strip, avatar stack.                                                                                                                        | Frosted surface over photos (sparingly), centered hero composition for auth/marketing.                      | Avatar-stack social proof.                                                                  |
+| #   | What the image shows                                                                                                                                                                                                                 | Take                                                                                                        | Leave                                                                                                             |
+| --- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
+| 1   | Signed-in home: greeting + large destination photo hero with a countdown card; quick stats (trips, destinations, completed lists); next task; recent activity; a row of trip cards with photo, month chip, flag, dates, status pill. | Photo hero for the next trip, countdown, trip cards with large photo and status pill, quick-action row.     | Weather, budget, activity feed (out of MVP), top horizontal app nav (we are mobile-first).                        |
+| 2   | Marketing landing page: big two-tone headline (navy + teal), coral primary CTA + outline secondary, four feature tiles with tinted icon squares, stats strip, testimonials.                                                          | Two-tone headline idea, tinted icon squares, generous whitespace.                                           | Fake social proof (user counts, ratings), testimonials, pricing — no marketing site in MVP.                       |
+| 3   | Sign-in: split screen, form card on one side, sunset photo with headline and three benefit icons on the other; segmented sign-in/sign-up tabs; inputs with leading icons; password eye toggle.                                       | Split layout on desktop, benefit icons, leading input icons, show-password toggle, segmented auth switch.   | Testimonial card.                                                                                                 |
+| 4   | Create-trip wizard: 7-step stepper; destination search with photo tiles; date range with a "7 days" chip; traveler-type selection tiles; recommended templates panel.                                                                | Live trip-length chip, selection tiles with a check badge, clear section numbering on long forms.           | 7-step wizard (our create form is short; a wizard adds steps), curated destination photos.                        |
+| 5   | Trip overview: wide photo hero with name/flag/dates/"edit trip"; stat tiles (days, nights, destinations, travelers); icon tab row; cards for route map (dashed line), route progress, bookings, weather, budget, tasks, documents.   | Hero + stat tiles, icon tabs with underline, card grid with "see all" links, numbered stops, task progress. | Bookings, weather, budget and documents cards (not in the PRD).                                                   |
+| 6   | Itinerary: horizontal day chips, day hero, vertical timeline of activities with photos, drag handles, map with numbered photo markers and **solid route lines and "14 km"**.                                                         | Day chips, timeline with times, drag handles + "add to this day" dashed button, numbered markers.           | Solid route lines, distances and durations — **forbidden by D4**.                                                 |
+| 7   | Budget: donut, per-category bars with colored icon chips, expense table, smart tips.                                                                                                                                                 | Category color chips (icon on tinted square) for equipment categories.                                      | Budgets and expenses (deferred beyond the MVP).                                                                   |
+| 8   | Packing & tasks: category cards (photo, icon, "6/10 done", progress bar, checkboxes, "+ add item"), overall progress ring, reminders.                                                                                                | Category cards with counts and progress, inline "+ add item", overall progress ring.                        | Category photos (no photography in functional screens), reminders (deferred), mixing tasks into the packing list. |
+| 9   | Inspiration: search hero with filter chips; destination, hotel and restaurant cards with ratings.                                                                                                                                    | Filter-chip row pattern.                                                                                    | The whole discovery feature, ratings, bookings.                                                                   |
+| 10  | Collaboration: participant list with avatars, organizer crown, online dots; pending invites with emails; "copy invite link"; shared tasks with assignee avatars and "All 6 / Open 4 / Done 2" chips; group chat.                     | Participant rows, Owner marker, invite-link card, assignee avatars on tasks, filter chips with counts.      | Chat, presence dots (deferred), emails visible to everyone (Owner only, M3).                                      |
+| 11  | Hebrew landing hero: full-bleed mountain photo, centered headline, frosted-glass feature strip, avatar stack.                                                                                                                        | Frosted surface over photos (sparingly), centered hero composition for auth/marketing.                      | Avatar-stack social proof.                                                                                        |
 
 **Common design language across the references:** sunlit travel photography as the hero;
 warm off-white canvas; deep navy text; teal as the brand/primary color; coral as an
-energetic accent for the main call to action; white cards with large radii (16–24 px),
+energetic accent for the main call to action (we use coral far more sparingly, §2); white cards with large radii (16–24 px),
 very soft shadows and hairline borders; icon + label everywhere; tinted icon squares;
 status pills; thin progress bars and rings; generous spacing; and fully mirrored RTL
 layouts with Latin brand names and numbers kept LTR.
@@ -57,8 +71,10 @@ interface around it stays quiet.
 
 - **Photography first, chrome second.** A trip's cover photo is the hero of its workspace
   and its dashboard card. Interface surfaces are warm white with navy text.
-- **One primary, one accent.** Teal for actions, navigation and progress; coral only for
-  the single most important "go" action on a screen and for warm highlights.
+- **Teal leads, coral highlights.** Deep teal is the only action and navigation color
+  (buttons, links, active tabs, progress, focus). Coral is a sparing accent for special
+  highlights (for example the next-trip countdown, a "new" marker, favorites,
+  illustration details) and never styles a button or competes with teal.
 - **Soft, rounded, airy.** Large radii, hairline borders, almost no shadow, plenty of space.
 - **Icon + label.** Every navigation item, stat and card title pairs an icon with text.
   Icons never replace text for meaning.
@@ -104,7 +120,7 @@ Contrast ratios were computed (WCAG 2.x) against the surface they are used on.
 | Primary strong              | `--primary-strong` (new)    | `#0B6876` | `oklch(0.476 0.080 211.3)` | Hover/pressed, primary text on tints                             | 6.5:1 white               |
 | Primary tint                | `--primary-tint` (new)      | `#E6F4F5` | `oklch(0.957 0.015 202.1)` | Selected rows/tiles, active rail item, info notes                | strong text 5.7:1         |
 | Primary bright (decorative) | `--primary-bright` (new)    | `#3FB6C4` | `oklch(0.717 0.105 206.3)` | Illustrations, progress track highlights, never text             | —                         |
-| Accent                      | `--accent-coral` (new)      | `#C2391F` | `oklch(0.546 0.178 32.8)`  | The one "go" CTA per screen (white text); warm highlights        | 5.4:1 white text          |
+| Accent                      | `--accent-coral` (new)      | `#C2391F` | `oklch(0.546 0.178 32.8)`  | Highlight text/icons (countdown, "new"); never buttons           | 5.4:1 on white            |
 | Accent soft                 | `--accent-coral-soft` (new) | `#F2735F` | `oklch(0.702 0.160 30.7)`  | Decorative accents, hearts, illustration; text on it must be ink | ink 5.4:1                 |
 | Accent tint                 | `--accent-coral-tint` (new) | `#FDE7E2` | `oklch(0.944 0.025 32.9)`  | Coral icon squares, "needs attention" backgrounds                | —                         |
 | Success                     | `--success` (new)           | `#157A4C` | `oklch(0.513 0.114 157.3)` | Packed/completed, positive confirmation                          | 5.4:1 white               |
@@ -117,8 +133,9 @@ Contrast ratios were computed (WCAG 2.x) against the surface they are used on.
 Rules:
 
 - **Never put white text on `--primary-bright` or `--accent-coral-soft`** (both fail AA).
-- Coral is **one per screen at most** (for example "Create trip", "Continue planning").
-  Everything else uses teal or neutral buttons, so the accent keeps its meaning.
+- **Coral never styles an action** (no coral buttons, links or active states). Use it for
+  at most a few small highlights per screen so it keeps its meaning. All actions use teal
+  (primary) or neutral (secondary, ghost) styles; destructive actions use danger red.
 - Tints are backgrounds; their text uses the matching strong color.
 - Status color is never the only signal: every status also has a label (and usually an
   icon).
@@ -226,8 +243,7 @@ tab, edge fades, arrow buttons for mouse users, and the active tab kept in view.
 
 | Variant      | Look                                  | Use                                                               |
 | ------------ | ------------------------------------- | ----------------------------------------------------------------- |
-| Accent       | Coral `#C2391F`, white text, 44–48 px | One main "go" action per screen                                   |
-| Primary      | Teal `#0F7C8C`, white text            | Standard confirmations (Save, Invite)                             |
+| Primary      | Teal `#0F7C8C`, white text            | The main action of a screen or form (Create trip, Save, Invite)   |
 | Secondary    | White, input-outline border, ink text | Alternatives (Cancel, Change photo)                               |
 | Ghost / link | Teal text                             | Tertiary and "See all ‹" links                                    |
 | Destructive  | Danger `#C0262D`, white text          | Irreversible actions, inside dialogs [Implemented: solid red, M2] |
@@ -300,15 +316,32 @@ verb ("Saving…") [Implemented].
 - **No distances, durations or ETAs anywhere** — reference 6 shows "14 km"; do not copy.
 - The map is never mirrored; controls follow the page direction.
 
-## 9. Imagery and illustration [Proposed]
+## 9. Photography, imagery and illustration
 
-- Covers are **user-provided only**. Do not bundle stock photos or hotlink images; the
-  reference images are not assets.
-- No cover → branded gradient + trip-type icon (consistent, no network request).
-- Text on photos always sits on a scrim; never rely on the photo being dark.
-- Photo alt text: "Cover photo of {trip name}" [Implemented]; decorative thumbnails use
-  `alt=""` when the name is already in the card [Implemented].
-- Icons: lucide-react, 1.75–2 px stroke, 16/20/24 px. Tinted squares 40 px with a 20 px icon.
+**[Implemented]** Trip covers are user-uploaded, re-encoded in the browser (no EXIF/GPS),
+stored privately and served through short-lived signed URLs. Without a cover, cards show a
+tinted tile with a mountain icon. Photos are never mirrored.
+
+**[Proposed — approved rules]**
+
+- **Where photography belongs:** the dashboard (next-trip hero, trip cards), the trip
+  Overview hero, and — only with an approved, licensed asset — the authentication screens.
+- **Where it does not:** functional screens such as equipment, tasks, participants,
+  settings and forms. Use icons, tinted icon squares and clean lists there.
+- **Licensing:** only appropriately licensed images may become application content (bundled
+  assets need a recorded license, e.g. in `public/images/LICENSES.md`). Never reuse the
+  reference screenshots or their contents, never hotlink third-party images, never bundle
+  stock photos without approval.
+- **Fallbacks:** without a suitable image, use a branded gradient (from the teal and sand
+  tokens; a different calm hue per trip type) with a relevant lucide icon (tent, footprints,
+  palm tree, car, compass). Fallbacks must look intentional, not like a missing image.
+- **Text on photos** always sits on a gradient scrim (ink at ~70 % toward the text side)
+  so white text reaches ≥ 4.5:1; never rely on the photo being dark.
+- **Alt text:** "Cover photo of {trip name}" [Implemented]; decorative thumbnails use
+  `alt=""` when the name is next to them [Implemented]. Private images never go through the
+  Next.js image optimizer (it would cache them on the server) [Implemented].
+- **Icons:** lucide-react, 1.75–2 px stroke, 16/20/24 px. Tinted squares 40 px with a 20 px
+  icon.
 
 ## 10. Empty states and feedback
 
@@ -369,12 +402,13 @@ marks in errors. Numbers with units through ICU plurals.
 Before a screen is done:
 
 1. Uses tokens only (no raw colors, shadows or font sizes).
-2. One accent (coral) action at most; primary hierarchy per §8.1.
+2. Teal for every action; coral only as a small highlight, never on buttons (§3.2, §8.1).
 3. Cards follow §8.2; empty, loading and error states exist (§10).
 4. Works at 375 px and on desktop, in English and Hebrew, without horizontal page scroll.
 5. Logical CSS only; directional icons mirrored; user content `dir="auto"`.
 6. Axe passes in both languages; touch targets ≥ 44 px; focus visible.
-7. No out-of-scope features copied from references (§15).
+7. No out-of-scope features copied from references (§15); photography only where §9 allows
+   it, and only licensed images.
 8. Product rules hold: personal items never in shared views; route lines dashed with no
    distances; user content never translated.
 
@@ -398,8 +432,8 @@ polish. None of these is implemented.
   dates, countdown in days ("Starts in 12 days" / "Day 3 of 7"), and a "Open trip" action.
 - P2 Group headers as quiet section labels with counts; Past trips collapsed after 6 with
   "Show all".
-- P2 Coral "New trip" as the screen's single accent action (header on desktop; a
-  full-width button above the list on phones).
+- P2 A teal primary "New trip" (header on desktop; a full-width button above the list on
+  phones); a small coral countdown highlight on the next-trip hero.
 
 ### Trip cards
 
@@ -415,7 +449,7 @@ polish. None of these is implemented.
 - P1 Trip-type **selection tiles** with icons instead of a select.
 - P1 Live length chip ("3 days") beside the dates; keep the soft long-trip note.
 - P2 Cover picker as a large drop zone with preview in the hero aspect ratio.
-- P2 Sticky bottom action bar on phones with the coral "Create trip".
+- P2 Sticky bottom action bar on phones with the teal primary "Create trip".
 - P3 Time zone shown as a summary line ("Asia/Jerusalem · Israel Time · Change") that
   expands to the select, since most users keep the default.
 
@@ -438,7 +472,8 @@ polish. None of these is implemented.
 
 - P1 Sign-in/sign-up: split screen on `lg` (form card + travel photo with three benefit
   icons, headline "Good trips start here"); on phones a short photo band above the card.
-  The photo must be an approved, bundled asset (license!) or a gradient illustration.
+  The photo must be an approved, licensed bundled asset; until one is approved, use a
+  gradient illustration with travel icons.
 - P1 Inputs with leading icons and a show-password toggle.
 - P2 Segmented "Sign in | Create account" switch at the top of the card.
 - P2 Onboarding: welcome illustration and a two-item checklist feel (name, language).
@@ -453,14 +488,10 @@ polish. None of these is implemented.
 - P2 Input outline at 3:1, card shadows, radius 12 px.
 - P2 Bottom sheets for dialogs on phones.
 
-## 17. Suggested rollout (for discussion)
+## 17. Rollout
 
-A small, separate **design-refresh** task, reviewed on its own, is the least risky path:
-
-1. Tokens and base components (colors, radius, shadows, inputs, buttons) — no layout changes.
-2. Dashboard: next-trip hero, photo-top cards, empty state.
-3. Trip workspace hero and create-trip form.
-4. Auth and settings.
-
-Each step keeps the E2E and axe suites green in both languages. Alternatively fold steps
-1–2 into M3 and the rest into M10. **This needs the owner's decision.**
+Decided (D38): a separate **Design Refresh milestone (M2b)** runs **before M3** and brings
+the M0–M2 screens in line with these guidelines, without changing business logic,
+database behavior, authentication security or permissions. Its plan is in
+[milestones/M02b-design-refresh.md](milestones/M02b-design-refresh.md) and needs the owner's
+approval before implementation starts. Until then, §16 lists suggestions only.
