@@ -1,3 +1,5 @@
+import { randomUUID } from "node:crypto";
+
 import { createClient } from "@supabase/supabase-js";
 
 import { supabaseSecretKey, supabaseUrl } from "./env";
@@ -25,6 +27,7 @@ export async function seedTrip(
     endDate?: string;
     timezone?: string;
     destination?: string;
+    tripType?: "camping" | "hiking" | "vacation" | "road_trip" | "custom";
   },
 ): Promise<string> {
   const { data, error } = await admin()
@@ -35,6 +38,7 @@ export async function seedTrip(
       end_date: trip.endDate ?? isoDay(32),
       timezone: trip.timezone ?? "UTC",
       destination_text: trip.destination ?? null,
+      trip_type: trip.tripType ?? null,
       created_by: ownerId,
     })
     .select("id")
@@ -42,6 +46,25 @@ export async function seedTrip(
   if (error) throw error;
   await addMember(data.id, ownerId, "owner");
   return data.id;
+}
+
+/**
+ * Gives a seeded trip a cover, stored like the app's uploader does (a fresh
+ * "<trip id>/<upload id>" prefix with a cover and a thumbnail file).
+ */
+export async function seedCover(tripId: string, image: Buffer) {
+  const prefix = `${tripId}/${randomUUID()}`;
+  for (const kind of ["cover", "thumb"]) {
+    const { error } = await admin()
+      .storage.from("trip-covers")
+      .upload(`${prefix}-${kind}.webp`, image, { contentType: "image/png" });
+    if (error) throw error;
+  }
+  const { error } = await admin()
+    .from("trips")
+    .update({ cover_path: prefix })
+    .eq("id", tripId);
+  if (error) throw error;
 }
 
 /** Invitations arrive in M3; until then Editors are added by the fixture. */

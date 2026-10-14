@@ -88,7 +88,7 @@ export function NextTripHero({
           <h2
             id="next-trip-title"
             dir="auto"
-            className="line-clamp-2 text-start text-display font-bold break-words lg:text-display-lg"
+            className="line-clamp-2 text-start text-display font-bold wrap-anywhere lg:text-display-lg"
           >
             {trip.name}
           </h2>
@@ -97,7 +97,9 @@ export function NextTripHero({
               {trip.destination ? (
                 <span className="flex min-w-0 items-center gap-1.5">
                   <MapPin aria-hidden className="size-4 shrink-0" />
-                  <bdi dir="auto">{trip.destination}</bdi>
+                  <bdi dir="auto" className="min-w-0 wrap-anywhere">
+                    {trip.destination}
+                  </bdi>
                 </span>
               ) : null}
               <span className="flex items-center gap-1.5">
