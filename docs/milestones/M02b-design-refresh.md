@@ -1,10 +1,9 @@
 # M2b — Design Refresh
 
-**Status:** 📋 Planned. The owner approved the direction (D38) and answered the plan's
-questions (see "Owner decisions" below). **Implementation has not started.** The session
-that implements M2b must first read `CLAUDE.md`, `docs/project-status.md`,
-`docs/design-guidelines.md` and this file, then propose its implementation steps and wait
-for explicit approval.
+**Status:** 🚧 In progress. The implementation plan was approved on 2026-10-14 in two
+phases. **Phase 1 (steps 0–3: foundations, shell, auth, onboarding, settings, dashboard)
+is built and waiting for the owner's visual review** (decision 2). Phase 2 (trip form,
+workspace, trip settings) must not start before that review. See "Progress" below.
 **Depends on:** M2 (done). **Runs before** M3.
 
 ## Before implementation
@@ -237,6 +236,71 @@ approved), a marketing landing page, and any reference-image asset.
    example meta-sized muted text above or beside the page title). It must not compete
    visually with the next-trip banner.
 
+### Owner decisions on the implementation plan (2026-10-14)
+
+- Plan approved in two phases; Phase 1 = steps 0–3 **including account settings and
+  onboarding**. Stop for review after Phase 1, with a draft PR so CI runs.
+- **Six AI-generated landscape images** made for Trip Organizer by the owner
+  (`references/trip cards/`, git-ignored originals) **may be used as production assets**
+  (D39). The 11 website mockups stay inspiration only.
+- The featured trip **also stays in its regular group** below the hero.
+- Approved adjustments: a constant "Show password" name with `aria-pressed`; the
+  countdown on a solid white chip; opaque status pills over photos; `srcset` over the
+  stored thumbnail and cover; favicon and app icon change only after the logo is
+  approved; responsive tests at 375/768/1024/1440 px.
+
+## Progress (Phase 1, branch `feature/design-refresh`)
+
+**Built:**
+
+- **Foundations:** Sunlit-coast tokens (§3.2) in `globals.css` with the type scale,
+  `shadow-soft`/`shadow-raised`, 12 px radius, a reduced-motion rule, a `focus-ring`
+  utility (solid, offset outline; the old 50 % ring was below 3:1) and a `scrim-text`
+  utility. `Button` is 44 px by default with a solid destructive variant and no coral
+  variant; inputs/selects share a 3:1 outline. New components: `PasswordField`, leading
+  field icons (`IconControl`), `Card`, `SectionCard`, `IconSquare`, `StatTile`,
+  `StatusPill` (replaces the unused shadcn `Badge`), `EmptyState`. `AlertDialog` is a
+  bottom sheet below 640 px. Semantic `FormAlert` and toasts.
+- **Brand mark** (`src/components/brand/`), a concept under review: two peaks, one
+  wave, a coral sun on a teal tile, plus an inverse (white-tile) variant proposed for
+  teal surfaces. The favicon is unchanged until approval.
+- **Shell:** sand canvas, translucent header, white rail with a tinted active pill,
+  bottom tabs with an indicator bar, `max-w-6xl` canvas; the language switcher is a
+  segmented control with 44 px targets; on screens under 420 px the header shows only
+  the mark (the name stays in the accessible name).
+- **Auth and onboarding** (`AuthFrame`): split screen from `lg` with the owner's alpine
+  image (bundled at 1600 px WebP, `src/assets/images/LICENSES.md`), a photo band on
+  phones, the segmented switch, mail/lock icons and the password toggle on every
+  password field (sign-in, sign-up, reset, change password).
+- **Settings:** icon section cards and an 80 px avatar.
+- **Dashboard:** `tripCountdown()` / `pickNextTrip()` (`src/domain/trip-countdown.ts`,
+  unit-tested), the next-trip hero, photo-top cards with `srcset`, golden-hour
+  gradient fallbacks per trip type, six past trips + "Show all", the greeting and
+  `EmptyState`.
+- **Tests:** `e2e/design.spec.ts` (29 runs); `seedTrip` accepts a type and `seedCover`
+  stores a cover like the uploader.
+
+**Deviations from the plan (for review):**
+
+- The trip grid uses **container queries** (two columns from 36rem of content, three
+  from 56rem) instead of viewport breakpoints, because the rail takes 16rem from `md`:
+  1024 px screens show two columns, three appear from about 1220 px.
+- The hero uses minimum heights (288/320/384 px) instead of fixed aspect ratios, which
+  clipped text at tablet widths.
+- The auth panel uses the approved alpine photo instead of a gradient (§9 allows
+  licensed photography on auth screens).
+- Trip pages (form, workspace, settings) keep their M2 layout at `max-w-3xl` but already
+  pick up the new tokens and buttons; their redesign is Phase 2.
+
+**Verification (local, Phase 1 head):** `npm run check` (183 unit tests), the 189 pgTAP
+assertions (run directly against the local database because this session could not
+reach Docker; `npm run db:test` runs in CI), `npm run test:integration` (27),
+`npm run test:e2e` (148 passed, 6 skipped by design) and `npm run build`. Nothing under
+`supabase/`, `tests/integration/` or `src/lib/supabase/` changed.
+
+**Next:** the owner's review of the Phase 1 screenshots and the logo; then Phase 2
+(steps 4–6) and the completion protocol.
+
 ## After implementation
 
-_Not started._
+_Not completed (Phase 1 of 2 is built)._

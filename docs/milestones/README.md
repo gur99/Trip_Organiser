@@ -5,20 +5,20 @@ to continue using only this repository, with no access to earlier chats.
 
 ## Index
 
-| #   | Milestone                                                                         | Status                              | Depends on                           |
-| --- | --------------------------------------------------------------------------------- | ----------------------------------- | ------------------------------------ |
-| M0  | [Foundations](M00-foundations.md)                                                 | ✅ Completed                        | —                                    |
-| M1  | [Authentication, profiles, language preference](M01-auth-profiles.md)             | ✅ Completed                        | M0                                   |
-| M2  | [Trips core and permanent deletion](M02-trips-core.md)                            | ✅ Completed                        | M1                                   |
-| M2b | [Design Refresh](M02b-design-refresh.md)                                          | 📋 Planned (next; not yet approved) | M2                                   |
-| M3  | [Membership, invitations, realtime infrastructure](M03-membership-invitations.md) | 📋 Planned                          | M2, after M2b                        |
-| M4  | [Tasks](M04-tasks.md)                                                             | 📋 Planned                          | M3                                   |
-| M5  | [Group equipment](M05-group-equipment.md)                                         | 📋 Planned                          | M4                                   |
-| M6  | [Personal equipment](M06-personal-equipment.md)                                   | 📋 Planned                          | M5 (shares templates and categories) |
-| M7  | [Places and map](M07-places-map.md)                                               | 📋 Planned                          | M4 (can run in parallel with M5/M6)  |
-| M8  | [Route and itinerary](M08-route-itinerary.md)                                     | 📋 Planned                          | M7                                   |
-| M9  | [Overview and readiness](M09-overview-readiness.md)                               | 📋 Planned                          | M4, M5, M6, M8                       |
-| M10 | [Hardening and MVP release](M10-hardening-release.md)                             | 📋 Planned                          | M9                                   |
+| #   | Milestone                                                                         | Status                          | Depends on                           |
+| --- | --------------------------------------------------------------------------------- | ------------------------------- | ------------------------------------ |
+| M0  | [Foundations](M00-foundations.md)                                                 | ✅ Completed                    | —                                    |
+| M1  | [Authentication, profiles, language preference](M01-auth-profiles.md)             | ✅ Completed                    | M0                                   |
+| M2  | [Trips core and permanent deletion](M02-trips-core.md)                            | ✅ Completed                    | M1                                   |
+| M2b | [Design Refresh](M02b-design-refresh.md)                                          | 🚧 In progress (Phase 1 review) | M2                                   |
+| M3  | [Membership, invitations, realtime infrastructure](M03-membership-invitations.md) | 📋 Planned                      | M2, after M2b                        |
+| M4  | [Tasks](M04-tasks.md)                                                             | 📋 Planned                      | M3                                   |
+| M5  | [Group equipment](M05-group-equipment.md)                                         | 📋 Planned                      | M4                                   |
+| M6  | [Personal equipment](M06-personal-equipment.md)                                   | 📋 Planned                      | M5 (shares templates and categories) |
+| M7  | [Places and map](M07-places-map.md)                                               | 📋 Planned                      | M4 (can run in parallel with M5/M6)  |
+| M8  | [Route and itinerary](M08-route-itinerary.md)                                     | 📋 Planned                      | M7                                   |
+| M9  | [Overview and readiness](M09-overview-readiness.md)                               | 📋 Planned                      | M4, M5, M6, M8                       |
+| M10 | [Hardening and MVP release](M10-hardening-release.md)                             | 📋 Planned                      | M9                                   |
 
 Status values: 📋 Planned → 🚧 In progress → ✅ Completed. Only GitHub can confirm
 "Completed": the PR must be merged and CI must be green.

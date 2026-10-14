@@ -3,17 +3,17 @@
 **This is the authoritative development status.** Update it at the end of every milestone,
 following the completion protocol in [milestones/README.md](milestones/README.md).
 
-Last updated: 2026-10-14, after M2 was merged and the design direction was approved.
+Last updated: 2026-10-14, at the M2b Phase 1 review checkpoint.
 
 ## 1. Current milestone
 
-**None in progress.** The next milestone is **M2b: Design Refresh**
-([plan](milestones/M02b-design-refresh.md)), which brings the M0–M2 screens in line with the
-approved [design guidelines](design-guidelines.md) (D38) before M3. The owner answered
-the plan's questions (logo concept review, screenshot checkpoint after the dashboard, six
-past trips + "Show all", subtle greeting). A new session must read `CLAUDE.md`, this file,
-`design-guidelines.md` and the M2b plan, propose implementation steps and **wait for
-approval**. Do not start M3 before M2b.
+**M2b: Design Refresh — 🚧 in progress, waiting for the owner's Phase 1 review**
+([plan and progress](milestones/M02b-design-refresh.md)). The plan was approved in two
+phases. Phase 1 (foundations, shell, auth, onboarding, settings, dashboard, logo concept)
+is on `feature/design-refresh` with a **draft PR**; screenshots and the logo concept were
+shared for review (local copies in the git-ignored `design-review/`). **Do not start
+Phase 2 (trip form, workspace, trip settings), merge the PR, or start M3 without the
+owner's explicit approval.**
 
 ## 2. Completed milestones
 
@@ -107,6 +107,12 @@ See [architecture.md](architecture.md). Key entry points:
 - **npm audit:** the 9 "high" `braces` findings in dev-only tools remain (no upstream fix).
   Production dependencies report 0. Re-check in M10.
 - **Hebrew copy** needs review by a native speaker (planned for M10).
+- **M2b in progress:** the trip form, workspace and trip settings still use the M2
+  layout (with the new tokens) until Phase 2. The brand mark is a concept under review;
+  the favicon is unchanged.
+- **Local Docker access:** a desktop session started before the user joined the `docker`
+  group cannot reach Docker (and `sg docker` is not permitted there); the running local
+  stack is still reachable over HTTP/Postgres. Re-login fixes it.
 
 ## 8. Outstanding external configuration (owner's actions)
 
@@ -135,7 +141,7 @@ See [architecture.md](architecture.md). Key entry points:
 
 ## 10. Next milestone and dependencies
 
-**M2b: Design Refresh** ([plan](milestones/M02b-design-refresh.md), not yet approved):
+**M2b: Design Refresh** ([plan](milestones/M02b-design-refresh.md); approved, Phase 1 built and in review):
 visual design only, no business-logic, database, security or permission changes. Then
 **M3: Membership, invitations, realtime infrastructure**
 ([spec](milestones/M03-membership-invitations.md)); inputs from M2 are listed there. The milestones after it are M4 tasks; then M5/M6 equipment and
