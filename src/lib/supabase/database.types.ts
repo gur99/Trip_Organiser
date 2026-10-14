@@ -40,14 +40,154 @@ export type Database = {
         };
         Relationships: [];
       };
+      trip_members: {
+        Row: {
+          joined_at: string;
+          role: Database["public"]["Enums"]["trip_role"];
+          trip_id: string;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          joined_at?: string;
+          role?: Database["public"]["Enums"]["trip_role"];
+          trip_id: string;
+          user_id: string;
+        };
+        Update: {
+          joined_at?: string;
+          role?: Database["public"]["Enums"]["trip_role"];
+          trip_id?: string;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "trip_members_trip_id_fkey";
+            columns: ["trip_id"];
+            isOneToOne: false;
+            referencedRelation: "my_trips";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "trip_members_trip_id_fkey";
+            columns: ["trip_id"];
+            isOneToOne: false;
+            referencedRelation: "trips";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "trip_members_user_id_fkey";
+            columns: ["user_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      trips: {
+        Row: {
+          cover_path: string | null;
+          created_at: string;
+          created_by: string | null;
+          custom_type_label: string | null;
+          deletion_started_at: string | null;
+          description: string | null;
+          destination_text: string | null;
+          end_date: string;
+          id: string;
+          name: string;
+          start_date: string;
+          timezone: string;
+          trip_type: Database["public"]["Enums"]["trip_type"] | null;
+          updated_at: string;
+          version: number;
+        };
+        ComputedFields: never;
+        Insert: {
+          cover_path?: string | null;
+          created_at?: string;
+          created_by?: string | null;
+          custom_type_label?: string | null;
+          deletion_started_at?: string | null;
+          description?: string | null;
+          destination_text?: string | null;
+          end_date: string;
+          id?: string;
+          name: string;
+          start_date: string;
+          timezone: string;
+          trip_type?: Database["public"]["Enums"]["trip_type"] | null;
+          updated_at?: string;
+          version?: number;
+        };
+        Update: {
+          cover_path?: string | null;
+          created_at?: string;
+          created_by?: string | null;
+          custom_type_label?: string | null;
+          deletion_started_at?: string | null;
+          description?: string | null;
+          destination_text?: string | null;
+          end_date?: string;
+          id?: string;
+          name?: string;
+          start_date?: string;
+          timezone?: string;
+          trip_type?: Database["public"]["Enums"]["trip_type"] | null;
+          updated_at?: string;
+          version?: number;
+        };
+        Relationships: [];
+      };
     };
     Views: {
-      [_ in never]: never;
+      my_trips: {
+        Row: {
+          cover_path: string | null;
+          created_at: string | null;
+          custom_type_label: string | null;
+          deletion_started_at: string | null;
+          description: string | null;
+          destination_text: string | null;
+          end_date: string | null;
+          id: string | null;
+          my_role: Database["public"]["Enums"]["trip_role"] | null;
+          name: string | null;
+          participant_count: number | null;
+          start_date: string | null;
+          timezone: string | null;
+          trip_type: Database["public"]["Enums"]["trip_type"] | null;
+          version: number | null;
+        };
+        ComputedFields: never;
+        Relationships: [];
+      };
     };
     Functions: {
+      begin_trip_deletion: {
+        Args: { p_confirm_name: string; p_trip_id: string };
+        Returns: undefined;
+      };
       can_attempt_password_change: {
         Args: Record<PropertyKey, never>;
         Returns: boolean;
+      };
+      create_trip: {
+        Args: {
+          p_custom_type_label?: string;
+          p_description?: string;
+          p_destination_text?: string;
+          p_end_date: string;
+          p_name: string;
+          p_start_date: string;
+          p_timezone: string;
+          p_trip_type?: Database["public"]["Enums"]["trip_type"];
+        };
+        Returns: string;
+      };
+      delete_trip: {
+        Args: { p_confirm_name: string; p_trip_id: string };
+        Returns: undefined;
       };
       record_failed_password_change: {
         Args: Record<PropertyKey, never>;
@@ -56,6 +196,8 @@ export type Database = {
     };
     Enums: {
       locale: "en" | "he";
+      trip_role: "owner" | "editor";
+      trip_type: "camping" | "hiking" | "vacation" | "road_trip" | "custom";
     };
     CompositeTypes: {
       [_ in never]: never;
@@ -184,6 +326,8 @@ export const Constants = {
   public: {
     Enums: {
       locale: ["en", "he"],
+      trip_role: ["owner", "editor"],
+      trip_type: ["camping", "hiking", "vacation", "road_trip", "custom"],
     },
   },
 } as const;
