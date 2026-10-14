@@ -1,6 +1,6 @@
 # Trip Organizer — Product Requirements (approved)
 
-**Status:** current source of truth for product behavior. Last updated after M1 (2026-10-13).
+**Status:** current source of truth for product behavior. Last updated after M2 (2026-10-14).
 **Origin:** based on the original brief v1.2 ([archive/PRD-v1.2-original.md](archive/PRD-v1.2-original.md)),
 plus every decision approved since. Where the two differ, **this document wins**.
 Decision IDs (D#) refer to [decisions.md](decisions.md).
@@ -68,27 +68,36 @@ privacy enforced by the backend.
   including the current one** (D24). Every device must then sign in with the new password.
 - Account deletion: planned for M10.
 
-## 5. Trips and dashboard — planned (M2)
+## 5. Trips and dashboard — implemented in M2
 
 - **Dashboard:** Active, then Upcoming, then Past. Status is derived from the dates in the
   trip's timezone. Each card shows name, destination, cover, dates, participant count and
   status. There is an obvious "New trip" action and an empty state.
 - **Create a trip** with:
   - name (required) and optional description
-  - destination (free text; picking a search result also stores coordinates)
+  - optional destination (free text; from M7, picking a search result also stores
+    coordinates)
   - start and end dates (required; `end ≥ start`; single-day trips are allowed)
   - trip timezone
-  - type (camping, hiking, vacation, road trip, or custom with a label)
+  - optional type (camping, hiking, vacation, road trip, or custom with a label)
   - optional cover image
-- **Trip length (D14):** no maximum duration. Dates must fall between 2000 and 2100, and a
-  soft warning appears above 365 days.
+- **Trip length (D14, D33):** no maximum duration and no fixed year range; any valid
+  calendar date with a four-digit year is accepted. A soft, non-blocking warning appears
+  above 365 days.
+- **Trip time zone:** pre-filled from the device; it decides when the trip counts as
+  Active for everyone.
 - **The creator becomes the Owner.** Only the Owner edits trip details and settings.
-- **Workspace sections:** Overview, Equipment, Map & Route, Tasks, Participants, Settings.
+- **Workspace sections:** Overview, Equipment, Map & Route, Tasks, Participants, Settings,
+  shown as scrollable tabs. A trip the user cannot open (missing, deleted or not theirs)
+  always shows the same "not available" page.
+- **Edits** are version-checked: if someone saved first, nothing is overwritten and the
+  user keeps their input.
 - **Permanent deletion (D10, D22), Owner only:**
   1. A prominent warning lists what will be lost and says it cannot be undone.
   2. The Owner types the trip name to confirm.
   3. Everything is deleted, including stored files and every participant's personal
-     checklist for that trip.
+     checklist for that trip. Once deletion starts, no new cover can be added; if it is
+     interrupted, retrying finishes it.
   4. Counts shown in the dialog never include other users' private items.
 
 ## 6. Participants, roles and invitations — planned (M3)

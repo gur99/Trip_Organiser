@@ -1,6 +1,6 @@
 # Security model
 
-**Status:** implemented through M1 (2026-10-13). Sections describe what is **built and tested**
+**Status:** implemented through M2 (2026-10-14). Sections describe what is **built and tested**
 unless marked _planned_. Every new milestone must keep these guarantees and add tests for its
 own tables (see the rules in [`CLAUDE.md`](../CLAUDE.md)).
 
@@ -20,6 +20,35 @@ enforce anything. [`00_foundation.test.sql`]
 - Avatars live in a private bucket, in a folder per user. Uploads are limited
   to 2 MB and to JPEG, PNG and WebP. [`01_profiles.test.sql`]
 - The service-role key is never used by the app. Only the test suites use it.
+
+## Trips and trip data (M2)
+
+- **Only members see a trip.** Every trip policy goes through
+  `private.is_trip_member()` / `private.trip_role()`, which identify the caller with
+  `current_user_id()`, so a revoked session sees nothing. Non-members, missing trips and
+  malformed ids all get the same 404 page; the deletion RPCs answer `trip_not_found` for
+  both. [`04_trips.test.sql`, `tests/integration/trips.test.ts`, `e2e/trips.spec.ts`]
+- **Only the Owner edits.** The UPDATE policy requires the Owner, and the column-level
+  grant excludes `id`, `created_by`, `version` and `deletion_started_at`. An Editor's update
+  matches no rows. Trips cannot be inserted or deleted directly; `create_trip`,
+  `begin_trip_deletion` and `delete_trip` are the only entry points.
+- **Membership cannot be self-granted.** There are no client write grants or policies on
+  `trip_members`, and a partial unique index allows exactly one Owner per trip.
+- **Covers** live in the private `trip-covers` bucket (5 MB; JPEG, PNG, WebP; no SVG).
+  Members can read, only the Owner can upload or delete, and names must match
+  `<trip id>/<upload id>-(cover|thumb).webp`. Photos are re-encoded in the browser, which
+  removes EXIF data such as GPS location.
+- **Permanent deletion** runs with the Owner's own session, requires the exact trip name,
+  removes files before rows, and deletes all rows in one transaction (FK cascades, guarded
+  by a pgTAP test for every future table).
+- **No orphaned files from uploads during deletion (D34).** The Storage API checks RLS in a
+  separate transaction before receiving a file and inserts the row later as an admin
+  role. A trigger on `storage.objects` therefore locks the trip row (`FOR KEY SHARE`) for
+  every cover row, whoever inserts it, and refuses it once deletion has started; deletion
+  takes `FOR UPDATE` on the same row. Proven deterministically with two database
+  connections, and both tests fail when the trigger is disabled.
+  [`tests/integration/trip-deletion.test.ts`]
+- **Edits never silently overwrite** each other: they are conditional on `version`.
 
 ## Sessions and immediate global sign-out
 
@@ -117,22 +146,30 @@ Signing in with the new password works, and the old password is refused.
    per-IP limits cannot single out an attacker. Recommendation before public
    launch (M10): enable Supabase Auth CAPTCHA (e.g. Cloudflare Turnstile), or
    forward the client IP to Auth.
-5. **Reliance on Supabase internals.** The design depends on `auth.sessions` and
+5. **Trip cover URLs are bearer links** for up to 10 minutes, like avatars. They point only
+   at covers of trips the requester belonged to when the URL was signed.
+6. **Members see co-members' user ids** (from `trip_members`, used for the participant
+   count). Names and photos stay private until M3 adds co-participant profile visibility.
+7. **Replaced covers:** removing the previous cover's files is best effort. If it fails,
+   they stay in the trip's folder, are still removed when the trip is deleted, and are
+   otherwise left for the optional M10 orphan sweep.
+8. **Reliance on Supabase internals.** The design depends on `auth.sessions` and
    on the `session_id` claim in each token. Both are part of Supabase's
-   documented schema. Tests would fail if either changed.
+   documented schema. Tests would fail if either changed. The deletion guard also relies on
+   Storage writing object rows to `storage.objects` in Postgres; the deletion integration
+   tests would fail if that changed.
 
 ## Planned controls (later milestones)
 
 These are approved designs. They are not built yet.
 
-| Milestone | Control                                                                                                                                                                                                                                                                                                                                                                                              |
-| --------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| M2        | `trips` / `trip_members`: RLS for members only; trip details editable by the Owner only. No direct writes to `trip_members`; there is exactly one owner. Unauthorized trips return 404. The private `trip-covers` bucket allows member read and Owner write, up to 5 MB, with no SVG. Deletion removes files first, then the database rows in one transaction ([M02](milestones/M02-trips-core.md)). |
-| M3        | Invite tokens: 256-bit, stored only as a hash, moved into an httpOnly cookie, `no-referrer`, generic errors, expiry, revocation and rate limits. Invites always grant Editor. Removing a participant revokes access at once. Co-participants see only display name and avatar.                                                                                                                       |
-| M5        | Group quantities change only through the locking RPCs. Clients can't insert or delete allocations; they can update `status` only. Composite foreign keys tie every assignee to the same trip's members.                                                                                                                                                                                              |
-| M6        | `personal_items`: every policy is `user_id = current_user_id()`. No RPC or view reads it. It is never published to Realtime. Deletion counts never include other users' items.                                                                                                                                                                                                                       |
-| M7        | The MapTiler key is restricted to the app's origin.                                                                                                                                                                                                                                                                                                                                                  |
-| M10       | CSP and security headers. CAPTCHA (or client-IP forwarding) for Auth. Account deletion through one `server-only` service-role module. An orphan-file sweep. Per-trip row caps. Sentry with PII scrubbing.                                                                                                                                                                                            |
+| Milestone | Control                                                                                                                                                                                                                                                                        |
+| --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| M3        | Invite tokens: 256-bit, stored only as a hash, moved into an httpOnly cookie, `no-referrer`, generic errors, expiry, revocation and rate limits. Invites always grant Editor. Removing a participant revokes access at once. Co-participants see only display name and avatar. |
+| M5        | Group quantities change only through the locking RPCs. Clients can't insert or delete allocations; they can update `status` only. Composite foreign keys tie every assignee to the same trip's members.                                                                        |
+| M6        | `personal_items`: every policy is `user_id = current_user_id()`. No RPC or view reads it. It is never published to Realtime. Deletion counts never include other users' items.                                                                                                 |
+| M7        | The MapTiler key is restricted to the app's origin.                                                                                                                                                                                                                            |
+| M10       | CSP and security headers. CAPTCHA (or client-IP forwarding) for Auth. Account deletion through one `server-only` service-role module. An orphan-file sweep. Per-trip row caps. Sentry with PII scrubbing.                                                                      |
 
 ## Deployment checklist (hosted Supabase and Vercel)
 
@@ -143,6 +180,10 @@ These are approved designs. They are not built yet.
 - [ ] Upload the localized email templates (`supabase/templates/`) and their subjects
       (`config.toml`). Configure an SMTP provider.
 - [ ] Realtime: turn on **"private channels only"**.
+- [ ] Confirm the M2 migration created the `trip_covers_guard` trigger on
+      `storage.objects` (`select tgname from pg_trigger where tgname = 'trip_covers_guard'`).
+      It needs the TRIGGER privilege on that table, which the local stack grants to
+      `postgres`.
 - [ ] Before public launch: turn on Auth CAPTCHA, or forward the client IP.
 - [ ] Vercel: set `SITE_URL` to the production origin. Never add a secret key to any
       `NEXT_PUBLIC_*` variable.

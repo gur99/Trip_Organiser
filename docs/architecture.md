@@ -33,7 +33,8 @@ are conveniences and never the only line of defence.
 | Validation        | Zod 4 (server-authoritative; schemas are framework-free)                                                                         |
 | Tests             | Vitest (unit + integration), Playwright + axe, pgTAP via `supabase test db`                                                      |
 | CI                | GitHub Actions (`.github/workflows/ci.yml`)                                                                                      |
-| Planned additions | TanStack Query (M3/M4), MapLibre + MapTiler (M7), dnd-kit (M8), Sentry (M10)                                                     |
+| Notifications     | Sonner toasts (`components/ui/sonner.tsx`, mounted once in the root layout; D35)                                                 |
+| Planned additions | TanStack Query (M3, D37), MapLibre + MapTiler (M7), dnd-kit (M8), Sentry (M10)                                                   |
 
 Next.js 16 note: `middleware.ts` is now `src/proxy.ts`. Read `node_modules/next/dist/docs/`
 before using unfamiliar Next APIs (see `AGENTS.md`).
@@ -43,14 +44,17 @@ before using unfamiliar Next APIs (see `AGENTS.md`).
 ```
 src/
   app/
-    (app)/              signed-in app with shell: / (home), /settings
+    (app)/              signed-in app with shell: / (trip dashboard), /settings, /trips/new,
+                        /trips/[tripId]/{,equipment,map,tasks,participants,settings}
     (auth)/             public auth pages: sign-in, sign-up, forgot/reset password, auth/confirm
     (onboarding)/       first-run onboarding (no app nav)
     auth/callback/      OAuth code exchange (route handler)
     layout.tsx          <html lang dir>, font, NextIntlClientProvider, Radix DirectionProvider
   components/           ui/ (shadcn), shell/, forms/, i18n/
-  domain/               pure TS rules (locale, auth-routes) + unit tests — no framework imports
-  features/<domain>/    actions.ts, schemas.ts, errors.ts, components/   (auth, profile)
+  domain/               pure TS rules (locale, auth-routes, calendar-date, trip-status) + unit
+                        tests — no framework imports
+  features/<domain>/    actions.ts, schemas.ts, errors.ts, queries.ts, components/
+                        (auth, profile, trips)
   lib/
     auth/               session.ts (identity), clear-session.ts, avatar-url.ts
     i18n/               request.ts (next-intl config), actions.ts, preference.ts, locale-cookie.ts
@@ -143,31 +147,37 @@ session is active. **Never use `getSession()` for authorization.**
 
 ### 6.2 Implemented schema [built]
 
-| Object                                                                                                          | Purpose                                                                                                                                                                                       |
-| --------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `private` schema                                                                                                | Helpers; usage granted only to `authenticated`/`service_role`                                                                                                                                 |
-| `public.locale` enum                                                                                            | `en`, `he`                                                                                                                                                                                    |
-| `public.profiles`                                                                                               | `id`, `display_name`, `avatar_path` (own folder only), `preferred_locale`, `onboarded_at`, timestamps. RLS: own row; column-level UPDATE grant; created by the `on_auth_user_created` trigger |
-| `storage` bucket `avatars`                                                                                      | Private, 2 MB, jpeg/png/webp; folder `<user id>/` per user                                                                                                                                    |
-| `private.current_user_id()`                                                                                     | Session-aware identity used by all policies                                                                                                                                                   |
-| `on_auth_user_password_changed` trigger                                                                         | Deletes all sessions (and refresh tokens) when the password changes                                                                                                                           |
-| `realtime.messages` policy                                                                                      | A user may join only their own private channel `user:<id>`                                                                                                                                    |
-| `private.password_change_failures` + `public.can_attempt_password_change()` / `record_failed_password_change()` | 5 failed current-password checks per 15 minutes                                                                                                                                               |
+| Object                                                                                                          | Purpose                                                                                                                                                                                                                                                                                                                                                               |
+| --------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `private` schema                                                                                                | Helpers; usage granted only to `authenticated`/`service_role`                                                                                                                                                                                                                                                                                                         |
+| `public.locale` enum                                                                                            | `en`, `he`                                                                                                                                                                                                                                                                                                                                                            |
+| `public.profiles`                                                                                               | `id`, `display_name`, `avatar_path` (own folder only), `preferred_locale`, `onboarded_at`, timestamps. RLS: own row; column-level UPDATE grant; created by the `on_auth_user_created` trigger                                                                                                                                                                         |
+| `storage` bucket `avatars`                                                                                      | Private, 2 MB, jpeg/png/webp; folder `<user id>/` per user                                                                                                                                                                                                                                                                                                            |
+| `private.current_user_id()`                                                                                     | Session-aware identity used by all policies                                                                                                                                                                                                                                                                                                                           |
+| `on_auth_user_password_changed` trigger                                                                         | Deletes all sessions (and refresh tokens) when the password changes                                                                                                                                                                                                                                                                                                   |
+| `realtime.messages` policy                                                                                      | A user may join only their own private channel `user:<id>`                                                                                                                                                                                                                                                                                                            |
+| `private.password_change_failures` + `public.can_attempt_password_change()` / `record_failed_password_change()` | 5 failed current-password checks per 15 minutes                                                                                                                                                                                                                                                                                                                       |
+| `public.trips` [M2]                                                                                             | name, description, destination_text, `date` start/end (end ≥ start, ISO four-digit years; D33), timezone (trigger-checked against `pg_timezone_names`), trip_type + custom_type_label, cover_path (`<id>/<upload id>`; D36), created_by (immutable audit), deletion_started_at, version. RLS: members read, Owner updates the listed columns; no INSERT/DELETE grants |
+| `public.trip_members` [M2]                                                                                      | PK (trip_id, user_id), role `owner`/`editor`, joined_at. One Owner per trip (partial unique index; D32). Members read; **no client writes**                                                                                                                                                                                                                           |
+| `public.my_trips` view [M2]                                                                                     | `security_invoker`; the caller's trips with `my_role` and `participant_count`                                                                                                                                                                                                                                                                                         |
+| `private.trip_role()` / `private.is_trip_member()` [M2]                                                         | SECURITY DEFINER membership helpers built on `current_user_id()`; used by every trip policy                                                                                                                                                                                                                                                                           |
+| `private.guard_row_update()` [M2]                                                                               | Shared trigger: immutable columns (trigger args), `version` bumped only by real edits, `updated_at`. Reuse it for later tables                                                                                                                                                                                                                                        |
+| `create_trip`, `begin_trip_deletion`, `delete_trip` [M2]                                                        | RPCs; see §6.5                                                                                                                                                                                                                                                                                                                                                        |
+| `storage` bucket `trip-covers` [M2]                                                                             | Private, 5 MB, jpeg/png/webp; members read; the Owner writes `<trip id>/<upload id>-cover.webp` / `-thumb.webp`; guarded by the `trip_covers_guard` trigger (§6.5)                                                                                                                                                                                                    |
 
-### 6.3 Planned schema [planned M2–M8]
+### 6.3 Planned schema [planned M3–M8]
 
-| Table                                              | Key columns                                                                                                                                              | Notes                                                                                                                                                               |
-| -------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `trips`                                            | name, description, destination_text, destination_lat/lng?, start_date, end_date, timezone, trip_type, custom_type_label?, cover_path?, owner_id, version | `end ≥ start`, years 2000–2100, timezone validated; Owner-only UPDATE; delete only via RPC                                                                          |
-| `trip_members`                                     | PK(trip_id, user_id), role (`owner`/`editor`, default editor), joined_at                                                                                 | One owner per trip (partial unique); **no direct writes**, RPCs only                                                                                                |
-| `trip_invites`                                     | token_hash (unique), created_by, expires_at, revoked_at?, use_count                                                                                      | Raw token never stored; accepting always creates an Editor                                                                                                          |
-| `group_items`                                      | trip_id, name, category? / custom_category?, quantity_required ≥ 1, notes?, version                                                                      | Lowering `quantity_required` below the assigned total is rejected                                                                                                   |
-| `group_allocations`                                | trip_id, item_id, user_id, quantity ≥ 1, status (`not_ready`/`ready`/`packed`)                                                                           | unique(item_id, user_id); FK (trip_id, user_id) → trip_members CASCADE; **INSERT/DELETE and quantity changes only via RPCs**; column-level UPDATE grant on `status` |
-| `personal_items`                                   | trip_id, user_id, name, category? / custom_category?, quantity, status, notes?, version                                                                  | Policies: `user_id = current_user_id()` only; FK (trip_id, user_id) → trip_members CASCADE; **never published to Realtime**                                         |
-| `equipment_templates` / `equipment_template_items` | i18n title key / English name, kind (`group`/`personal`), category, default quantity                                                                     | Seeded, read-only                                                                                                                                                   |
-| `tasks`                                            | title, description, assignee_id?, due_date?, status, completed_at?, version                                                                              | FK (trip_id, assignee_id) → trip_members ON DELETE SET NULL (assignee_id)                                                                                           |
-| `places`                                           | name, category, custom label?, lat, lng, address?, notes?, source, external_id?                                                                          | Range checks                                                                                                                                                        |
-| `route_stops`                                      | place_id, day_date? (null = unscheduled), position, start_time?, notes?                                                                                  | FK (place_id, trip_id) → places CASCADE                                                                                                                             |
+| Table                                              | Key columns                                                                             | Notes                                                                                                                                                               |
+| -------------------------------------------------- | --------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `trips` (M7 addition)                              | destination_lat, destination_lng (nullable, set together)                               | Added with destination search in M7                                                                                                                                 |
+| `trip_invites`                                     | token_hash (unique), created_by, expires_at, revoked_at?, use_count                     | Raw token never stored; accepting always creates an Editor                                                                                                          |
+| `group_items`                                      | trip_id, name, category? / custom_category?, quantity_required ≥ 1, notes?, version     | Lowering `quantity_required` below the assigned total is rejected                                                                                                   |
+| `group_allocations`                                | trip_id, item_id, user_id, quantity ≥ 1, status (`not_ready`/`ready`/`packed`)          | unique(item_id, user_id); FK (trip_id, user_id) → trip_members CASCADE; **INSERT/DELETE and quantity changes only via RPCs**; column-level UPDATE grant on `status` |
+| `personal_items`                                   | trip_id, user_id, name, category? / custom_category?, quantity, status, notes?, version | Policies: `user_id = current_user_id()` only; FK (trip_id, user_id) → trip_members CASCADE; **never published to Realtime**                                         |
+| `equipment_templates` / `equipment_template_items` | i18n title key / English name, kind (`group`/`personal`), category, default quantity    | Seeded, read-only                                                                                                                                                   |
+| `tasks`                                            | title, description, assignee_id?, due_date?, status, completed_at?, version             | FK (trip_id, assignee_id) → trip_members ON DELETE SET NULL (assignee_id)                                                                                           |
+| `places`                                           | name, category, custom label?, lat, lng, address?, notes?, source, external_id?         | Range checks                                                                                                                                                        |
+| `route_stops`                                      | place_id, day_date? (null = unscheduled), position, start_time?, notes?                 | FK (place_id, trip_id) → places CASCADE                                                                                                                             |
 
 **Common rules:**
 
@@ -175,17 +185,21 @@ session is active. **Never use `getSession()` for authorization.**
   impossible.
 - A shared trigger keeps `id`, `trip_id`, `created_by` and `user_id` immutable, and manages
   `version` and `updated_at`.
-- **Membership helper (planned):** `private.is_trip_member(trip_id)` /
-  `private.trip_role(trip_id)`. They must be built on `private.current_user_id()`.
+- **Membership helpers [built M2]:** `private.is_trip_member(trip_id)` /
+  `private.trip_role(trip_id)`, built on `private.current_user_id()`. Child tables reference
+  `trip_members (trip_id, user_id)` with composite FKs.
+- **Every FK to `trips` cascades** (pgTAP guard in `04_trips.test.sql`), so deleting a trip
+  removes all of its data in one transaction.
+- The shared trigger above is `private.guard_row_update()` [built M2].
 
 **Planned RPCs** (all SECURITY DEFINER; check the caller via `current_user_id()`):
 
 | RPC                                                                     | Purpose                                   |
 | ----------------------------------------------------------------------- | ----------------------------------------- |
-| `create_trip`                                                           | Trip plus owner membership, atomically    |
+| `create_trip` [built M2]                                                | Trip plus owner membership, atomically    |
 | `create_invite` / `accept_invite`                                       | Invite links; accepting creates an Editor |
 | `remove_member` / `transfer_ownership` / `leave_trip`                   | Membership changes                        |
-| `delete_trip(trip_id, confirm_name)`                                    | Permanent delete                          |
+| `begin_trip_deletion` / `delete_trip(trip_id, confirm_name)` [built M2] | Permanent delete (§6.5)                   |
 | `apply_template(trip_id, template_id, include_group, include_personal)` | Personal items go to the caller only      |
 | `set_allocation(item_id, user_id, quantity, expected_quantity)`         | Create / change / remove one allocation   |
 | `transfer_allocation(item_id, from, to, quantity)`                      | Atomic move between participants          |
@@ -205,17 +219,31 @@ session is active. **Never use `getSession()` for authorization.**
 - **Transfers** decrement the source first, and delete it at 0.
 - The client never auto-retries a quantity change.
 
-### 6.5 Trip deletion [planned M2]
+### 6.5 Trip deletion [built M2]
 
-A server action using the owner's session:
+A server action using the Owner's session (never the service role) runs
+`src/features/trips/delete-trip.ts`:
 
-1. Re-checks the owner and the typed name.
-2. **Deletes the storage files first** (idempotent).
-3. Calls `delete_trip`, a single transaction with cascades.
+1. **`begin_trip_deletion(trip_id, confirm_name)`** re-checks the Owner and the typed name
+   (trimmed, NFC, case-sensitive) under `SELECT … FOR UPDATE` and sets
+   `trips.deletion_started_at`. The mark cannot be undone.
+2. **Removes every file** in `trip-covers/<trip id>/` through the Storage API, page by
+   page. Postgres forbids deleting storage rows directly (`storage.protect_delete`).
+3. **`delete_trip(trip_id, confirm_name)`** re-checks, refuses with `files_remaining` while
+   any file is left, and deletes the trip; FK cascades remove the rest in one transaction.
 
-If any step fails, the user can safely retry, and orphaned private files cannot occur. A
-scheduled orphan sweep is optional and belongs to M10. The full failure matrix is in
-[milestones/M02-trips-core.md](milestones/M02-trips-core.md).
+**Uploads cannot race deletion (D34).** The Storage API checks RLS in a separate
+transaction before it receives a file, then inserts the object row as an admin role, so a
+policy alone cannot stop an upload that started earlier. The `trip_covers_guard` trigger on
+`storage.objects` runs inside that insert: it takes `FOR KEY SHARE` on the trip row (held
+until the file row commits) and refuses the row if the trip is marked or gone. Because step
+1 takes `FOR UPDATE` on the same row, an upload either commits before deletion starts (and
+step 2 removes it) or is refused. Storage then deletes the refused file's blob itself.
+
+Every step is idempotent: after any failure the Owner retries and deletion finishes. While a
+deletion is unfinished, Settings says so and no cover can be added. The failure matrix is in
+[milestones/M02-trips-core.md](milestones/M02-trips-core.md). An orphan sweep for files left
+by failed best-effort cover replacements is optional (M10).
 
 ## 7. Client state and realtime [planned M3+]
 
@@ -237,10 +265,15 @@ scheduled orphan sweep is optional and belongs to M10. The full failure matrix i
 
 - Server actions return typed states: `{ status, errorKey, fieldErrors, …echoed values }`.
 - `errorKey` and Zod messages are **translation keys**. Raw server text is never shown.
-- Supabase Auth error codes are mapped in `features/auth/errors.ts`, and database error
-  codes will be mapped the same way.
+- Supabase Auth error codes are mapped in `features/auth/errors.ts`; database errors from
+  trip writes are mapped by constraint name in `features/trips/errors.ts`.
 - Forms keep the user's input, except passwords, after an error.
-- Planned: an `error.tsx` per workspace section, and `not-found.tsx` for missing or
+- **Zero affected rows** after a write call `endSessionIfRevoked()` (lib/auth/session.ts)
+  first; only then is the cause reported (not found, not the Owner, or a version
+  conflict, which keeps the user's input and offers to save anyway or load the latest).
+- [built M2] `src/app/(app)/trips/not-found.tsx` (one page for every unavailable trip,
+  real HTTP 404) and `src/app/(app)/trips/error.tsx` (uses `retry()`).
+- Success and failure notifications use Sonner toasts (D35).
   unauthorized trips (404, not 403).
 
 ## 9. Testing architecture [built]

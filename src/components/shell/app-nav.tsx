@@ -12,8 +12,11 @@ const NAV_ITEMS = [
   { href: "/settings", labelKey: "settings", icon: Settings },
 ] as const;
 
+/** "My trips" stays current inside every trip, too. */
 function isActive(pathname: string, href: string) {
-  return href === "/" ? pathname === "/" : pathname.startsWith(href);
+  return href === "/"
+    ? pathname === "/" || pathname.startsWith("/trips/")
+    : pathname.startsWith(href);
 }
 
 /**

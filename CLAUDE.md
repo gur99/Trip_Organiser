@@ -27,7 +27,7 @@ rules that always apply.
 | Current status, what's built, next step                  | `docs/project-status.md`                                      |
 | Approved product behavior (wins over the original brief) | `docs/PRD.md` (original: `docs/archive/PRD-v1.2-original.md`) |
 | How the code is structured, built vs planned             | `docs/architecture.md`                                        |
-| Why things are the way they are (D1…D31)                 | `docs/decisions.md`                                           |
+| Why things are the way they are (D1…D37)                 | `docs/decisions.md`                                           |
 | Security model and known limitations                     | `docs/security.md`                                            |
 | Milestone specs, records, and the protocols              | `docs/milestones/`                                            |
 | Setup and scripts                                        | `README.md`                                                   |

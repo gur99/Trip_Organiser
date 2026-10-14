@@ -4,6 +4,7 @@ import { NextIntlClientProvider } from "next-intl";
 import { getLocale, getTranslations } from "next-intl/server";
 
 import { DirectionProvider } from "@/components/i18n/direction-provider";
+import { Toaster } from "@/components/ui/sonner";
 import { getDirection } from "@/domain/locale";
 
 import "./globals.css";
@@ -33,6 +34,7 @@ export const viewport: Viewport = {
 export default async function RootLayout({ children }: LayoutProps<"/">) {
   const locale = await getLocale();
   const dir = getDirection(locale);
+  const t = await getTranslations("common");
 
   // lang/dir are rendered on the server, so the first paint already has the right direction.
   return (
@@ -43,7 +45,14 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
     >
       <body className="min-h-full">
         <NextIntlClientProvider>
-          <DirectionProvider dir={dir}>{children}</DirectionProvider>
+          <DirectionProvider dir={dir}>
+            {children}
+            <Toaster
+              dir={dir}
+              containerAriaLabel={t("notifications")}
+              closeLabel={t("closeNotification")}
+            />
+          </DirectionProvider>
         </NextIntlClientProvider>
       </body>
     </html>

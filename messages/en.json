@@ -3,7 +3,9 @@
     "appName": "Trip Organizer",
     "tagline": "Plan trips together — equipment, places, and tasks in one place.",
     "skipToContent": "Skip to main content",
-    "accountLink": "Account settings for {name}"
+    "accountLink": "Account settings for {name}",
+    "notifications": "Notifications",
+    "closeNotification": "Close notification"
   },
   "nav": {
     "label": "Main navigation",
@@ -13,9 +15,169 @@
   },
   "home": {
     "title": "My trips",
+    "newTrip": "New trip",
     "emptyTitle": "No trips yet",
-    "emptyBody": "Trips you plan with friends and family will appear here.",
-    "languageLink": "Choose your language"
+    "emptyBody": "Create a trip to plan it with friends and family: dates, equipment, places and tasks in one place.",
+    "emptyAction": "Plan your first trip",
+    "deleted": "Trip deleted",
+    "unavailable": "This trip is no longer available."
+  },
+  "trips": {
+    "status": {
+      "active": "Active",
+      "upcoming": "Upcoming",
+      "past": "Past"
+    },
+    "types": {
+      "camping": "Camping",
+      "hiking": "Hiking",
+      "vacation": "Vacation",
+      "road_trip": "Road trip",
+      "custom": "Other (custom)"
+    },
+    "roles": {
+      "owner": "Owner",
+      "editor": "Editor"
+    },
+    "card": {
+      "participants": "{count, plural, one {# participant} other {# participants}}",
+      "role": "Your role: {role}"
+    },
+    "length": "{days, plural, one {# day} other {# days}}",
+    "new": {
+      "title": "New trip",
+      "subtitle": "Only the name and dates are required. You can change everything later.",
+      "back": "My trips"
+    },
+    "form": {
+      "nameLabel": "Trip name",
+      "destinationLabel": "Destination (optional)",
+      "destinationHint": "Any place name, for example a city, a park or a region.",
+      "descriptionLabel": "Description (optional)",
+      "datesLegend": "Dates",
+      "startDateLabel": "Start date",
+      "endDateLabel": "End date",
+      "longTripWarning": "This trip is {days, number} days long. That's fine, just check that the dates are right.",
+      "timezoneLabel": "Trip time zone",
+      "timezoneHint": "Decides when the trip starts and ends for everyone. Pre-filled from this device.",
+      "typeLabel": "Trip type (optional)",
+      "typeNone": "Not specified",
+      "customTypeLabel": "Name of the trip type",
+      "coverLabel": "Cover photo (optional)",
+      "coverHint": "JPG, PNG or WebP. It is resized and private details (such as location) are removed.",
+      "coverChoose": "Choose photo",
+      "coverChange": "Change photo",
+      "coverRemove": "Remove photo",
+      "coverClear": "Don't use this photo",
+      "coverUploading": "Uploading…",
+      "coverPreviewAlt": "Selected cover photo",
+      "create": "Create trip",
+      "creating": "Creating…",
+      "save": "Save changes",
+      "saving": "Saving…",
+      "saved": "Changes saved",
+      "cancel": "Cancel"
+    },
+    "validation": {
+      "nameRequired": "Enter a name for the trip.",
+      "nameTooLong": "Use at most 100 characters.",
+      "destinationTooLong": "Use at most 200 characters.",
+      "descriptionTooLong": "Use at most 2,000 characters.",
+      "startDateRequired": "Choose a start date.",
+      "endDateRequired": "Choose an end date.",
+      "dateInvalid": "Enter a valid date.",
+      "endBeforeStart": "The end date can't be before the start date.",
+      "timezoneInvalid": "Choose a time zone from the list.",
+      "tripTypeInvalid": "Choose a trip type from the list.",
+      "customTypeLabelRequired": "Enter a name for the trip type.",
+      "customTypeLabelTooLong": "Use at most 40 characters."
+    },
+    "errors": {
+      "unexpected": "Something went wrong. Please try again.",
+      "notFound": "This trip isn't available any more.",
+      "notOwner": "Only the trip owner can change this.",
+      "conflict": "This trip was changed elsewhere.",
+      "deletionInProgress": "This trip is being deleted, so it can't get a new cover photo.",
+      "coverFailed": "The cover photo couldn't be saved. Please try again.",
+      "coverTooLarge": "Choose an image smaller than 20 MB.",
+      "coverType": "Choose a JPG, PNG or WebP image.",
+      "createdWithoutCover": "Your trip was created, but the cover photo couldn't be uploaded. You can add it in the trip settings.",
+      "nameMismatch": "The name doesn't match. Type it exactly as shown.",
+      "deleteFailed": "Couldn't delete the trip. Nothing was removed from your trip data."
+    },
+    "conflict": {
+      "title": "Someone saved changes first",
+      "body": "This trip changed while you were editing (for example in another tab). Your changes are still in the form and have not been saved.",
+      "keepMine": "Save my changes anyway",
+      "loadLatest": "Discard mine and show the latest"
+    }
+  },
+  "trip": {
+    "back": "My trips",
+    "coverAlt": "Cover photo of {name}",
+    "sections": {
+      "label": "Trip sections",
+      "overview": "Overview",
+      "equipment": "Equipment",
+      "map": "Map & route",
+      "tasks": "Tasks",
+      "participants": "Participants",
+      "settings": "Settings"
+    },
+    "overview": {
+      "detailsTitle": "Trip details",
+      "dates": "Dates",
+      "length": "Length",
+      "timezone": "Time zone",
+      "type": "Type",
+      "destination": "Destination",
+      "description": "Description",
+      "participants": "Participants",
+      "comingSoonTitle": "More is on the way",
+      "comingSoonBody": "Readiness, equipment progress and tasks will be summarized here."
+    },
+    "placeholder": {
+      "title": "Coming soon",
+      "equipment": "Shared group equipment and your private checklist will live here.",
+      "map": "Saved places and the planned route will live here.",
+      "tasks": "Trip tasks and who does them will live here.",
+      "participants": "Inviting people and managing who takes part will live here."
+    },
+    "notFound": {
+      "title": "This trip isn't available",
+      "body": "It may have been deleted, or you may not have access to it.",
+      "back": "Go to my trips"
+    },
+    "error": {
+      "title": "This page couldn't be loaded",
+      "body": "Please try again in a moment.",
+      "retry": "Try again"
+    },
+    "settings": {
+      "title": "Trip settings",
+      "detailsTitle": "Details",
+      "coverTitle": "Cover photo",
+      "readOnly": "Only the trip owner can change these details.",
+      "dangerTitle": "Danger zone",
+      "deleteIntro": "Permanently delete this trip and everything in it, for every participant.",
+      "deleteButton": "Delete trip",
+      "deletionPendingTitle": "Deletion didn't finish",
+      "deletionPendingBody": "Deleting this trip was started but didn't complete. Try again to finish it. Until then, no new cover photo can be added."
+    },
+    "delete": {
+      "title": "Delete <bdi>{name}</bdi> permanently?",
+      "body": "The trip and all of its data are deleted for everyone. This can't be undone.",
+      "lostTitle": "What will be deleted",
+      "lostDetails": "Trip details, dates and the cover photo",
+      "lostShared": "Everything shared in this trip",
+      "lostChecklists": "Every participant's personal checklist for this trip",
+      "participants": "{count, plural, =0 {No one else has access to this trip.} one {# other participant will lose access.} other {# other participants will lose access.}}",
+      "confirmLabel": "Type the trip name to confirm",
+      "confirmHint": "Type <bdi>{name}</bdi> exactly.",
+      "confirm": "Delete permanently",
+      "deleting": "Deleting…",
+      "cancel": "Cancel"
+    }
   },
   "settings": {
     "title": "Settings",
