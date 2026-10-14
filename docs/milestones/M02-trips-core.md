@@ -1,6 +1,6 @@
 # M2 — Trips core and permanent deletion
 
-**Status:** ✅ Completed (PR #3, merged with a merge commit; see [project-status.md](../project-status.md)).
+**Status:** ✅ Completed (PR #3, merge commit `9c3e868`, 2026-10-14).
 **Depends on:** M1
 
 > **Approved refinements (2026-10-14), applied below and recorded as D32–D37:**
@@ -276,18 +276,20 @@ full suite passed without retries.
 
 ### Git commits and pull requests
 
-Branch `feature/trips-core`, PR #3:
+Branch `feature/trips-core`, [PR #3](https://github.com/gur99/Trip_Organiser/pull/3), merged
+as `9c3e868`:
 
-- `feat(db): add trips, membership, cover storage and permanent deletion`
-- `feat(trips): add calendar-date and trip-status domain rules`
-- `feat(trips): add dashboard, trip creation, workspace, settings and deletion`
-- `test(trips): cover authorization, deletion failures and upload races end to end`
-- `docs: record M2 completion and decisions D32–D37`
+- `efb700a feat(db): add trips, membership, cover storage and permanent deletion`
+- `127e788 feat(trips): add calendar-date and trip-status domain rules`
+- `1325b27 feat(trips): add dashboard, trip creation, workspace, settings and deletion`
+- `f75657a test(trips): cover authorization, deletion failures and upload races end to end`
+- `cded3e1 docs: record M2 completion and decisions D32–D37`
 
 ### Completion status
 
-Completed once PR #3 is merged with green CI (recorded in
-[project-status.md](../project-status.md)).
+Completed. CI was green on all 3 jobs for PR head `cded3e1` (165 unit, 189 pgTAP, 27
+integration, 119 E2E + 3 skipped by design; no retries), and the PR was merged with a merge
+commit.
 
 ### Remaining work
 

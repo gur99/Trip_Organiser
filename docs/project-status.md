@@ -3,7 +3,7 @@
 **This is the authoritative development status.** Update it at the end of every milestone,
 following the completion protocol in [milestones/README.md](milestones/README.md).
 
-Last updated: 2026-10-14, at the end of M2 (PR #3).
+Last updated: 2026-10-14, after M2 was merged.
 
 ## 1. Current milestone
 
@@ -17,7 +17,7 @@ yet**; wait for explicit approval.
 | --- | ------------------------------------------------------------------------ | --------------------------------------- | ------------------------------------------------------- |
 | M0  | Foundations                                                              | `62bf5a5`, `8ea46f5` (direct to `main`) | [M00-foundations.md](milestones/M00-foundations.md)     |
 | M1  | Authentication, profiles, language preference, immediate global sign-out | PR #1 → merge commit `ceae728`          | [M01-auth-profiles.md](milestones/M01-auth-profiles.md) |
-| M2  | Trips core and permanent deletion                                        | PR #3 → merge commit (see §9)           | [M02-trips-core.md](milestones/M02-trips-core.md)       |
+| M2  | Trips core and permanent deletion                                        | PR #3 → merge commit `9c3e868`          | [M02-trips-core.md](milestones/M02-trips-core.md)       |
 
 ## 3. Implemented features
 
@@ -76,7 +76,7 @@ See [architecture.md](architecture.md). Key entry points:
 | `20261013020000_password_change_attempts.sql` | Per-account limiter for current-password verification                                                                                                                                                        |
 | `20261014000000_trips.sql`                    | `trip_role`/`trip_type` enums, `trips`, `trip_members`, `my_trips` view, membership helpers, `guard_row_update` trigger, `create_trip` / `begin_trip_deletion` / `delete_trip`, `trip-covers` bucket + guard |
 
-## 6. Test status (local, end of M2; CI result recorded in §9)
+## 6. Test status (CI green on PR head `cded3e1`; identical counts locally)
 
 | Suite                      | Command                    | Count                                                                                                      |
 | -------------------------- | -------------------------- | ---------------------------------------------------------------------------------------------------------- |
@@ -118,8 +118,10 @@ See [architecture.md](architecture.md). Key entry points:
 ## 9. Repository and branch state
 
 - Repository: <https://github.com/gur99/Trip_Organiser> (private). The default branch is `main`.
-- M2 was developed on `feature/trips-core` and merged through PR #3 (merge commit and CI
-  result are recorded in the follow-up docs commit on `main`).
+- `main` = `9c3e868` (M2 merge, PR #3), plus later documentation-only commits. CI was green
+  on all 3 jobs for PR head `cded3e1`, with no retried tests.
+- `references/` holds the owner's design reference images. It is git-ignored on purpose:
+  never commit, bundle or modify those files.
 - Merged branches kept on GitHub: `feature/authentication`, `docs/milestone-workflow`,
   `feature/trips-core`. Delete them only with approval.
 - Local development: Docker plus `npm run db:start`, then `npm run env:local`, then
