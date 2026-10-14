@@ -24,7 +24,12 @@ const requestTime = () => new Date();
 /** Past trips shown before "Show all" (owner decision 3). */
 const PAST_TRIPS_SHOWN = 6;
 
-const GRID = "grid gap-4 sm:grid-cols-2 lg:grid-cols-3 lg:gap-6";
+/**
+ * Columns follow the width actually available (container queries), not the
+ * viewport: the side rail takes 16rem from md, so 768–1024 px screens get one or two
+ * comfortable columns instead of three cramped ones.
+ */
+const GRID = "grid gap-4 @xl:grid-cols-2 @4xl:grid-cols-3 @4xl:gap-6";
 
 export default async function HomePage() {
   const t = await getTranslations("home");
@@ -57,7 +62,10 @@ export default async function HomePage() {
   );
 
   return (
-    <section aria-labelledby="home-title" className="flex flex-col gap-8">
+    <section
+      aria-labelledby="home-title"
+      className="@container flex flex-col gap-8"
+    >
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div className="flex flex-col gap-1">
           {/* A quiet, localized greeting (owner decision 4); the title leads. */}

@@ -55,3 +55,6 @@ next-env.d.ts
 
 # Owner-provided design reference images: local only, never committed or bundled
 /references/
+
+# local design-review screenshots (shared with the owner, never committed)
+/design-review/

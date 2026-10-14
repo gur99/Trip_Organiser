@@ -8,13 +8,13 @@ import type { Trip } from "../queries";
 import { TripCover } from "./trip-cover";
 import { TripDateRange, TripStatusBadge } from "./trip-display";
 
-/** Width the card image is shown at in the dashboard grid (1 / 2 / 3 columns). */
+/** Approximate width of the card image in the dashboard grid (1 / 2 / 3 columns). */
 const CARD_IMAGE_SIZES =
-  "(min-width: 1024px) 22rem, (min-width: 640px) 50vw, 100vw";
+  "(min-width: 1024px) 24rem, (min-width: 640px) 50vw, 100vw";
 
 /**
- * One dashboard card, photo on top (design-guidelines §8.2): 16:9 on phones, 4:3
- * in the multi-column grid, the status pill over the image. The whole card is a
+ * One dashboard card, photo on top (design-guidelines §8.2): 16:9 in one column,
+ * 4:3 in the multi-column grid, the status pill over the image. The whole card is a
  * single link to the trip workspace.
  */
 export function TripCard({
@@ -37,7 +37,7 @@ export function TripCard({
         data-testid="trip-card"
         className="group flex h-full flex-col overflow-hidden rounded-2xl border bg-card shadow-soft focus-ring transition-shadow hover:shadow-raised"
       >
-        <div className="relative aspect-video overflow-hidden sm:aspect-[4/3]">
+        <div className="relative aspect-video overflow-hidden @xl:aspect-[4/3]">
           <TripCover
             tripType={trip.tripType}
             thumbUrl={thumbUrl}

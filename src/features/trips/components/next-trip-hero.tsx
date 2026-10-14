@@ -27,6 +27,9 @@ export function CountdownLabel({ countdown }: { countdown: TripCountdown }) {
 }
 
 /**
+ * Heights are minimums, not aspect ratios: the hero clips its photo
+ * (overflow-hidden), which would also clip text if a fixed ratio were too short.
+ *
  * The dashboard's featured trip: the Active trip, otherwise the next Upcoming one.
  * The cover (or the type's gradient) fills a rounded hero; text sits in a block
  * whose own ink scrim is at least 72 % wherever there is text, so white text keeps
@@ -53,7 +56,7 @@ export function NextTripHero({
     <section aria-labelledby="next-trip-title" data-testid="next-trip-hero">
       <Link
         href={`/trips/${trip.id}`}
-        className="group relative isolate flex aspect-[4/3] flex-col justify-between overflow-hidden rounded-3xl bg-primary-strong shadow-soft focus-ring sm:aspect-[2/1] lg:aspect-[3/1]"
+        className="group relative isolate flex min-h-72 flex-col justify-between overflow-hidden rounded-3xl bg-primary-strong shadow-soft focus-ring sm:min-h-80 xl:min-h-96"
       >
         <TripCover
           tripType={trip.tripType}
