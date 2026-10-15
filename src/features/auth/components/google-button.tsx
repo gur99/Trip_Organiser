@@ -13,12 +13,7 @@ export function GoogleButton({ next }: { next?: string }) {
     <>
       <form action={signInWithGoogle}>
         <input type="hidden" name="next" value={next ?? ""} />
-        <Button
-          type="submit"
-          variant="outline"
-          size="lg"
-          className="h-11 w-full"
-        >
+        <Button type="submit" variant="outline" className="w-full">
           {t("continueWithGoogle")}
         </Button>
       </form>

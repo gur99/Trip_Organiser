@@ -22,7 +22,7 @@ export default async function ResetPasswordPage() {
   if (!profile) {
     return (
       <AuthCard title={t("linkInvalidTitle")} subtitle={t("linkInvalidBody")}>
-        <Button asChild size="lg" className="h-11">
+        <Button asChild>
           <Link href="/forgot-password">{t("requestNew")}</Link>
         </Button>
       </AuthCard>

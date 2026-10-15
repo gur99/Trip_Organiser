@@ -4,6 +4,7 @@ import { getTranslations } from "next-intl/server";
 
 import { FormAlert } from "@/components/forms/form-alert";
 import { AuthCard } from "@/features/auth/components/auth-card";
+import { AuthSwitch } from "@/features/auth/components/auth-switch";
 import { ClearStaleSession } from "@/features/auth/components/clear-stale-session";
 import { GoogleButton } from "@/features/auth/components/google-button";
 import { SignInForm } from "@/features/auth/components/sign-in-form";
@@ -24,6 +25,7 @@ export default async function SignInPage({
     <AuthCard
       title={t("signIn.title")}
       subtitle={t("signIn.subtitle")}
+      switcher={<AuthSwitch current="signIn" />}
       footer={
         <>
           {t("signIn.noAccount")}{" "}

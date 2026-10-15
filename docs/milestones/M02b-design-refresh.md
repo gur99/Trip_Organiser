@@ -1,10 +1,9 @@
 # M2b — Design Refresh
 
-**Status:** 📋 Planned. The owner approved the direction (D38) and answered the plan's
-questions (see "Owner decisions" below). **Implementation has not started.** The session
-that implements M2b must first read `CLAUDE.md`, `docs/project-status.md`,
-`docs/design-guidelines.md` and this file, then propose its implementation steps and wait
-for explicit approval.
+**Status:** 🚧 In progress. The implementation plan was approved on 2026-10-14 in two
+phases. **Phase 1 (steps 0–3: foundations, shell, auth, onboarding, settings, dashboard)
+is built and waiting for the owner's visual review** (decision 2). Phase 2 (trip form,
+workspace, trip settings) must not start before that review. See "Progress" below.
 **Depends on:** M2 (done). **Runs before** M3.
 
 ## Before implementation
@@ -237,6 +236,180 @@ approved), a marketing landing page, and any reference-image asset.
    example meta-sized muted text above or beside the page title). It must not compete
    visually with the next-trip banner.
 
+### Owner decisions on the implementation plan (2026-10-14)
+
+- Plan approved in two phases; Phase 1 = steps 0–3 **including account settings and
+  onboarding**. Stop for review after Phase 1, with a draft PR so CI runs.
+- **Six AI-generated landscape images** made for Trip Organizer by the owner
+  (`references/trip cards/`, git-ignored originals) **may be used as production assets**
+  (D39). The 11 website mockups stay inspiration only.
+- The featured trip **also stays in its regular group** below the hero.
+- Approved adjustments: a constant "Show password" name with `aria-pressed`; the
+  countdown on a solid white chip; opaque status pills over photos; `srcset` over the
+  stored thumbnail and cover; favicon and app icon change only after the logo is
+  approved; responsive tests at 375/768/1024/1440 px.
+
+## Progress (Phase 1, branch `feature/design-refresh`)
+
+**Built:**
+
+- **Foundations:** Sunlit-coast tokens (§3.2) in `globals.css` with the type scale,
+  `shadow-soft`/`shadow-raised`, 12 px radius, a reduced-motion rule, a `focus-ring`
+  utility (solid, offset outline; the old 50 % ring was below 3:1) and a `scrim-text`
+  utility. `Button` is 44 px by default with a solid destructive variant and no coral
+  variant; inputs/selects share a 3:1 outline. New components: `PasswordField`, leading
+  field icons (`IconControl`), `Card`, `SectionCard`, `IconSquare`, `StatTile`,
+  `StatusPill` (replaces the unused shadcn `Badge`), `EmptyState`. `AlertDialog` is a
+  bottom sheet below 640 px. Semantic `FormAlert` and toasts.
+- **Brand mark** (`src/components/brand/`), a concept under review: two peaks, one
+  wave, a coral sun on a teal tile, plus an inverse (white-tile) variant proposed for
+  teal surfaces. The favicon is unchanged until approval.
+- **Shell:** sand canvas, translucent header, white rail with a tinted active pill,
+  bottom tabs with an indicator bar, `max-w-6xl` canvas; the language switcher is a
+  segmented control with 44 px targets; on screens under 420 px the header shows only
+  the mark (the name stays in the accessible name).
+- **Auth and onboarding** (`AuthFrame`): split screen from `lg` with the owner's alpine
+  image (bundled at 1600 px WebP, `src/assets/images/LICENSES.md`), a photo band on
+  phones, the segmented switch, mail/lock icons and the password toggle on every
+  password field (sign-in, sign-up, reset, change password).
+- **Settings:** icon section cards and an 80 px avatar.
+- **Dashboard:** `tripCountdown()` / `pickNextTrip()` (`src/domain/trip-countdown.ts`,
+  unit-tested), the next-trip hero, photo-top cards with `srcset`, golden-hour
+  gradient fallbacks per trip type, six past trips + "Show all", the greeting and
+  `EmptyState`.
+- **Tests:** `e2e/design.spec.ts` (29 runs); `seedTrip` accepts a type and `seedCover`
+  stores a cover like the uploader.
+
+**Deviations from the plan (for review):**
+
+- The trip grid uses **container queries** (two columns from 36rem of content, three
+  from 56rem) instead of viewport breakpoints, because the rail takes 16rem from `md`:
+  1024 px screens show two columns, three appear from about 1220 px.
+- The hero uses minimum heights (288/320/384 px) instead of fixed aspect ratios, which
+  clipped text at tablet widths.
+- The auth screens use the approved alpine photo instead of a gradient (§9 allows
+  licensed photography on auth screens); after the owner's review it became a
+  full-screen background with a frosted card (see below).
+- Trip pages (form, workspace, settings) keep their M2 layout at `max-w-3xl` but already
+  pick up the new tokens and buttons; their redesign is Phase 2.
+
+**Verification (local, Phase 1 head):** `npm run check` (183 unit tests), the 189 pgTAP
+assertions (run directly against the local database because this session could not
+reach Docker; `npm run db:test` runs in CI), `npm run test:integration` (27),
+`npm run test:e2e` (148 passed, 6 skipped by design) and `npm run build`. Nothing under
+`supabase/`, `tests/integration/` or `src/lib/supabase/` changed.
+
+### Owner review of Phase 1 (2026-10-15)
+
+- **Approved:** the brand mark and its inverse (white-tile) variant for teal surfaces
+  (favicon/app icon may be prepared on the branch but reach `main` only with the
+  merge); the dashboard column logic (one column on phones, two around 1024 px,
+  three from about 1220 px); the dashboard (hero, cards, grouping, "Show all past
+  trips"); the overall visual language; the alpine image (preferred over a gradient).
+- **Required revision (done, in review):** the auth-style screens (sign in, create
+  account, forgot password, onboarding) use the alpine image as a **full-screen
+  background** with a **frosted, semi-transparent card**:
+  - `surface-frosted` utility: 90 % white + 20 px backdrop blur; inside it, muted
+    text, links/buttons and control outlines use darker values so text stays
+    ≥ 4.5:1 and outlines ≥ 3:1 even over a black backdrop (the ratios do not rely
+    on the blur).
+  - White text on the photo sits on ink gradients (≥ 70 % behind the desktop
+    headline and body, ≥ 60 % behind the large phone headline). Brand and language
+    controls sit on frosted/opaque pills.
+  - Desktop: card on the start side, headline at the bottom of the end side, three
+    frosted benefit tiles from `xl`. Phones/tablets: header, headline, card.
+  - New E2E check: the photo covers the viewport and the card stays ≥ 90 % opaque
+    on all four screens.
+- Review screenshots use natural sample names (owner request).
+
+### Owner review of the revised auth screens (2026-10-15)
+
+Approved, with minor checks (all done in Phase 2): keep the card opacity (a softer
+frosted shadow with a top highlight was added), verify small phones with the
+keyboard open (new 320 × 480 test), check the benefit tiles at normal desktop size
+(readable; shown from `xl`), keep the responsive, RTL and accessibility behavior.
+Phase 2 was authorized at the same time.
+
 ## After implementation
 
-_Not started._
+### What was implemented
+
+Everything in the plan, in two reviewed phases:
+
+- **Phase 1** (see "Progress" above): tokens and base components, shell, auth and
+  onboarding, account settings, dashboard, logo concept; then the owner-requested
+  immersive auth screens (D40).
+- **Phase 2:**
+  - **Trip form** (create and edit): numbered sections (1 Basics, 2 Dates, 3 Type and
+    description, 4 Cover) as cards on the create page and as divided sections inside
+    Trip settings; trip-type tiles as a native radio group ("Not specified" first,
+    same field name and values); a live length chip; the long-trip note and the
+    version-conflict panel in warning tokens; a cover drop zone (click, keyboard,
+    drag and drop) with a preview; a sticky action bar above the tab bar on phones.
+  - **Workspace:** a photo hero on the Overview only (cover or type gradient, text
+    scrim, status, name, destination, dates, an Owner-only "Edit trip" chip); a
+    compact title bar without photography on the functional sections (§9); section
+    tabs with a hover/focus tint pill; stat tiles (length, participants, type) that
+    lay out by their own width; a 20rem summary column on `lg` (first on phones);
+    `EmptyState` for placeholders, not-found and the error page.
+  - **Trip settings:** section cards, a danger zone on a danger tint, the
+    pending-deletion notice in warning tokens, the cover card with the type
+    fallback, the delete dialog as a bottom sheet on phones.
+  - **Brand:** favicon (16/32/48), `app/icon.svg` and a 180 px Apple icon from the
+    approved mark; the approved inverse variant in `BrandMark`.
+  - **Robustness:** long unbroken user content wraps instead of widening pages; the
+    auth header shows only the mark below 360 px.
+
+### Final quality checks (owner request, 2026-10-15)
+
+- **Stat tiles:** long custom type labels (up to 40 characters) wrap fully; on phones
+  the type tile takes its own row. Previously they were cut with an ellipsis.
+- **Section tabs:** the current tab is kept fully clear of the 48 px edge fades and
+  is re-checked when the web font finishes loading (the production build measured
+  before the font swap, leaving the Hebrew "Tasks" tab 41 px from the edge, under
+  the fade). Edge fades show hidden tabs on either side.
+- **Dates in Hebrew:** date inputs are explicitly left-to-right (like numbers,
+  emails and passwords); values are ISO in every language and save identically.
+- **Deletion:** the sheet lists exactly what is deleted and who loses access, stays
+  disabled until the exact name (trimmed) is typed, keeps every control reachable
+  in a keyboard-height viewport, traps focus and closes with Esc. The viewport now
+  uses `interactive-widget=resizes-content`, so on Android the keyboard shrinks the
+  layout and bottom sheets and sticky action bars stay above it.
+- Regression tests for all four, each shown to fail without its fix (tabs, tiles).
+
+### Deviations from the plan (all reviewed or approved)
+
+- Auth screens: a full-screen photo with a frosted card instead of a split screen
+  with a gradient panel (owner request, D40).
+- The trip grid follows the available width (container queries; two columns around
+  1024 px, three from about 1220 px), approved by the owner (D40).
+- The hero uses minimum heights instead of fixed aspect ratios.
+- Photography appears on the trip Overview only, not on every workspace section
+  (design-guidelines §9 keeps functional screens photo-free).
+- The stat tiles live on the Overview (under the hero), not in the shared header.
+
+### Tests
+
+| Suite                                         | Result (local, final head)                                                               |
+| --------------------------------------------- | ---------------------------------------------------------------------------------------- |
+| `npm run check`                               | 183 unit tests (18 new: `tripCountdown`, `pickNextTrip`)                                 |
+| pgTAP                                         | 189/189, unchanged (run directly against the local DB; `npm run db:test` runs in CI)     |
+| `npm run test:integration`                    | 27/27, unchanged                                                                         |
+| `npm run test:e2e`                            | 181 passed, 11 skipped by design (new: `e2e/design.spec.ts`, `e2e/design-trips.spec.ts`) |
+| `npm run build`                               | passes                                                                                   |
+| Database / integration / Supabase client code | untouched (`supabase/`, `tests/integration/`, `src/lib/supabase/`)                       |
+
+### Known limitations
+
+- Axe cannot measure text over photographs; those ratios are guaranteed by the scrim
+  and frosted-surface math (`globals.css`, `AuthFrame`, `TripHero`).
+- The new Hebrew strings need a native speaker's review (M10).
+- The local design-review screenshots and seed data are not in the repository
+  (`design-review/` is git-ignored).
+
+### Handoff
+
+After the owner approves the final screenshots: confirm CI is green on the PR head,
+mark PR #5 ready, merge it with a merge commit, set this milestone and
+`docs/project-status.md` to ✅ Completed with the merge commit, and stop. M3 needs its
+own approval.

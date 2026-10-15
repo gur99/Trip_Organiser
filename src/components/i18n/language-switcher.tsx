@@ -18,7 +18,7 @@ export function LanguageSwitcher({ className }: { className?: string }) {
       role="group"
       aria-label={t("switcherLabel")}
       className={cn(
-        "inline-flex items-center gap-0.5 rounded-lg border bg-background p-0.5",
+        "inline-flex items-center overflow-hidden rounded-lg border border-input bg-card",
         className,
       )}
     >
@@ -28,8 +28,8 @@ export function LanguageSwitcher({ className }: { className?: string }) {
           <Button
             key={locale}
             type="button"
-            size="sm"
             variant={isCurrent ? "secondary" : "ghost"}
+            className="rounded-none px-3 font-medium aria-pressed:font-semibold"
             lang={locale}
             aria-pressed={isCurrent}
             disabled={isPending}

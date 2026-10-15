@@ -1,5 +1,11 @@
 # Design guidelines
 
+**Implementation note (2026-10-15):** the Design Refresh (M2b) applies these rules to
+every M0–M2 screen; the owner's review added D40 (full-screen photo + frosted card on
+the auth-style screens, a dashboard grid that follows the available width, the
+approved brand mark). Where this document says "Proposed", M2b has built it unless
+the M2b record says otherwise.
+
 **Status: ✅ APPROVED IN PRINCIPLE (2026-10-14, D38).** The product owner approved the
 "Sunlit coast" direction with the refinements below. The rules are binding for new work,
 but **existing screens change only through the Design Refresh milestone**

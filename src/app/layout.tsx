@@ -28,7 +28,11 @@ export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
-  themeColor: "#ffffff",
+  // The on-screen keyboard shrinks the layout viewport (Android Chrome), so bottom
+  // sheets and sticky action bars stay above the keyboard instead of behind it.
+  interactiveWidget: "resizes-content",
+  // The sand canvas (--background).
+  themeColor: "#faf7f2",
 };
 
 export default async function RootLayout({ children }: LayoutProps<"/">) {

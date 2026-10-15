@@ -50,7 +50,8 @@ src/
     (onboarding)/       first-run onboarding (no app nav)
     auth/callback/      OAuth code exchange (route handler)
     layout.tsx          <html lang dir>, font, NextIntlClientProvider, Radix DirectionProvider
-  components/           ui/ (shadcn), shell/, forms/, i18n/
+  assets/images/        bundled, licensed images (+ LICENSES.md)
+  components/           ui/ (shadcn + design components), shell/, forms/, i18n/, brand/
   domain/               pure TS rules (locale, auth-routes, calendar-date, trip-status) + unit
                         tests — no framework imports
   features/<domain>/    actions.ts, schemas.ts, errors.ts, queries.ts, components/
@@ -301,6 +302,29 @@ security test has teeth by disabling the protection and watching it fail.
   - redirect allow-list includes ports 3000 and 3100
   - local-only raised auth rate limits for the test suite
   - Google provider block, disabled
+
+## 12. Design system [built M2b]
+
+The approved rules are in [design-guidelines.md](design-guidelines.md) (D38–D40).
+
+- **Tokens** live in `src/app/globals.css` (OKLCH custom properties registered in
+  `@theme`): colors, the type scale (`text-display`, `text-h1`, `text-h2`, …),
+  `shadow-soft` / `shadow-raised` / `shadow-frosted`, radius, and the trip-type cover
+  gradients (`.cover-fallback[data-type]`). Components use tokens only.
+- **Utilities:** `focus-ring` (the one focus style), `scrim-text` (an ink gradient
+  that keeps white text ≥ 4.5:1 on photos) and `surface-frosted` (frosted glass whose
+  contrast does not depend on the blur).
+- **Components:** `src/components/ui/` (Button, Input, AlertDialog as a bottom sheet
+  below 640 px, Card / SectionCard, IconSquare, StatTile, StatusPill, EmptyState),
+  `src/components/forms/` (FieldShell with leading icons, PasswordField, FormAlert),
+  `src/components/brand/` (BrandMark with an inverse variant, Brand).
+- **Layout:** container queries where the side rail changes the available width
+  (dashboard grid, stat tiles); logical properties only (`check:css`).
+- **Imagery:** user covers are private signed URLs rendered with `srcset` over the
+  stored thumbnail and cover (never the Next.js optimizer); bundled images are static
+  imports through `next/image` and are listed in `src/assets/images/LICENSES.md`.
+- **Presentation helpers** in `src/domain/trip-countdown.ts` (`tripCountdown`,
+  `pickNextTrip`) are pure and time-zone aware.
 
 ## 11. Future native compatibility (consideration only)
 

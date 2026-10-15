@@ -5,7 +5,8 @@
     "skipToContent": "Skip to main content",
     "accountLink": "Account settings for {name}",
     "notifications": "Notifications",
-    "closeNotification": "Close notification"
+    "closeNotification": "Close notification",
+    "showPassword": "Show password"
   },
   "nav": {
     "label": "Main navigation",
@@ -20,7 +21,15 @@
     "emptyBody": "Create a trip to plan it with friends and family: dates, equipment, places and tasks in one place.",
     "emptyAction": "Plan your first trip",
     "deleted": "Trip deleted",
-    "unavailable": "This trip is no longer available."
+    "unavailable": "This trip is no longer available.",
+    "greeting": "Hi <bdi>{name}</bdi>",
+    "nextTrip": {
+      "upcoming": "Your next trip",
+      "active": "Happening now",
+      "open": "Open trip"
+    },
+    "showAllPast": "Show all past trips ({count})",
+    "showFewerPast": "Show fewer past trips"
   },
   "trips": {
     "status": {
@@ -41,7 +50,8 @@
     },
     "card": {
       "participants": "{count, plural, one {# participant} other {# participants}}",
-      "role": "Your role: {role}"
+      "role": "Your role: {role}",
+      "noCover": "No cover photo"
     },
     "length": "{days, plural, one {# day} other {# days}}",
     "new": {
@@ -76,7 +86,11 @@
       "save": "Save changes",
       "saving": "Saving…",
       "saved": "Changes saved",
-      "cancel": "Cancel"
+      "cancel": "Cancel",
+      "sectionBasics": "Basics",
+      "sectionDetails": "Type and description",
+      "sectionCover": "Cover photo (optional)",
+      "coverDrop": "or drag a photo here"
     },
     "validation": {
       "nameRequired": "Enter a name for the trip.",
@@ -110,6 +124,12 @@
       "body": "This trip changed while you were editing (for example in another tab). Your changes are still in the form and have not been saved.",
       "keepMine": "Save my changes anyway",
       "loadLatest": "Discard mine and show the latest"
+    },
+    "countdown": {
+      "startsIn": "{days, plural, one {Starts tomorrow} other {Starts in # days}}",
+      "today": "Today",
+      "dayOf": "Day {day} of {total}",
+      "lastDay": "Last day"
     }
   },
   "trip": {
@@ -177,6 +197,14 @@
       "confirm": "Delete permanently",
       "deleting": "Deleting…",
       "cancel": "Cancel"
+    },
+    "edit": "Edit trip",
+    "stats": {
+      "label": "Trip at a glance",
+      "days": "{count, plural, one {Day} other {Days}}",
+      "participants": "{count, plural, one {Participant} other {Participants}}",
+      "type": "Trip type",
+      "noType": "Type not set"
     }
   },
   "settings": {
@@ -287,7 +315,22 @@
       "displayNameRequired": "Enter a name.",
       "displayNameTooLong": "Use at most 80 characters."
     },
-    "currentPasswordLabel": "Current password"
+    "currentPasswordLabel": "Current password",
+    "switcher": {
+      "label": "Sign in or create an account",
+      "signIn": "Sign in",
+      "signUp": "Create account"
+    },
+    "panel": {
+      "headline": "Good trips start here",
+      "body": "One shared place to get ready for the road, the trail or the beach.",
+      "planTitle": "Plan together",
+      "planBody": "Invite friends and family into one shared plan.",
+      "gearTitle": "Shared equipment",
+      "gearBody": "Split who brings what, item by item.",
+      "routeTitle": "Places and route",
+      "routeBody": "Pin the places and put them in order."
+    }
   },
   "onboarding": {
     "title": "Welcome to Trip Organizer",

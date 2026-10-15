@@ -34,6 +34,9 @@ const SECTIONS = [
  * - The current section is always scrolled into view.
  * Logical sides throughout, so everything mirrors in RTL.
  */
+/** Width of the edge fades (w-12). The current tab is kept clear of them. */
+const EDGE_FADE_PX = 48;
+
 export function TripSectionNav({ tripId }: { tripId: string }) {
   const t = useTranslations("trip.sections");
   const segment = useSelectedLayoutSegment();
@@ -60,27 +63,45 @@ export function TripSectionNav({ tripId }: { tripId: string }) {
     };
   }, []);
 
-  // Keep the current tab visible, also after navigating between sections. Only the
-  // tab strip scrolls (scrollIntoView would scroll the page too). Rect deltas and
-  // scrollBy are both physical, so this works the same in LTR and RTL.
+  // Keep the current tab fully visible, also after navigating between sections.
+  // Only the tab strip scrolls (scrollIntoView would scroll the page too). Rect
+  // deltas and scrollBy are both physical, so this works the same in LTR and RTL.
+  // It runs again when the tab's size changes (for example when the web font
+  // finishes loading and every tab gets a little wider).
   useEffect(() => {
     const scroller = scrollerRef.current;
     const link = activeRef.current;
     if (!scroller || !link) return;
-    const box = scroller.getBoundingClientRect();
-    const tab = link.getBoundingClientRect();
-    const margin = 40; // clear of the edge fades
-    let delta = 0;
-    if (tab.left < box.left + margin) delta = tab.left - box.left - margin;
-    else if (tab.right > box.right - margin)
-      delta = tab.right - box.right + margin;
-    if (delta !== 0) {
-      scroller.scrollBy({
-        left: delta,
-        behavior: hasScrolled.current ? "smooth" : "instant",
-      });
-    }
+    const reveal = (behavior: ScrollBehavior) => {
+      const box = scroller.getBoundingClientRect();
+      const tab = link.getBoundingClientRect();
+      // Fully clear of the edge fades (EDGE_FADE_PX) with a little air.
+      const margin = EDGE_FADE_PX + 8;
+      let delta = 0;
+      if (tab.left < box.left + margin) delta = tab.left - box.left - margin;
+      else if (tab.right > box.right - margin)
+        delta = tab.right - box.right + margin;
+      if (delta !== 0) scroller.scrollBy({ left: delta, behavior });
+    };
+    reveal(hasScrolled.current ? "smooth" : "instant");
     hasScrolled.current = true;
+
+    // The observer also reports once right away; skip that one so it does not cut
+    // short the smooth scroll above.
+    let initial = true;
+    const observer = new ResizeObserver(() => {
+      if (initial) initial = false;
+      else reveal("instant");
+    });
+    observer.observe(link);
+    let cancelled = false;
+    void document.fonts?.ready.then(() => {
+      if (!cancelled) reveal("instant");
+    });
+    return () => {
+      cancelled = true;
+      observer.disconnect();
+    };
   }, [segment]);
 
   function scrollBy(direction: "start" | "end") {
@@ -96,12 +117,12 @@ export function TripSectionNav({ tripId }: { tripId: string }) {
     <nav
       aria-label={t("label")}
       data-testid="trip-sections"
-      className="sticky top-14 z-20 -mx-4 border-b bg-background/95 backdrop-blur"
+      className="sticky top-14 z-20 -mx-4 border-b bg-background/90 backdrop-blur-md md:-mx-6 lg:mx-0"
     >
       <div className="relative">
         <ul
           ref={scrollerRef}
-          className="flex snap-x scroll-px-10 [scrollbar-width:none] gap-1 overflow-x-auto px-4 [&::-webkit-scrollbar]:hidden"
+          className="flex snap-x scroll-px-10 [scrollbar-width:none] gap-1 overflow-x-auto px-4 md:px-6 lg:px-0 [&::-webkit-scrollbar]:hidden"
         >
           {SECTIONS.map(({ segment: target, key, icon: Icon }) => {
             const active = segment === target;
@@ -116,14 +137,17 @@ export function TripSectionNav({ tripId }: { tripId: string }) {
                   href={href}
                   aria-current={active ? "page" : undefined}
                   className={cn(
-                    "flex min-h-12 items-center gap-2 border-b-2 px-3 text-sm font-medium whitespace-nowrap transition-colors outline-none focus-visible:rounded-lg focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:ring-inset",
+                    "group flex min-h-12 items-center border-b-2 px-0.5 text-sm whitespace-nowrap transition-colors outline-none",
                     active
-                      ? "border-primary text-primary"
-                      : "border-transparent text-muted-foreground hover:text-foreground",
+                      ? "border-primary font-semibold text-primary"
+                      : "border-transparent font-medium text-muted-foreground hover:text-foreground",
                   )}
                 >
-                  <Icon aria-hidden className="size-4 shrink-0" />
-                  {t(key)}
+                  {/* A tint pill on hover and keyboard focus (the focus outline sits on it). */}
+                  <span className="flex min-h-9 items-center gap-2 rounded-lg px-2.5 transition-colors group-hover:bg-primary-tint group-focus-visible:bg-primary-tint group-focus-visible:outline-2 group-focus-visible:outline-ring">
+                    <Icon aria-hidden className="size-4 shrink-0" />
+                    {t(key)}
+                  </span>
                 </Link>
               </li>
             );

@@ -5,7 +5,8 @@
     "skipToContent": "דילוג לתוכן הראשי",
     "accountLink": "הגדרות החשבון של {name}",
     "notifications": "התראות",
-    "closeNotification": "סגירת ההתראה"
+    "closeNotification": "סגירת ההתראה",
+    "showPassword": "הצגת הסיסמה"
   },
   "nav": {
     "label": "ניווט ראשי",
@@ -20,7 +21,15 @@
     "emptyBody": "צרו טיול כדי לתכנן אותו עם חברים ובני משפחה: תאריכים, ציוד, מקומות ומשימות במקום אחד.",
     "emptyAction": "תכננו את הטיול הראשון",
     "deleted": "הטיול נמחק",
-    "unavailable": "הטיול הזה כבר לא זמין."
+    "unavailable": "הטיול הזה כבר לא זמין.",
+    "greeting": "היי <bdi>{name}</bdi>",
+    "nextTrip": {
+      "upcoming": "הטיול הבא שלכם",
+      "active": "קורה עכשיו",
+      "open": "פתיחת הטיול"
+    },
+    "showAllPast": "הצגת כל הטיולים הקודמים ({count})",
+    "showFewerPast": "הצגת פחות טיולים קודמים"
   },
   "trips": {
     "status": {
@@ -41,7 +50,8 @@
     },
     "card": {
       "participants": "{count, plural, one {משתתף אחד} other {# משתתפים}}",
-      "role": "התפקיד שלך: {role}"
+      "role": "התפקיד שלך: {role}",
+      "noCover": "אין תמונת שער"
     },
     "length": "{days, plural, one {יום אחד} two {יומיים} other {# ימים}}",
     "new": {
@@ -76,7 +86,11 @@
       "save": "שמירת השינויים",
       "saving": "שומרים…",
       "saved": "השינויים נשמרו",
-      "cancel": "ביטול"
+      "cancel": "ביטול",
+      "sectionBasics": "פרטים בסיסיים",
+      "sectionDetails": "סוג ותיאור",
+      "sectionCover": "תמונת שער (לא חובה)",
+      "coverDrop": "או גררו לכאן תמונה"
     },
     "validation": {
       "nameRequired": "הזינו שם לטיול.",
@@ -110,6 +124,12 @@
       "body": "הטיול השתנה בזמן שערכתם אותו (למשל בלשונית אחרת). השינויים שלכם עדיין בטופס, והם לא נשמרו.",
       "keepMine": "לשמור בכל זאת את השינויים שלי",
       "loadLatest": "לבטל את השינויים שלי ולהציג את הגרסה העדכנית"
+    },
+    "countdown": {
+      "startsIn": "{days, plural, one {מתחיל מחר} two {מתחיל בעוד יומיים} other {מתחיל בעוד # ימים}}",
+      "today": "היום",
+      "dayOf": "יום {day} מתוך {total}",
+      "lastDay": "יום אחרון"
     }
   },
   "trip": {
@@ -177,6 +197,14 @@
       "confirm": "מחיקה לצמיתות",
       "deleting": "מוחקים…",
       "cancel": "ביטול"
+    },
+    "edit": "עריכת הטיול",
+    "stats": {
+      "label": "הטיול במבט מהיר",
+      "days": "{count, plural, one {יום} other {ימים}}",
+      "participants": "{count, plural, one {משתתף} other {משתתפים}}",
+      "type": "סוג הטיול",
+      "noType": "לא נבחר סוג"
     }
   },
   "settings": {
@@ -287,7 +315,22 @@
       "displayNameRequired": "הזינו שם.",
       "displayNameTooLong": "השתמשו בעד 80 תווים."
     },
-    "currentPasswordLabel": "סיסמה נוכחית"
+    "currentPasswordLabel": "סיסמה נוכחית",
+    "switcher": {
+      "label": "התחברות או יצירת חשבון",
+      "signIn": "התחברות",
+      "signUp": "יצירת חשבון"
+    },
+    "panel": {
+      "headline": "טיולים טובים מתחילים כאן",
+      "body": "מקום אחד משותף להתכונן לדרך, לשביל או לחוף.",
+      "planTitle": "מתכננים יחד",
+      "planBody": "מזמינים חברים ובני משפחה לתוכנית אחת משותפת.",
+      "gearTitle": "ציוד משותף",
+      "gearBody": "מחלקים מי מביא מה, פריט אחר פריט.",
+      "routeTitle": "מקומות ומסלול",
+      "routeBody": "מסמנים את המקומות ומסדרים אותם לפי הסדר."
+    }
   },
   "onboarding": {
     "title": "ברוכים הבאים למארגן טיולים",

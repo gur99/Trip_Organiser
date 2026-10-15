@@ -4,7 +4,7 @@ import { useTranslations } from "next-intl";
 import { useActionState } from "react";
 
 import { FormAlert } from "@/components/forms/form-alert";
-import { FormField } from "@/components/forms/form-field";
+import { PasswordField } from "@/components/forms/password-field";
 import { Button } from "@/components/ui/button";
 
 import { type AuthFormState, updatePassword } from "../actions";
@@ -24,12 +24,10 @@ export function ResetPasswordForm() {
         <FormAlert variant="error">{t(`errors.${state.errorKey}`)}</FormAlert>
       ) : null}
       <form action={formAction} className="flex flex-col gap-4" noValidate>
-        <FormField
+        <PasswordField
           label={t("newPasswordLabel")}
           name="password"
-          type="password"
           autoComplete="new-password"
-          dir="ltr"
           required
           minLength={8}
           hint={t("passwordHint")}
@@ -38,19 +36,17 @@ export function ResetPasswordForm() {
             t(`validation.${state.fieldErrors.password}`)
           }
         />
-        <FormField
+        <PasswordField
           label={t("confirmPasswordLabel")}
           name="confirmPassword"
-          type="password"
           autoComplete="new-password"
-          dir="ltr"
           required
           error={
             state.fieldErrors?.confirmPassword &&
             t(`validation.${state.fieldErrors.confirmPassword}`)
           }
         />
-        <Button type="submit" size="lg" className="h-11" disabled={isPending}>
+        <Button type="submit" disabled={isPending}>
           {isPending ? t("reset.submitting") : t("reset.submit")}
         </Button>
       </form>

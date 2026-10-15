@@ -1,6 +1,6 @@
 "use client";
 
-import { MailCheck } from "lucide-react";
+import { Mail, MailCheck } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useActionState } from "react";
 
@@ -26,8 +26,13 @@ export function ForgotPasswordForm() {
         role="status"
         className="flex flex-col items-center gap-3 py-4 text-center"
       >
-        <MailCheck aria-hidden className="size-10 text-primary" />
-        <h2 className="text-lg font-medium">{t("forgot.sentTitle")}</h2>
+        <span
+          aria-hidden
+          className="flex size-16 items-center justify-center rounded-full bg-primary-tint text-primary-strong"
+        >
+          <MailCheck className="size-8" strokeWidth={1.75} />
+        </span>
+        <h2 className="text-h2 font-semibold">{t("forgot.sentTitle")}</h2>
         <p className="text-muted-foreground">
           {t.rich("forgot.sentBody", { email: state.email ?? "", ...richTags })}
         </p>
@@ -43,6 +48,7 @@ export function ForgotPasswordForm() {
       <form action={formAction} className="flex flex-col gap-4" noValidate>
         <FormField
           label={t("emailLabel")}
+          icon={Mail}
           name="email"
           type="email"
           autoComplete="email"
@@ -54,7 +60,7 @@ export function ForgotPasswordForm() {
             t(`validation.${state.fieldErrors.email}`)
           }
         />
-        <Button type="submit" size="lg" className="h-11" disabled={isPending}>
+        <Button type="submit" disabled={isPending}>
           {isPending ? t("forgot.submitting") : t("forgot.submit")}
         </Button>
       </form>

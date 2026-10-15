@@ -1,11 +1,13 @@
 "use client";
 
+import { Mail } from "lucide-react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { useActionState } from "react";
 
 import { FormAlert } from "@/components/forms/form-alert";
 import { FormField } from "@/components/forms/form-field";
+import { PasswordField } from "@/components/forms/password-field";
 import { Button } from "@/components/ui/button";
 
 import { type AuthFormState, resendConfirmation, signIn } from "../actions";
@@ -30,6 +32,7 @@ export function SignInForm({ next }: { next?: string }) {
         <input type="hidden" name="next" value={next ?? ""} />
         <FormField
           label={t("emailLabel")}
+          icon={Mail}
           name="email"
           type="email"
           autoComplete="email"
@@ -41,12 +44,10 @@ export function SignInForm({ next }: { next?: string }) {
             t(`validation.${state.fieldErrors.email}`)
           }
         />
-        <FormField
+        <PasswordField
           label={t("passwordLabel")}
           name="password"
-          type="password"
           autoComplete="current-password"
-          dir="ltr"
           required
           error={
             state.fieldErrors?.password &&
@@ -59,7 +60,7 @@ export function SignInForm({ next }: { next?: string }) {
         >
           {t("signIn.forgotPassword")}
         </Link>
-        <Button type="submit" size="lg" className="h-11" disabled={isPending}>
+        <Button type="submit" disabled={isPending}>
           {isPending ? t("signIn.submitting") : t("signIn.submit")}
         </Button>
       </form>

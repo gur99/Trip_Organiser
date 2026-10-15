@@ -1,9 +1,8 @@
 import { useFormatter, useTranslations } from "next-intl";
 
-import { Badge } from "@/components/ui/badge";
+import { type PillTone, StatusPill } from "@/components/ui/status-pill";
 import { isoDateToUtc, tripLengthDays } from "@/domain/calendar-date";
 import type { TripStatus } from "@/domain/trip-status";
-import { cn } from "@/lib/utils";
 
 import type { TripType } from "../schemas";
 
@@ -45,22 +44,28 @@ export function TripLength({
   return <>{t("length", { days: tripLengthDays(startDate, endDate) })}</>;
 }
 
-const STATUS_STYLES: Record<TripStatus, string> = {
-  active: "bg-primary text-primary-foreground",
-  upcoming: "border-primary/40 bg-primary/5 text-foreground",
-  past: "bg-muted text-muted-foreground",
+const STATUS_TONES: Record<TripStatus, PillTone> = {
+  active: "solid",
+  upcoming: "primary",
+  past: "neutral",
 };
 
-export function TripStatusBadge({ status }: { status: TripStatus }) {
+export function TripStatusBadge({
+  status,
+  className,
+}: {
+  status: TripStatus;
+  className?: string;
+}) {
   const t = useTranslations("trips.status");
   return (
-    <Badge
-      variant="outline"
+    <StatusPill
+      tone={STATUS_TONES[status]}
       data-status={status}
-      className={cn("h-6 px-2.5", STATUS_STYLES[status])}
+      className={className}
     >
       {t(status)}
-    </Badge>
+    </StatusPill>
   );
 }
 

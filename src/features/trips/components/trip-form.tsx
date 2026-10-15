@@ -1,18 +1,15 @@
 "use client";
 
-import { TriangleAlert } from "lucide-react";
+import { CalendarRange, MapPin, TriangleAlert } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useActionState, useState } from "react";
 import { toast } from "sonner";
 
 import { FormAlert } from "@/components/forms/form-alert";
-import {
-  FormField,
-  SelectField,
-  TextareaField,
-} from "@/components/forms/form-field";
+import { FormField, TextareaField } from "@/components/forms/form-field";
 import { Button } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 import {
   isIsoDate,
   isLongTrip,
@@ -29,13 +26,14 @@ import {
 } from "../actions";
 import {
   TRIP_LIMITS,
-  TRIP_TYPES,
   type TripFormValues,
   type TripValidationKey,
 } from "../schemas";
 import { uploadCover } from "../upload-cover";
 import { CoverPicker } from "./cover-picker";
+import { FormSection } from "./form-section";
 import { TimezoneSelect } from "./timezone-select";
+import { TripTypeTiles } from "./trip-type-tiles";
 
 const EMPTY_VALUES: TripFormValues = {
   name: "",
@@ -145,8 +143,21 @@ function TripFormInner({
     isLongTrip(live.startDate, live.endDate);
   const isSuccess = state.status === "success";
 
+  const sectionLevel = mode === "create" ? 2 : 3;
+  const sectionVariant = mode === "create" ? "card" : "plain";
+  const lengthDays =
+    isIsoDate(live.startDate) &&
+    isIsoDate(live.endDate) &&
+    live.endDate >= live.startDate
+      ? tripLengthDays(live.startDate, live.endDate)
+      : null;
+
   return (
-    <form action={formAction} className="flex flex-col gap-5" noValidate>
+    <form
+      action={formAction}
+      className={cn("flex flex-col", mode === "create" ? "gap-6" : "gap-5")}
+      noValidate
+    >
       {trip ? (
         <>
           <input type="hidden" name="tripId" value={trip.id} />
@@ -158,37 +169,66 @@ function TripFormInner({
         </>
       ) : null}
 
-      <FormField
-        label={t("form.nameLabel")}
-        name="name"
-        required
-        dir="auto"
-        autoComplete="off"
-        maxLength={TRIP_LIMITS.name * 2}
-        defaultValue={values.name}
-        error={fieldError("name")}
-      />
+      <FormSection
+        id={`${mode}-basics`}
+        number={1}
+        title={t("form.sectionBasics")}
+        headingLevel={sectionLevel}
+        variant={sectionVariant}
+      >
+        <FormField
+          label={t("form.nameLabel")}
+          name="name"
+          required
+          dir="auto"
+          autoComplete="off"
+          maxLength={TRIP_LIMITS.name * 2}
+          defaultValue={values.name}
+          error={fieldError("name")}
+        />
+        <FormField
+          label={t("form.destinationLabel")}
+          name="destination"
+          icon={MapPin}
+          dir="auto"
+          autoComplete="off"
+          maxLength={TRIP_LIMITS.destination * 2}
+          defaultValue={values.destination}
+          hint={t("form.destinationHint")}
+          error={fieldError("destination")}
+        />
+      </FormSection>
 
-      <FormField
-        label={t("form.destinationLabel")}
-        name="destination"
-        dir="auto"
-        autoComplete="off"
-        maxLength={TRIP_LIMITS.destination * 2}
-        defaultValue={values.destination}
-        hint={t("form.destinationHint")}
-        error={fieldError("destination")}
-      />
-
-      <fieldset className="flex flex-col gap-3">
-        <legend className="mb-1 text-sm font-medium">
-          {t("form.datesLegend")}
-        </legend>
+      <FormSection
+        id={`${mode}-dates`}
+        number={2}
+        title={t("form.datesLegend")}
+        headingLevel={sectionLevel}
+        variant={sectionVariant}
+        aside={
+          // The live length, e.g. "3 days" (both ends count).
+          <span
+            role="status"
+            aria-live="polite"
+            data-testid="trip-length-chip"
+            className={cn(
+              "inline-flex h-8 items-center gap-1.5 rounded-full bg-primary-tint px-3 text-sm font-semibold text-primary-strong tabular-nums",
+              lengthDays === null && "hidden",
+            )}
+          >
+            <CalendarRange aria-hidden className="size-4" />
+            {lengthDays === null ? null : t("length", { days: lengthDays })}
+          </span>
+        }
+      >
         <div className="grid gap-4 sm:grid-cols-2">
           <FormField
             label={t("form.startDateLabel")}
             name="startDate"
             type="date"
+            // Dates read left to right in both languages (like numbers, emails and
+            // passwords); the value is always ISO (YYYY-MM-DD) whatever the UI language.
+            dir="ltr"
             required
             min={MIN_ISO_DATE}
             max={MAX_ISO_DATE}
@@ -205,6 +245,9 @@ function TripFormInner({
             label={t("form.endDateLabel")}
             name="endDate"
             type="date"
+            // Dates read left to right in both languages (like numbers, emails and
+            // passwords); the value is always ISO (YYYY-MM-DD) whatever the UI language.
+            dir="ltr"
             required
             min={isIsoDate(live.startDate) ? live.startDate : MIN_ISO_DATE}
             max={MAX_ISO_DATE}
@@ -223,7 +266,7 @@ function TripFormInner({
           {longTrip ? (
             <p
               data-testid="long-trip-warning"
-              className="flex items-start gap-2 rounded-lg border border-amber-300 bg-amber-50 px-3 py-2 text-sm text-amber-950"
+              className="flex items-start gap-2 rounded-xl border border-warning/25 bg-warning-tint px-3 py-2.5 text-sm text-warning"
             >
               <TriangleAlert aria-hidden className="mt-0.5 size-4 shrink-0" />
               {t("form.longTripWarning", {
@@ -232,36 +275,29 @@ function TripFormInner({
             </p>
           ) : null}
         </div>
-      </fieldset>
+        <TimezoneSelect
+          value={live.timezone}
+          onChange={(timezone) =>
+            setLive((current) => ({ ...current, timezone }))
+          }
+          error={fieldError("timezone")}
+        />
+      </FormSection>
 
-      <TimezoneSelect
-        value={live.timezone}
-        onChange={(timezone) =>
-          setLive((current) => ({ ...current, timezone }))
-        }
-        error={fieldError("timezone")}
-      />
-
-      <div className="grid gap-4 sm:grid-cols-2">
-        <SelectField
-          label={t("form.typeLabel")}
-          name="tripType"
+      <FormSection
+        id={`${mode}-details`}
+        number={3}
+        title={t("form.sectionDetails")}
+        headingLevel={sectionLevel}
+        variant={sectionVariant}
+      >
+        <TripTypeTiles
           value={live.tripType}
-          onChange={(event) =>
-            setLive((current) => ({
-              ...current,
-              tripType: event.target.value as TripFormValues["tripType"],
-            }))
+          onChange={(tripType) =>
+            setLive((current) => ({ ...current, tripType }))
           }
           error={fieldError("tripType")}
-        >
-          <option value="">{t("form.typeNone")}</option>
-          {TRIP_TYPES.map((type) => (
-            <option key={type} value={type}>
-              {t(`types.${type}`)}
-            </option>
-          ))}
-        </SelectField>
+        />
         {live.tripType === "custom" ? (
           <FormField
             label={t("form.customTypeLabel")}
@@ -274,43 +310,52 @@ function TripFormInner({
             error={fieldError("customTypeLabel")}
           />
         ) : null}
-      </div>
-
-      <TextareaField
-        label={t("form.descriptionLabel")}
-        name="description"
-        dir="auto"
-        maxLength={TRIP_LIMITS.description * 2}
-        defaultValue={values.description}
-        error={fieldError("description")}
-      />
+        <TextareaField
+          label={t("form.descriptionLabel")}
+          name="description"
+          dir="auto"
+          maxLength={TRIP_LIMITS.description * 2}
+          defaultValue={values.description}
+          error={fieldError("description")}
+        />
+      </FormSection>
 
       {mode === "create" ? (
-        <CoverPicker
-          file={coverFile}
-          onChange={setCoverFile}
-          disabled={isPending}
-        />
+        <FormSection
+          id="create-cover"
+          number={4}
+          title={t("form.sectionCover")}
+          headingLevel={sectionLevel}
+          variant={sectionVariant}
+        >
+          <CoverPicker
+            file={coverFile}
+            onChange={setCoverFile}
+            disabled={isPending}
+          />
+        </FormSection>
       ) : null}
 
       {state.status === "conflict" && state.latest && trip ? (
         <div
           role="alert"
           data-slot="form-alert"
-          className="flex flex-col gap-3 rounded-lg border border-destructive/30 bg-destructive/5 p-3 text-sm"
+          className="flex flex-col gap-3 rounded-xl border border-warning/25 bg-warning-tint p-4 text-sm text-warning"
         >
-          <div className="flex flex-col gap-1">
-            <p className="font-medium">{t("conflict.title")}</p>
-            <p>{t("conflict.body")}</p>
+          <div className="flex items-start gap-2">
+            <TriangleAlert aria-hidden className="mt-0.5 size-4 shrink-0" />
+            <div className="flex flex-col gap-1">
+              <p className="font-semibold">{t("conflict.title")}</p>
+              <p>{t("conflict.body")}</p>
+            </div>
           </div>
           <div className="flex flex-wrap gap-2">
-            <Button type="submit" className="h-11" disabled={isPending}>
+            <Button type="submit" disabled={isPending}>
               {t("conflict.keepMine")}
             </Button>
             <Button
               type="button"
               variant="outline"
-              className="h-11"
               disabled={isPending}
               onClick={() =>
                 onLoadLatest?.({
@@ -331,10 +376,15 @@ function TripFormInner({
       ) : null}
 
       {state.status !== "conflict" ? (
-        <div className="flex flex-wrap items-center gap-3">
+        // Phones: a sticky action bar above the tab bar (safe-area aware), so the
+        // main action is always in reach; from md it sits at the end of the form.
+        <div
+          data-testid="form-actions"
+          className="sticky bottom-[calc(4rem+1px+env(safe-area-inset-bottom))] z-10 -mx-4 border-t bg-card/95 px-4 py-3 backdrop-blur-md md:static md:mx-0 md:border-0 md:bg-transparent md:p-0 md:backdrop-blur-none"
+        >
           <Button
             type="submit"
-            className="h-11 w-full sm:w-auto sm:px-6"
+            className="w-full md:w-auto md:px-6"
             disabled={isPending || (mode === "create" && isSuccess)}
           >
             {mode === "create"
