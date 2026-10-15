@@ -1,9 +1,8 @@
 # M2b — Design Refresh
 
-**Status:** 🚧 In progress. The implementation plan was approved on 2026-10-14 in two
-phases. **Phase 1 (steps 0–3: foundations, shell, auth, onboarding, settings, dashboard)
-is built and waiting for the owner's visual review** (decision 2). Phase 2 (trip form,
-workspace, trip settings) must not start before that review. See "Progress" below.
+**Status:** ✅ Completed. Built in two reviewed phases, approved by the owner on
+2026-10-15 and merged: PR #5 → merge commit `c55966a` (CI green on all 3 jobs for PR
+head `4a6c35f`). See "After implementation" below.
 **Depends on:** M2 (done). **Runs before** M3.
 
 ## Before implementation
@@ -409,7 +408,21 @@ Everything in the plan, in two reviewed phases:
 
 ### Handoff
 
-After the owner approves the final screenshots: confirm CI is green on the PR head,
-mark PR #5 ready, merge it with a merge commit, set this milestone and
-`docs/project-status.md` to ✅ Completed with the merge commit, and stop. M3 needs its
-own approval.
+M2b is merged (`c55966a`). The next milestone is **M3**
+([spec](M03-membership-invitations.md)); a new session reads `CLAUDE.md`,
+`docs/project-status.md` and the M3 spec, proposes steps and waits for approval.
+For M3's screens:
+
+- Use the design system (architecture §12): `SectionCard` for the participants and
+  invite-link cards, `EmptyState` for "no one else yet", `StatusPill` for the Owner
+  marker (text, not only an icon), `AlertDialog` for remove/leave/transfer (a bottom
+  sheet on phones), `FormAlert` for results, and the `focus-ring` utility.
+- The invite page (`/invite`) shows no trip details (spec); it can reuse `AuthFrame`
+  and the frosted `AuthCard` for a consistent signed-out look.
+- Keep the conventions the M2b tests rely on: the trip name is the page `h1`, the
+  Overview hero's cover stays inside `<header>`, `data-testid` hooks
+  (`trip-sections`, `trip-card`, `trips-<status>`, `next-trip-hero`).
+- Text over photos needs the `scrim-text` utility or a frosted/opaque surface; axe
+  cannot check it.
+- Review screenshots: use natural sample names (owner preference); keep them in the
+  git-ignored `design-review/`.

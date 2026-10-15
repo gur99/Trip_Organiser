@@ -3,24 +3,23 @@
 **This is the authoritative development status.** Update it at the end of every milestone,
 following the completion protocol in [milestones/README.md](milestones/README.md).
 
-Last updated: 2026-10-15, at the M2b final review checkpoint.
+Last updated: 2026-10-15, after M2b was merged (PR #5).
 
 ## 1. Current milestone
 
-**M2b: Design Refresh — 🚧 built, waiting for the owner's final visual review**
-([record](milestones/M02b-design-refresh.md)). Everything is on `feature/design-refresh`
-in **draft PR #5**. The owner approved Phase 1, the logo, the dashboard and the revised
-(full-screen, frosted) auth screens, then authorized Phase 2, which is built. **Do not
-merge PR #5 until the owner approves the final screenshots; do not start M3.** Local
-review screenshots are in the git-ignored `design-review/`.
+**None in progress.** M2b (Design Refresh) is complete. The next milestone is **M3:
+Membership, invitations, realtime infrastructure**
+([spec](milestones/M03-membership-invitations.md)). A new session must read `CLAUDE.md`,
+this file and the M3 spec, propose implementation steps and **wait for approval**.
 
 ## 2. Completed milestones
 
-| #   | Milestone                                                                | Merged                                  | Record                                                  |
-| --- | ------------------------------------------------------------------------ | --------------------------------------- | ------------------------------------------------------- |
-| M0  | Foundations                                                              | `62bf5a5`, `8ea46f5` (direct to `main`) | [M00-foundations.md](milestones/M00-foundations.md)     |
-| M1  | Authentication, profiles, language preference, immediate global sign-out | PR #1 → merge commit `ceae728`          | [M01-auth-profiles.md](milestones/M01-auth-profiles.md) |
-| M2  | Trips core and permanent deletion                                        | PR #3 → merge commit `9c3e868`          | [M02-trips-core.md](milestones/M02-trips-core.md)       |
+| #   | Milestone                                                                | Merged                                  | Record                                                      |
+| --- | ------------------------------------------------------------------------ | --------------------------------------- | ----------------------------------------------------------- |
+| M0  | Foundations                                                              | `62bf5a5`, `8ea46f5` (direct to `main`) | [M00-foundations.md](milestones/M00-foundations.md)         |
+| M1  | Authentication, profiles, language preference, immediate global sign-out | PR #1 → merge commit `ceae728`          | [M01-auth-profiles.md](milestones/M01-auth-profiles.md)     |
+| M2  | Trips core and permanent deletion                                        | PR #3 → merge commit `9c3e868`          | [M02-trips-core.md](milestones/M02-trips-core.md)           |
+| M2b | Design Refresh ("Sunlit coast", D38–D40)                                 | PR #5 → merge commit `c55966a`          | [M02b-design-refresh.md](milestones/M02b-design-refresh.md) |
 
 ## 3. Implemented features
 
@@ -85,7 +84,7 @@ See [architecture.md](architecture.md). Key entry points:
 | `20261013020000_password_change_attempts.sql` | Per-account limiter for current-password verification                                                                                                                                                        |
 | `20261014000000_trips.sql`                    | `trip_role`/`trip_type` enums, `trips`, `trip_members`, `my_trips` view, membership helpers, `guard_row_update` trigger, `create_trip` / `begin_trip_deletion` / `delete_trip`, `trip-covers` bucket + guard |
 
-## 6. Test status (M2b final head, local; CI runs on PR #5)
+## 6. Test status (CI green on PR head `4a6c35f`; identical counts locally)
 
 | Suite                      | Command                    | Count                                                                                               |
 | -------------------------- | -------------------------- | --------------------------------------------------------------------------------------------------- |
@@ -132,22 +131,29 @@ See [architecture.md](architecture.md). Key entry points:
 ## 9. Repository and branch state
 
 - Repository: <https://github.com/gur99/Trip_Organiser> (private). The default branch is `main`.
-- `main` = `9c3e868` (M2 merge, PR #3), plus later documentation-only commits. CI was green
-  on all 3 jobs for PR head `cded3e1` (no retried tests) and on `main` at `782d19c`, which
-  contains the merge (the run for the merge commit itself was superseded by that push).
-- `references/` holds the owner's design reference images. It is git-ignored on purpose:
-  never commit, bundle or modify those files.
+- `main` = `c55966a` (M2b merge, PR #5) plus this documentation commit. CI was green on
+  all 3 jobs for PR head `4a6c35f` before the merge.
+- `references/` holds the owner's design reference images (including
+  `references/trip cards/`, the six AI images approved as assets by D39). It is
+  git-ignored on purpose: never commit, bundle or modify those files. Bundled copies
+  live in `src/assets/images/` with `LICENSES.md`.
+- `design-review/` (git-ignored) holds the local M2b review screenshots.
 - Merged branches kept on GitHub: `feature/authentication`, `docs/milestone-workflow`,
-  `feature/trips-core`. Delete them only with approval.
+  `feature/trips-core`, `docs/design-guidelines`, `feature/design-refresh`. Delete them
+  only with approval.
 - Local development: Docker plus `npm run db:start`, then `npm run env:local`, then
   `npm run dev`. Full instructions are in `README.md`. In an older shell session Docker may
   need `sg docker -c "…"` (for example `npm run db:types` and `npm run db:test`).
 
 ## 10. Next milestone and dependencies
 
-**M2b: Design Refresh** ([record](milestones/M02b-design-refresh.md); built, waiting for the final review and the merge of PR #5):
-visual design only, no business-logic, database, security or permission changes. Then
 **M3: Membership, invitations, realtime infrastructure**
-([spec](milestones/M03-membership-invitations.md)); inputs from M2 are listed there. The milestones after it are M4 tasks; then M5/M6 equipment and
-M7 places can run in parallel. Next come M8 route, M9 overview and M10 hardening. See the
-[milestone index](milestones/README.md).
+([spec](milestones/M03-membership-invitations.md)); the inputs from M2 are listed there.
+New screens (invite page, participants) must follow
+[design-guidelines.md](design-guidelines.md) and reuse the M2b design system
+([architecture §12](architecture.md)): `SectionCard`, `EmptyState`, `StatusPill`
+(the Owner marker is a text pill), `IconSquare`, `Button` variants, `FormAlert`,
+`AlertDialog` (a bottom sheet on phones) and the `focus-ring` / tokens; the
+Participants placeholder in the workspace is where the list goes. After M3: M4 tasks;
+then M5/M6 equipment and M7 places can run in parallel; then M8 route, M9 overview and
+M10 hardening. See the [milestone index](milestones/README.md).
