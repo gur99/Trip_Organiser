@@ -84,7 +84,7 @@ export async function createTrip(owner: Account, name = "Integration Trip") {
   return data;
 }
 
-/** Invitations arrive in M3; until then Editors are added by the test fixture. */
+/** Adds an Editor directly (tests that are not about invitations). */
 export async function addEditor(tripId: string, editor: Account) {
   const { error } = await admin
     .from("trip_members")
@@ -124,6 +124,31 @@ export async function tripExists(tripId: string): Promise<boolean> {
     .eq("id", tripId)
     .maybeSingle();
   return data !== null;
+}
+
+/** Opens a transaction that acts as `account` (as PostgREST does for its token). */
+export async function sessionAs(account: Account) {
+  const connection = await sql.reserve();
+  await connection`begin`;
+  await connection`select set_config('request.jwt.claims', ${JSON.stringify({
+    sub: account.id,
+    role: "authenticated",
+    session_id: account.sessionId,
+  })}, true)`;
+  await connection`set local role authenticated`;
+  const [{ pid }] = await connection<
+    { pid: number }[]
+  >`select pg_backend_pid() as pid`;
+  return { connection, pid };
+}
+
+/** A client without a session, authorized for Realtime with `accessToken`. */
+export async function realtimeClient(accessToken: string) {
+  const client = createClient<Database>(URL, PUBLISHABLE_KEY, {
+    auth: { persistSession: false, autoRefreshToken: false },
+  });
+  await client.realtime.setAuth(accessToken);
+  return client;
 }
 
 /** Waits until the given backend is blocked on a lock (deterministic, no sleeps). */

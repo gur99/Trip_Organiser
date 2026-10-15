@@ -20,6 +20,7 @@ import {
   coverObjectCount,
   createAccount,
   createTrip,
+  sessionAs,
   sql,
   tripExists,
   uploadCover,
@@ -165,22 +166,6 @@ describe("deleting a trip", () => {
 });
 
 describe("deletion and concurrent cover uploads", () => {
-  /** Opens a transaction that acts as `account` (as PostgREST does for its token). */
-  async function sessionAs(account: Account) {
-    const connection = await sql.reserve();
-    await connection`begin`;
-    await connection`select set_config('request.jwt.claims', ${JSON.stringify({
-      sub: account.id,
-      role: "authenticated",
-      session_id: account.sessionId,
-    })}, true)`;
-    await connection`set local role authenticated`;
-    const [{ pid }] = await connection<
-      { pid: number }[]
-    >`select pg_backend_pid() as pid`;
-    return { connection, pid };
-  }
-
   /**
    * The Storage API inserts the object row with an admin role after the file has
    * been received (RLS was checked earlier, in a separate transaction). This

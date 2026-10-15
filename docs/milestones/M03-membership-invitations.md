@@ -1,6 +1,6 @@
 # M3 — Membership, invitations, realtime infrastructure
 
-**Status:** 📋 Planned
+**Status:** 🚧 In progress (branch `feature/membership-invitations`)
 **Depends on:** M2. Starts after the Design Refresh (M2b); follow [design-guidelines.md](../design-guidelines.md).
 
 ## Before implementation

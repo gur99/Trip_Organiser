@@ -3,14 +3,23 @@
 **This is the authoritative development status.** Update it at the end of every milestone,
 following the completion protocol in [milestones/README.md](milestones/README.md).
 
-Last updated: 2026-10-15, after M2b was merged (PR #5).
+Last updated: 2026-10-15, M3 in progress (Checkpoint A: database).
 
 ## 1. Current milestone
 
-**None in progress.** M2b (Design Refresh) is complete. The next milestone is **M3:
-Membership, invitations, realtime infrastructure**
-([spec](milestones/M03-membership-invitations.md)). A new session must read `CLAUDE.md`,
-this file and the M3 spec, propose implementation steps and **wait for approval**.
+**M3: Membership, invitations, realtime infrastructure** 🚧 in progress on
+`feature/membership-invitations` ([spec](milestones/M03-membership-invitations.md)). The plan
+and the ten product decisions were approved on 2026-10-15; they are recorded as D41+ when the
+milestone completes.
+
+- **Phase 1 (database) done, awaiting review at Checkpoint A:** migration
+  `20261015000000_membership.sql`, pgTAP `05_membership.test.sql` (117), integration
+  `tests/integration/membership.test.ts` (15). Not yet built: server actions, `/invite`
+  routes, client data layer, UI, E2E.
+- **Deviation from the approved plan, pending approval:** membership changes are signalled
+  through a new `trip_signals` table instead of publishing `trip_members`/`trips` (Realtime
+  sends DELETE events to every subscriber without RLS, and a publication cannot exclude
+  DELETEs per table). See the migration header.
 
 ## 2. Completed milestones
 
