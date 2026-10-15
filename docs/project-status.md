@@ -3,23 +3,23 @@
 **This is the authoritative development status.** Update it at the end of every milestone,
 following the completion protocol in [milestones/README.md](milestones/README.md).
 
-Last updated: 2026-10-15, M3 in progress (Checkpoint A: database).
+Last updated: 2026-10-15, M3 in progress (phase 2: invitation flow).
 
 ## 1. Current milestone
 
 **M3: Membership, invitations, realtime infrastructure** 🚧 in progress on
 `feature/membership-invitations` ([spec](milestones/M03-membership-invitations.md)). The plan
-and the ten product decisions were approved on 2026-10-15; they are recorded as D41+ when the
-milestone completes.
+and the ten product decisions were approved on 2026-10-15 and are recorded as D41–D44.
 
-- **Phase 1 (database) done, awaiting review at Checkpoint A:** migration
-  `20261015000000_membership.sql`, pgTAP `05_membership.test.sql` (117), integration
-  `tests/integration/membership.test.ts` (15). Not yet built: server actions, `/invite`
-  routes, client data layer, UI, E2E.
-- **Deviation from the approved plan, pending approval:** membership changes are signalled
-  through a new `trip_signals` table instead of publishing `trip_members`/`trips` (Realtime
-  sends DELETE events to every subscriber without RLS, and a publication cannot exclude
-  DELETEs per table). See the migration header.
+- **Phase 1 (database), approved at Checkpoint A:** migration
+  `20261015000000_membership.sql`, pgTAP `05_membership.test.sql` (118), integration
+  `tests/integration/membership.test.ts` (16). Realtime carries signals only (D41).
+- **Phase 2 (server layer and invitation flow) done:** membership server actions
+  (`src/features/membership/`), the `/invite/[token]` route (token → httpOnly cookie →
+  clean `/invite`), the `/invite` page (generic text, explicit **Join trip**), sign-out
+  and onboarding hand-off, `e2e/invitations.spec.ts`. Decisions D41–D44 recorded.
+- **Not built yet:** client data layer (TanStack Query, `useTripRealtime`, revalidation on
+  reconnect/focus), the Participants screen and owner dialogs (phase 4, Checkpoint B).
 
 ## 2. Completed milestones
 

@@ -4,7 +4,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 
-select plan(117);
+select plan(118);
 
 -- Fixtures -------------------------------------------------------------------
 insert into auth.users (instance_id, id, aud, role, email, raw_user_meta_data, created_at, updated_at)
@@ -115,12 +115,16 @@ select is_empty($$ select id from public.trip_signals where trip_id = '7a000000-
   'a non-member cannot see a trip''s change signal');
 reset role;
 
-select set_config('test.v0', (select version::text from public.trip_signals
+select set_config('test.v0', (select details_version::text from public.trip_signals
+                                where trip_id = '7a000000-0000-4000-8000-00000000000a'), true);
+select set_config('test.m0', (select members_version::text from public.trip_signals
                                 where trip_id = '7a000000-0000-4000-8000-00000000000a'), true);
 select pg_temp.act_as('11111111-1111-1111-1111-111111111111');
 update public.trips set description = 'Three days' where id = '7a000000-0000-4000-8000-00000000000a';
-select cmp_ok((select version from public.trip_signals where trip_id = '7a000000-0000-4000-8000-00000000000a'),
-  '>', current_setting('test.v0')::bigint, 'editing a trip bumps its change signal');
+select cmp_ok((select details_version from public.trip_signals where trip_id = '7a000000-0000-4000-8000-00000000000a'),
+  '>', current_setting('test.v0')::bigint, 'editing a trip bumps its details counter');
+select is((select members_version from public.trip_signals where trip_id = '7a000000-0000-4000-8000-00000000000a'),
+  current_setting('test.m0')::bigint, 'but not its membership counter (clients refetch only what changed)');
 reset role;
 
 -- Creating links ------------------------------------------------------------------
@@ -217,7 +221,7 @@ select throws_ok(
   '42501', null, 'a link''s expiry can never be extended, not even by admin roles');
 
 -- Accepting -------------------------------------------------------------------------------
-select set_config('test.v1', (select version::text from public.trip_signals
+select set_config('test.v1', (select members_version::text from public.trip_signals
                                 where trip_id = '7a000000-0000-4000-8000-00000000000a'), true);
 select pg_temp.act_as('44444444-4444-4444-4444-444444444444');
 select is(pg_temp.accept(pg_temp.token('a1')), 'joined', 'a signed-in user can join with a valid link');
@@ -229,8 +233,8 @@ select is((select trip_id from public.accept_invite(pg_temp.token('a1'))), '7a00
 select is(pg_temp.accept(pg_temp.token('a1')), 'already_member', 'joining twice changes nothing');
 select is((select count(*)::int from public.trips where id = '7a000000-0000-4000-8000-00000000000a'), 1,
   'the new Editor can read the trip');
-select cmp_ok((select version from public.trip_signals where trip_id = '7a000000-0000-4000-8000-00000000000a'),
-  '>', current_setting('test.v1')::bigint, 'joining bumps the trip''s change signal');
+select cmp_ok((select members_version from public.trip_signals where trip_id = '7a000000-0000-4000-8000-00000000000a'),
+  '>', current_setting('test.v1')::bigint, 'joining bumps the trip''s membership counter');
 reset role;
 select is((select use_count from public.trip_invites where id = pg_temp.invite_id('a1')), 1,
   'the use count counts people who joined, not repeated attempts');

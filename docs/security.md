@@ -1,6 +1,6 @@
 # Security model
 
-**Status:** implemented through M2 (2026-10-14). Sections describe what is **built and tested**
+**Status:** implemented through M2 (2026-10-14); M3 membership and invitations in progress (database and invitation flow built). Sections describe what is **built and tested**
 unless marked _planned_. Every new milestone must keep these guarantees and add tests for its
 own tables (see the rules in [`CLAUDE.md`](../CLAUDE.md)).
 
@@ -49,6 +49,70 @@ enforce anything. [`00_foundation.test.sql`]
   connections, and both tests fail when the trigger is disabled.
   [`tests/integration/trip-deletion.test.ts`]
 - **Edits never silently overwrite** each other: they are conditional on `version`.
+
+## Membership and invitations (M3)
+
+- **Membership changes only through RPCs.** `create_invite`, `revoke_invite`,
+  `accept_invite`, `remove_member`, `leave_trip` and `transfer_ownership` are SECURITY
+  DEFINER functions that identify the caller with `current_user_id()` first. Clients
+  cannot write `trip_members` or `trip_invites`. [`05_membership.test.sql`]
+- **Removal is enforced by the database, at once.** The membership row is deleted in the
+  RPC's transaction; from its commit, every policy hides the trip, its participants,
+  links and change signals from the removed user, including events on channels they had
+  already joined. Realtime notices only update the screen. [`05_membership.test.sql`,
+  `tests/integration/membership.test.ts`]
+- **Ownership transfer is atomic:** the Owner is demoted and the Editor promoted in one
+  transaction (exactly one Owner at all times); the previous Owner immediately loses
+  every Owner-only capability, including email visibility.
+- **One lock order** (the trip row first, then the caller's role is re-read) serializes
+  membership changes with each other and with trip deletion, so a stale Owner request
+  is refused and nobody can join a trip whose deletion has started. Proven with two
+  database connections. [`tests/integration/membership.test.ts`]
+- **Limits are enforced in the database under concurrency (D42):** 20 active links per
+  trip, 50 participants per trip, and 5 failed accept attempts per account per
+  15 minutes (a per-account advisory lock serializes attempts, so a parallel burst
+  cannot exceed it).
+- **Participant privacy (D43):** `trip_participants` returns names, roles and avatar
+  paths; email addresses only to the Owner. Co-participants may read each other's
+  _current_ avatar file only. There is no broader `profiles` policy.
+
+### Invitation tokens
+
+- 256 random bits generated in Postgres and returned **once** to the Owner; only the
+  sha256 is stored, and that column is readable by no client role (not even the Owner).
+  The database hashes the presented token itself, so a leaked hash cannot be used.
+- A link expires 14 days after creation and its expiry can never be changed; revoked,
+  expired, unknown and malformed links, and links to trips being deleted, all get the
+  same generic answer. Every invited user joins as an Editor.
+- **Token handling in the browser (D42):**
+  - `GET /invite/<token>` does no database work. It moves the token into an httpOnly,
+    SameSite=Lax cookie (`__Host-invite` in production: Secure, Path=/, no Domain; 24 h)
+    and answers `303 → /invite` with `Referrer-Policy: no-referrer`,
+    `Cache-Control: no-store` and `X-Robots-Tag: noindex`. The 303 replaces the token
+    URL in the browser history.
+  - `/invite` shows generic text only, sets `<meta name="referrer" content="no-referrer">`
+    and never renders the token. Joining needs a signed-in POST click.
+  - The cookie is cleared when used, when dismissed ("Not now") and on sign-out; it is
+    kept after a rate-limit refusal. It never extends a link's validity: every accept
+    re-checks the link in the database.
+  - `/invite` paths are public in the proxy, so a link is never redirected to sign-in
+    with its token copied into `?next=`.
+  - The development server's request log ignores `/invite/…`; production Next.js does
+    not log requests. There is no client-side analytics.
+  - Proven end to end: the token is absent from the URL, page HTML, `document.cookie`,
+    later request URLs and Referer headers. [`e2e/invitations.spec.ts`, unit tests in
+    `src/features/membership/membership.test.ts`]
+
+### Realtime (D41)
+
+- Data tables are never published. A per-trip `trip_signals` row (random `id` key,
+  per-area counters) is the only published table; clients refetch through RLS.
+- Verified on the stack: Realtime delivers DELETE events to **every** subscriber without
+  RLS (with the old primary key), and a publication's operations cannot be limited per
+  table. A pgTAP guard keeps memberships, links, profiles and personal items out of the
+  publication and requires a random single-uuid key on any published table.
+- Trip channels `trip:<id>` are private and joinable by members only; clients cannot
+  send on any channel.
 
 ## Sessions and immediate global sign-out
 
@@ -148,8 +212,8 @@ Signing in with the new password works, and the old password is refused.
    forward the client IP to Auth.
 5. **Trip cover URLs are bearer links** for up to 10 minutes, like avatars. They point only
    at covers of trips the requester belonged to when the URL was signed.
-6. **Members see co-members' user ids** (from `trip_members`, used for the participant
-   count). Names and photos stay private until M3 adds co-participant profile visibility.
+6. **Members see co-members' user ids** (from `trip_members`), and since M3 their display
+   names, roles and current avatars (D43). Email addresses are visible to the Owner only.
 7. **Replaced covers:** removing the previous cover's files is best effort. If it fails,
    they stay in the trip's folder, are still removed when the trip is deleted, and are
    otherwise left for the optional M10 orphan sweep.
@@ -159,17 +223,33 @@ Signing in with the new password works, and the old password is refused.
    Storage writing object rows to `storage.objects` in Postgres; the deletion integration
    tests would fail if that changed.
 
+9. **Invitation links in hosting access logs.** The first request of an invitation link
+   carries the token in its path (`/invite/<token>`), so a hosting provider's or proxy's
+   access log may record it before the app moves it into a cookie. The token alone
+   grants nothing without a signed-in account, expires after 14 days and can be revoked.
+   **Recommendation (deployment):** exclude or redact `/invite/*` paths in the hosting
+   provider's request logs and any log drains (for example a Vercel log-drain filter),
+   and never forward those logs to third-party analytics.
+10. **Already-open Realtime channels.** A removed member's existing subscription stops
+    receiving `postgres_changes` immediately (RLS is checked per event). A channel that
+    was joined before the removal stays technically connected until the client leaves
+    it or its token expires (at most 15 minutes), but nothing confidential flows on it:
+    the app sends no broadcast or presence data on trip channels, and clients cannot
+    send. DELETE events of `trip_signals` reach every subscriber of that table but carry
+    only a random id. In a hosted project, turn on "private channels only" so public
+    channels cannot be used to subscribe at all.
+
 ## Planned controls (later milestones)
 
 These are approved designs. They are not built yet.
 
-| Milestone | Control                                                                                                                                                                                                                                                                        |
-| --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| M3        | Invite tokens: 256-bit, stored only as a hash, moved into an httpOnly cookie, `no-referrer`, generic errors, expiry, revocation and rate limits. Invites always grant Editor. Removing a participant revokes access at once. Co-participants see only display name and avatar. |
-| M5        | Group quantities change only through the locking RPCs. Clients can't insert or delete allocations; they can update `status` only. Composite foreign keys tie every assignee to the same trip's members.                                                                        |
-| M6        | `personal_items`: every policy is `user_id = current_user_id()`. No RPC or view reads it. It is never published to Realtime. Deletion counts never include other users' items.                                                                                                 |
-| M7        | The MapTiler key is restricted to the app's origin.                                                                                                                                                                                                                            |
-| M10       | CSP and security headers. CAPTCHA (or client-IP forwarding) for Auth. Account deletion through one `server-only` service-role module. An orphan-file sweep. Per-trip row caps. Sentry with PII scrubbing.                                                                      |
+| Milestone | Control                                                                                                                                                                                                   |
+| --------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| M3        | Built (see "Membership and invitations"); the participants UI and client revalidation are still in progress.                                                                                              |
+| M5        | Group quantities change only through the locking RPCs. Clients can't insert or delete allocations; they can update `status` only. Composite foreign keys tie every assignee to the same trip's members.   |
+| M6        | `personal_items`: every policy is `user_id = current_user_id()`. No RPC or view reads it. It is never published to Realtime. Deletion counts never include other users' items.                            |
+| M7        | The MapTiler key is restricted to the app's origin.                                                                                                                                                       |
+| M10       | CSP and security headers. CAPTCHA (or client-IP forwarding) for Auth. Account deletion through one `server-only` service-role module. An orphan-file sweep. Per-trip row caps. Sentry with PII scrubbing. |
 
 ## Deployment checklist (hosted Supabase and Vercel)
 
@@ -184,6 +264,7 @@ These are approved designs. They are not built yet.
       `storage.objects` (`select tgname from pg_trigger where tgname = 'trip_covers_guard'`).
       It needs the TRIGGER privilege on that table, which the local stack grants to
       `postgres`.
+- [ ] Exclude or redact `/invite/*` request paths in hosting access logs and log drains.
 - [ ] Before public launch: turn on Auth CAPTCHA, or forward the client IP.
 - [ ] Vercel: set `SITE_URL` to the production origin. Never add a secret key to any
       `NEXT_PUBLIC_*` variable.

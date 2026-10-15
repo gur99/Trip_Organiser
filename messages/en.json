@@ -346,5 +346,42 @@
       "photoType": "Choose a JPG, PNG or WebP image.",
       "photoFailed": "The photo couldn't be uploaded. Please try again."
     }
+  },
+  "invite": {
+    "title": "Invitation",
+    "guest": {
+      "title": "You're invited to a trip",
+      "body": "Sign in or create an account to continue. You'll see the trip once you choose to join.",
+      "signIn": "Sign in",
+      "createAccount": "Create an account"
+    },
+    "join": {
+      "title": "Join this trip?",
+      "body": "Someone invited you to plan a trip together. You'll join as an Editor and see everything once you're in.",
+      "submit": "Join trip",
+      "submitting": "Joining…",
+      "notNow": "Not now"
+    },
+    "joined": "You joined the trip.",
+    "invalid": {
+      "title": "This invite link isn't valid",
+      "body": "It may have expired or been revoked. Ask the trip owner for a new link.",
+      "home": "Go to my trips",
+      "signIn": "Sign in"
+    },
+    "rateLimited": "Too many attempts. Try again later.",
+    "failed": "Something went wrong. Please try again."
+  },
+  "membership": {
+    "errors": {
+      "unexpected": "Something went wrong. Please try again.",
+      "notFound": "This trip is no longer available.",
+      "notOwner": "Only the trip owner can do this.",
+      "deletionInProgress": "This trip is being deleted.",
+      "inviteLimit": "This trip already has 20 active invite links. Revoke one to create another.",
+      "inviteNotFound": "This invite link no longer exists.",
+      "memberNotFound": "This person is no longer a participant.",
+      "ownerMustTransfer": "Make someone else the owner before you leave the trip."
+    }
   }
 }

@@ -29,6 +29,7 @@ beforeAll(async () => {
 });
 
 afterAll(async () => {
+  await sql`delete from auth.users where email like 'placeholder-%@example.test'`;
   await sql.end();
 });
 
@@ -64,13 +65,19 @@ async function failuresOf(userId: string) {
   return row.count;
 }
 
-/** Adds `count` placeholder participants straight in the database (fast fixtures). */
+/**
+ * Adds `count` placeholder participants straight in the database (fast fixtures).
+ * Auth cannot read users whose token columns are NULL, so they are set to ''.
+ * The placeholders are deleted after the suite.
+ */
 async function addPlaceholderMembers(tripId: string, count: number) {
   await sql`
     with created as (
-      insert into auth.users (instance_id, id, aud, role, email, raw_user_meta_data, created_at, updated_at)
+      insert into auth.users (instance_id, id, aud, role, email, raw_user_meta_data, created_at, updated_at,
+                              confirmation_token, recovery_token, email_change_token_new, email_change)
       select '00000000-0000-0000-0000-000000000000', gen_random_uuid(), 'authenticated', 'authenticated',
-             'placeholder-' || gen_random_uuid() || '@example.test', '{"display_name": "Placeholder"}', now(), now()
+             'placeholder-' || gen_random_uuid() || '@example.test', '{"display_name": "Placeholder"}', now(), now(),
+             '', '', '', ''
         from generate_series(1, ${count})
       returning id
     )
@@ -96,6 +103,30 @@ describe("invitation links through the API", () => {
       trip_id: tripId,
     });
     expect(await roleIn(tripId, joiner.id)).toBe("editor");
+  });
+
+  it("only the hash is stored, and nobody can read it, not even the Owner", async () => {
+    const tripId = await createTrip(owner, "Hidden Hash");
+    const invite = await createInvite(owner, tripId);
+
+    const hash = await owner.client
+      .from("trip_invites")
+      .select("token_hash")
+      .eq("id", invite.invite_id);
+    expect(hash.error).not.toBeNull();
+
+    const listed = await owner.client
+      .from("trip_invites")
+      .select("id, expires_at, use_count")
+      .eq("trip_id", tripId);
+    expect(listed.data).toHaveLength(1);
+    expect(JSON.stringify(listed.data)).not.toContain(invite.token);
+
+    const [stored] = await sql<{ matches: boolean }[]>`
+      select token_hash = extensions.digest(
+               decode(translate(${invite.token}, '-_', '+/') || '=', 'base64'), 'sha256') as matches
+        from public.trip_invites where id = ${invite.invite_id}`;
+    expect(stored.matches).toBe(true);
   });
 
   it("brute force: after 5 failures every attempt is refused, even in a parallel burst", async () => {
@@ -377,7 +408,9 @@ describe("realtime change signals", () => {
             filter: `trip_id=eq.${tripId}`,
           },
           (payload) =>
-            versions.push((payload.new as { version: number }).version),
+            versions.push(
+              (payload.new as { members_version: number }).members_version,
+            ),
         )
         .subscribe((status) => {
           if (status !== "CLOSED") resolve(status);
@@ -410,7 +443,7 @@ describe("realtime change signals", () => {
   }
 
   async function bump(tripId: string) {
-    await sql`update public.trip_signals set version = version + 1 where trip_id = ${tripId}`;
+    await sql`update public.trip_signals set members_version = members_version + 1 where trip_id = ${tripId}`;
   }
 
   /** Bumps until every watcher has received a signal, so negative checks mean something. */

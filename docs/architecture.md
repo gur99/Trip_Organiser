@@ -246,21 +246,34 @@ deletion is unfinished, Settings says so and no cover can be added. The failure 
 [milestones/M02-trips-core.md](milestones/M02-trips-core.md). An orphan sweep for files left
 by failed best-effort cover replacements is optional (M10).
 
-## 7. Client state and realtime [planned M3+]
+## 7. Client state and realtime [M3: database built; client planned]
 
 - **Server state:** TanStack Query.
   - Shared keys: `['trip', id, module]`.
   - Private keys: `['me', 'trip', id, 'personal-equipment']`.
 - **UI state:** component state plus URL params (`?tab=group|mine&filter=…`).
-- **Realtime:** one channel per open trip, listening to `postgres_changes` filtered by
-  `trip_id` on the shared tables. Each event invalidates queries, and data is refetched
-  through RLS.
-  - Personal items are not published.
+- **Realtime carries signals only (D41) [built in the database, M3]:**
+  - Data tables are never published. `public.trip_signals` has one row per trip with a
+    random `id` key and a counter per area (`details_version`, `members_version`; M4+ add
+    `tasks_version`, `equipment_version`, …). Triggers bump the counter in the same
+    transaction as the change (`private.bump_trip_signal(<trip id column>, <counter>)`).
+  - Clients join the private channel `trip:<trip id>` (a `realtime.messages` policy lets
+    members only), listen to `postgres_changes` UPDATE on `trip_signals` filtered by
+    `trip_id`, and invalidate only the query whose counter changed. Data is then refetched
+    through RLS.
+  - **Correctness never depends on Realtime:** every trip query is also revalidated on
+    reconnect, window focus and app resume.
+  - A removed or leaving member receives `membership_ended` `{trip_id}` on their own
+    private channel `user:<id>` and is sent away from the trip; RLS has already revoked
+    access in the same transaction.
+  - **Every table added to the publication needs a random single-uuid primary key**
+    (Realtime sends DELETE events to all subscribers without RLS); a pgTAP guard enforces
+    it. Personal items are never published.
   - Confidential data is never sent over broadcast or presence (see security.md).
 - **Optimistic updates** for status toggles, task completion, reorder and personal edits.
   Group quantity changes are **not** optimistic.
 - **Free-text edits** use `version` checks, and a conflict opens a dialog that keeps the
-  user's input.
+  user's input (helpers built with the first consumer, M4; D44).
 
 ## 8. Error handling [built pattern]
 
@@ -275,7 +288,6 @@ by failed best-effort cover replacements is optional (M10).
 - [built M2] `src/app/(app)/trips/not-found.tsx` (one page for every unavailable trip,
   real HTTP 404) and `src/app/(app)/trips/error.tsx` (uses `retry()`).
 - Success and failure notifications use Sonner toasts (D35).
-  unauthorized trips (404, not 403).
 
 ## 9. Testing architecture [built]
 

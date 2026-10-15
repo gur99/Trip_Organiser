@@ -69,7 +69,7 @@ export async function seedCover(tripId: string, image: Buffer) {
   if (error) throw error;
 }
 
-/** Invitations arrive in M3; until then Editors are added by the fixture. */
+/** Adds a member directly (specs that are not about invitations). */
 export async function addMember(
   tripId: string,
   userId: string,
@@ -110,4 +110,16 @@ export async function coverFiles(tripId: string): Promise<string[]> {
     .list(tripId, { limit: 100 });
   if (error) throw error;
   return data.map((file) => file.name);
+}
+
+/** The user's role in the trip, or null when they are not a member. */
+export async function memberRole(tripId: string, userId: string) {
+  const { data, error } = await admin()
+    .from("trip_members")
+    .select("role")
+    .eq("trip_id", tripId)
+    .eq("user_id", userId)
+    .maybeSingle();
+  if (error) throw error;
+  return (data?.role as "owner" | "editor" | undefined) ?? null;
 }

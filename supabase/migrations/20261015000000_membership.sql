@@ -15,10 +15,11 @@
 -- table without checking RLS (the old row's primary key is included), and a
 -- publication's insert/update/delete setting applies to all of its tables. So
 -- trip_members is never published. Instead, every change to a trip or its
--- membership bumps the trip's row in trip_signals, whose UPDATE events are checked
--- against RLS per subscriber; clients then refetch through RLS (D31). The primary
--- key of trip_signals is a random id, so its DELETE events reveal nothing. A removed
--- member is told on their own private channel "user:<id>" (signal only).
+-- membership bumps a per-area counter in the trip's trip_signals row, whose UPDATE
+-- events are checked against RLS per subscriber; clients refetch only the area whose
+-- counter changed, through RLS (D31, D41). The primary key of trip_signals is a
+-- random id, so its DELETE events reveal nothing. A removed member is told on their
+-- own private channel "user:<id>" (signal only).
 
 -- Change signals -------------------------------------------------------------------
 
@@ -27,12 +28,15 @@ create table public.trip_signals (
   -- carry only this.
   id uuid primary key default gen_random_uuid(),
   trip_id uuid not null unique references public.trips (id) on delete cascade,
-  version bigint not null default 1,
+  -- One counter per area, so clients refetch only what changed. Later milestones
+  -- add their own (tasks_version, …). Counters only: never trip content.
+  details_version bigint not null default 1,
+  members_version bigint not null default 1,
   changed_at timestamptz not null default now()
 );
 
 comment on table public.trip_signals is
-  'One row per trip; bumped on every trip or membership change. Published to Realtime as a change signal (data is refetched through RLS).';
+  'One row per trip with a change counter per area. Published to Realtime as a change signal; data is refetched through RLS (D41).';
 
 alter table public.trip_signals enable row level security;
 
@@ -58,7 +62,7 @@ begin
 end;
 $$;
 
--- tg_argv[0]: the column that holds the trip id.
+-- tg_argv[0]: the column that holds the trip id; tg_argv[1]: the counter to bump.
 create function private.bump_trip_signal()
 returns trigger
 language plpgsql
@@ -66,9 +70,9 @@ security definer
 set search_path = ''
 as $$
 begin
-  update public.trip_signals
-     set version = version + 1, changed_at = now()
-   where trip_id = (to_jsonb(coalesce(new, old)) ->> tg_argv[0])::uuid;
+  execute format('update public.trip_signals set %I = %I + 1, changed_at = now() where trip_id = $1',
+                 tg_argv[1], tg_argv[1])
+    using (to_jsonb(coalesce(new, old)) ->> tg_argv[0])::uuid;
   return null;
 end;
 $$;
@@ -82,11 +86,11 @@ create trigger trips_create_signal
 
 create trigger trips_bump_signal
   after update on public.trips
-  for each row execute function private.bump_trip_signal('id');
+  for each row execute function private.bump_trip_signal('id', 'details_version');
 
 create trigger trip_members_bump_signal
   after insert or update or delete on public.trip_members
-  for each row execute function private.bump_trip_signal('trip_id');
+  for each row execute function private.bump_trip_signal('trip_id', 'members_version');
 
 alter publication supabase_realtime add table public.trip_signals;
 
