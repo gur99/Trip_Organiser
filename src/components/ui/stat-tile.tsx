@@ -29,7 +29,7 @@ export function StatTile({
         <IconSquare icon={icon} tone={tone} />
         <div className="flex w-full min-w-0 flex-col">
           <span className="text-numeral font-bold tabular-nums">{value}</span>
-          <span className="truncate text-sm text-muted-foreground">
+          <span className="text-sm break-words text-muted-foreground">
             {label}
           </span>
         </div>

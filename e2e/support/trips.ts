@@ -28,6 +28,7 @@ export async function seedTrip(
     timezone?: string;
     destination?: string;
     tripType?: "camping" | "hiking" | "vacation" | "road_trip" | "custom";
+    customTypeLabel?: string;
   },
 ): Promise<string> {
   const { data, error } = await admin()
@@ -39,6 +40,7 @@ export async function seedTrip(
       timezone: trip.timezone ?? "UTC",
       destination_text: trip.destination ?? null,
       trip_type: trip.tripType ?? null,
+      custom_type_label: trip.customTypeLabel ?? null,
       created_by: ownerId,
     })
     .select("id")
@@ -83,7 +85,7 @@ export async function getTrip(tripId: string) {
   const { data, error } = await admin()
     .from("trips")
     .select(
-      "name, description, destination_text, cover_path, version, trip_type, custom_type_label",
+      "name, description, destination_text, cover_path, version, trip_type, custom_type_label, start_date, end_date",
     )
     .eq("id", tripId)
     .maybeSingle();

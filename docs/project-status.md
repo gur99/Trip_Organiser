@@ -87,13 +87,13 @@ See [architecture.md](architecture.md). Key entry points:
 
 ## 6. Test status (M2b final head, local; CI runs on PR #5)
 
-| Suite                      | Command                    | Count                                                                                              |
-| -------------------------- | -------------------------- | -------------------------------------------------------------------------------------------------- |
-| Static checks + unit       | `npm run check`            | 183 unit tests (11 files)                                                                          |
-| Database (pgTAP)           | `npm run db:test`          | 189 tests (5 files), unchanged                                                                     |
-| Integration                | `npm run test:integration` | 27 (3 files), unchanged                                                                            |
-| End-to-end + accessibility | `npm run test:e2e`         | 167 passed; 9 skipped by design (layout checks that run on only one of the phone/desktop projects) |
-| Build                      | `npm run build`            | passes                                                                                             |
+| Suite                      | Command                    | Count                                                                                               |
+| -------------------------- | -------------------------- | --------------------------------------------------------------------------------------------------- |
+| Static checks + unit       | `npm run check`            | 183 unit tests (11 files)                                                                           |
+| Database (pgTAP)           | `npm run db:test`          | 189 tests (5 files), unchanged                                                                      |
+| Integration                | `npm run test:integration` | 27 (3 files), unchanged                                                                             |
+| End-to-end + accessibility | `npm run test:e2e`         | 181 passed; 11 skipped by design (layout checks that run on only one of the phone/desktop projects) |
+| Build                      | `npm run build`            | passes                                                                                              |
 
 ## 7. Known bugs and limitations
 

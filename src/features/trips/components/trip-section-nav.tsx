@@ -34,6 +34,9 @@ const SECTIONS = [
  * - The current section is always scrolled into view.
  * Logical sides throughout, so everything mirrors in RTL.
  */
+/** Width of the edge fades (w-12). The current tab is kept clear of them. */
+const EDGE_FADE_PX = 48;
+
 export function TripSectionNav({ tripId }: { tripId: string }) {
   const t = useTranslations("trip.sections");
   const segment = useSelectedLayoutSegment();
@@ -60,27 +63,45 @@ export function TripSectionNav({ tripId }: { tripId: string }) {
     };
   }, []);
 
-  // Keep the current tab visible, also after navigating between sections. Only the
-  // tab strip scrolls (scrollIntoView would scroll the page too). Rect deltas and
-  // scrollBy are both physical, so this works the same in LTR and RTL.
+  // Keep the current tab fully visible, also after navigating between sections.
+  // Only the tab strip scrolls (scrollIntoView would scroll the page too). Rect
+  // deltas and scrollBy are both physical, so this works the same in LTR and RTL.
+  // It runs again when the tab's size changes (for example when the web font
+  // finishes loading and every tab gets a little wider).
   useEffect(() => {
     const scroller = scrollerRef.current;
     const link = activeRef.current;
     if (!scroller || !link) return;
-    const box = scroller.getBoundingClientRect();
-    const tab = link.getBoundingClientRect();
-    const margin = 40; // clear of the edge fades
-    let delta = 0;
-    if (tab.left < box.left + margin) delta = tab.left - box.left - margin;
-    else if (tab.right > box.right - margin)
-      delta = tab.right - box.right + margin;
-    if (delta !== 0) {
-      scroller.scrollBy({
-        left: delta,
-        behavior: hasScrolled.current ? "smooth" : "instant",
-      });
-    }
+    const reveal = (behavior: ScrollBehavior) => {
+      const box = scroller.getBoundingClientRect();
+      const tab = link.getBoundingClientRect();
+      // Fully clear of the edge fades (EDGE_FADE_PX) with a little air.
+      const margin = EDGE_FADE_PX + 8;
+      let delta = 0;
+      if (tab.left < box.left + margin) delta = tab.left - box.left - margin;
+      else if (tab.right > box.right - margin)
+        delta = tab.right - box.right + margin;
+      if (delta !== 0) scroller.scrollBy({ left: delta, behavior });
+    };
+    reveal(hasScrolled.current ? "smooth" : "instant");
     hasScrolled.current = true;
+
+    // The observer also reports once right away; skip that one so it does not cut
+    // short the smooth scroll above.
+    let initial = true;
+    const observer = new ResizeObserver(() => {
+      if (initial) initial = false;
+      else reveal("instant");
+    });
+    observer.observe(link);
+    let cancelled = false;
+    void document.fonts?.ready.then(() => {
+      if (!cancelled) reveal("instant");
+    });
+    return () => {
+      cancelled = true;
+      observer.disconnect();
+    };
   }, [segment]);
 
   function scrollBy(direction: "start" | "end") {

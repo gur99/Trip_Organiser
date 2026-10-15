@@ -226,6 +226,9 @@ function TripFormInner({
             label={t("form.startDateLabel")}
             name="startDate"
             type="date"
+            // Dates read left to right in both languages (like numbers, emails and
+            // passwords); the value is always ISO (YYYY-MM-DD) whatever the UI language.
+            dir="ltr"
             required
             min={MIN_ISO_DATE}
             max={MAX_ISO_DATE}
@@ -242,6 +245,9 @@ function TripFormInner({
             label={t("form.endDateLabel")}
             name="endDate"
             type="date"
+            // Dates read left to right in both languages (like numbers, emails and
+            // passwords); the value is always ISO (YYYY-MM-DD) whatever the UI language.
+            dir="ltr"
             required
             min={isIsoDate(live.startDate) ? live.startDate : MIN_ISO_DATE}
             max={MAX_ISO_DATE}

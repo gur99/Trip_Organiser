@@ -37,6 +37,16 @@ const TEXT = {
     customLabel: "Name of the trip type",
     threeDays: "3 days",
     edit: "Edit trip",
+    longType: "Multi-generational family reunion week",
+    deleteTrip: "Delete trip",
+    confirmLabel: "Type the trip name to confirm",
+    confirm: "Delete permanently",
+    lost: [
+      "Trip details, dates and the cover photo",
+      "Everything shared in this trip",
+      "Every participant's personal checklist for this trip",
+      "1 other participant will lose access.",
+    ],
   },
   he: {
     name: "שם הטיול",
@@ -49,6 +59,16 @@ const TEXT = {
     customLabel: "שם סוג הטיול",
     threeDays: "3 ימים",
     edit: "עריכת הטיול",
+    longType: "מפגש משפחתי רב-דורי בסוף שבוע ארוך",
+    deleteTrip: "מחיקת הטיול",
+    confirmLabel: "הקלידו את שם הטיול לאישור",
+    confirm: "מחיקה לצמיתות",
+    lost: [
+      "פרטי הטיול, התאריכים ותמונת השער",
+      "כל מה ששותף בטיול",
+      "רשימת הציוד האישית של כל משתתף בטיול הזה",
+      "משתתף אחד נוסף יאבד את הגישה.",
+    ],
   },
 } as const;
 
@@ -173,6 +193,180 @@ for (const locale of ["en", "he"] as const) {
       if (locale === "en") expect(details.x).toBeGreaterThan(main.x);
       else expect(details.x).toBeLessThan(main.x);
       expect(details.width).toBeCloseTo(320, -1);
+    });
+  });
+}
+
+for (const locale of ["en", "he"] as const) {
+  const t = TEXT[locale];
+
+  test.describe(`final quality checks (${locale})`, () => {
+    test("a long custom type wraps in its stat tile instead of being cut", async ({
+      page,
+    }) => {
+      const user = await createUser({ prefix: "long-type", locale });
+      const tripId = await seedTrip(user.id, {
+        name: unique("Reunion"),
+        tripType: "custom",
+        customTypeLabel: t.longType,
+      });
+      await signIn(page, user);
+      await page.goto(`/trips/${tripId}`);
+
+      const tile = page.getByTestId("trip-stats").getByText(t.longType);
+      await expect(tile).toBeVisible();
+      // The whole label is shown: no element in the tile ends in an ellipsis or
+      // clips its text, and the page does not overflow.
+      const fits = await tile.evaluate((element) => {
+        const statTile = element.closest('[data-slot="stat-tile"]')!;
+        return [...statTile.querySelectorAll("*")].every((node) => {
+          const style = getComputedStyle(node);
+          if (style.display === "inline") return true;
+          return (
+            style.textOverflow !== "ellipsis" &&
+            node.scrollWidth <= node.clientWidth + 1
+          );
+        });
+      });
+      expect(fits).toBe(true);
+      expect(
+        await page.evaluate(
+          () => document.documentElement.scrollWidth - window.innerWidth,
+        ),
+      ).toBeLessThanOrEqual(0);
+    });
+
+    test("section tabs show hidden tabs and bring the current one fully into view", async ({
+      page,
+      isMobile,
+    }) => {
+      test.skip(!isMobile, "The tabs overflow only on narrow screens");
+      const user = await createUser({ prefix: "tabs-clear", locale });
+      const tripId = await seedTrip(user.id, { name: unique("Tabs") });
+      await signIn(page, user);
+
+      for (const section of [
+        "",
+        "equipment",
+        "map",
+        "tasks",
+        "participants",
+        "settings",
+      ]) {
+        await page.goto(`/trips/${tripId}${section ? `/${section}` : ""}`);
+        const nav = page.getByTestId("trip-sections");
+        const current = nav.locator('[aria-current="page"]');
+        await expect(current).toBeVisible();
+        // Wait for the strip to settle, then measure against the visible fades.
+        await expect
+          .poll(async () => {
+            const navBox = await box(nav);
+            const tab = await box(current);
+            const hint = async (side: "start" | "end") =>
+              (await page
+                .getByTestId(`trip-sections-more-${side}`)
+                .getAttribute("data-visible")) === "true";
+            // Physical sides: start is left in English, right in Hebrew.
+            const [leftHint, rightHint] =
+              locale === "en"
+                ? [await hint("start"), await hint("end")]
+                : [await hint("end"), await hint("start")];
+            const fade = 48;
+            const left = tab.x - navBox.x;
+            const right = navBox.x + navBox.width - (tab.x + tab.width);
+            return (
+              left >= (leftHint ? fade : 0) && right >= (rightHint ? fade : 0)
+            );
+          })
+          .toBe(true);
+      }
+      // Hidden tabs are announced visually at the edge where they are.
+      await expect(
+        page.getByTestId("trip-sections-more-start"),
+      ).toHaveAttribute("data-visible", "true");
+      await page.goto(`/trips/${tripId}`);
+      await expect(page.getByTestId("trip-sections-more-end")).toHaveAttribute(
+        "data-visible",
+        "true",
+      );
+    });
+
+    test("date inputs read left to right and save the same ISO dates in any language", async ({
+      page,
+    }) => {
+      const user = await createUser({ prefix: "dates", locale });
+      await signIn(page, user);
+      await page.goto("/trips/new");
+      await expect(page.locator("html")).toHaveAttribute(
+        "dir",
+        locale === "he" ? "rtl" : "ltr",
+      );
+
+      const start = page.getByLabel(t.start);
+      const end = page.getByLabel(t.end);
+      await expect(start).toHaveAttribute("dir", "ltr");
+      await expect(end).toHaveAttribute("dir", "ltr");
+      const name = unique("Dates");
+      await page.getByLabel(t.name).fill(name);
+      await start.fill("2027-04-12");
+      await end.fill("2027-04-14");
+      await expect(start).toHaveValue("2027-04-12");
+      await expect(page.getByTestId("trip-length-chip")).toHaveText(
+        t.threeDays,
+      );
+      await page.getByRole("button", { name: t.create }).click();
+
+      await expect(page).toHaveURL(/\/trips\/[0-9a-f-]{36}$/);
+      const saved = await getTrip(await findTripIdByName(name));
+      expect(saved?.start_date).toBe("2027-04-12");
+      expect(saved?.end_date).toBe("2027-04-14");
+    });
+
+    test("the deletion sheet is accurate, gated by the name and usable with the keyboard open", async ({
+      page,
+      isMobile,
+    }) => {
+      const user = await createUser({ prefix: "delete-qa", locale });
+      const name = unique(locale === "he" ? "למחיקה" : "To delete");
+      const tripId = await seedTrip(user.id, { name });
+      const editor = await createUser({ prefix: "delete-qa-editor" });
+      await addMember(tripId, editor.id);
+      await signIn(page, user);
+      await page.goto(`/trips/${tripId}/settings`);
+      await page.getByRole("button", { name: t.deleteTrip }).click();
+
+      const dialog = page.getByRole("alertdialog");
+      await expect(dialog).toContainText(name);
+      for (const line of t.lost) await expect(dialog).toContainText(line);
+
+      // A phone with the on-screen keyboard open has much less height.
+      if (isMobile) await page.setViewportSize({ width: 375, height: 420 });
+      const field = dialog.getByLabel(t.confirmLabel);
+      const confirm = dialog.getByRole("button", { name: t.confirm });
+      await field.fill(name.slice(0, -1));
+      await expect(confirm).toBeDisabled();
+      await field.fill(` ${name} `);
+      await expect(confirm).toBeEnabled();
+
+      // Everything stays reachable inside the sheet.
+      await confirm.scrollIntoViewIfNeeded();
+      await expect(confirm).toBeInViewport();
+      await field.scrollIntoViewIfNeeded();
+      await expect(field).toBeInViewport();
+
+      // Keyboard: focus stays inside the dialog, and Esc closes it.
+      await field.focus();
+      for (let index = 0; index < 4; index++) {
+        await page.keyboard.press("Tab");
+        expect(
+          await dialog.evaluate((element) =>
+            element.contains(document.activeElement),
+          ),
+        ).toBe(true);
+      }
+      await page.keyboard.press("Escape");
+      await expect(dialog).toBeHidden();
+      expect(await getTrip(tripId)).not.toBeNull();
     });
   });
 }

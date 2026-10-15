@@ -360,6 +360,23 @@ Everything in the plan, in two reviewed phases:
   - **Robustness:** long unbroken user content wraps instead of widening pages; the
     auth header shows only the mark below 360 px.
 
+### Final quality checks (owner request, 2026-10-15)
+
+- **Stat tiles:** long custom type labels (up to 40 characters) wrap fully; on phones
+  the type tile takes its own row. Previously they were cut with an ellipsis.
+- **Section tabs:** the current tab is kept fully clear of the 48 px edge fades and
+  is re-checked when the web font finishes loading (the production build measured
+  before the font swap, leaving the Hebrew "Tasks" tab 41 px from the edge, under
+  the fade). Edge fades show hidden tabs on either side.
+- **Dates in Hebrew:** date inputs are explicitly left-to-right (like numbers,
+  emails and passwords); values are ISO in every language and save identically.
+- **Deletion:** the sheet lists exactly what is deleted and who loses access, stays
+  disabled until the exact name (trimmed) is typed, keeps every control reachable
+  in a keyboard-height viewport, traps focus and closes with Esc. The viewport now
+  uses `interactive-widget=resizes-content`, so on Android the keyboard shrinks the
+  layout and bottom sheets and sticky action bars stay above it.
+- Regression tests for all four, each shown to fail without its fix (tabs, tiles).
+
 ### Deviations from the plan (all reviewed or approved)
 
 - Auth screens: a full-screen photo with a frosted card instead of a split screen
@@ -373,14 +390,14 @@ Everything in the plan, in two reviewed phases:
 
 ### Tests
 
-| Suite                                         | Result (local, final head)                                                              |
-| --------------------------------------------- | --------------------------------------------------------------------------------------- |
-| `npm run check`                               | 183 unit tests (18 new: `tripCountdown`, `pickNextTrip`)                                |
-| pgTAP                                         | 189/189, unchanged (run directly against the local DB; `npm run db:test` runs in CI)    |
-| `npm run test:integration`                    | 27/27, unchanged                                                                        |
-| `npm run test:e2e`                            | 167 passed, 9 skipped by design (new: `e2e/design.spec.ts`, `e2e/design-trips.spec.ts`) |
-| `npm run build`                               | passes                                                                                  |
-| Database / integration / Supabase client code | untouched (`supabase/`, `tests/integration/`, `src/lib/supabase/`)                      |
+| Suite                                         | Result (local, final head)                                                               |
+| --------------------------------------------- | ---------------------------------------------------------------------------------------- |
+| `npm run check`                               | 183 unit tests (18 new: `tripCountdown`, `pickNextTrip`)                                 |
+| pgTAP                                         | 189/189, unchanged (run directly against the local DB; `npm run db:test` runs in CI)     |
+| `npm run test:integration`                    | 27/27, unchanged                                                                         |
+| `npm run test:e2e`                            | 181 passed, 11 skipped by design (new: `e2e/design.spec.ts`, `e2e/design-trips.spec.ts`) |
+| `npm run build`                               | passes                                                                                   |
+| Database / integration / Supabase client code | untouched (`supabase/`, `tests/integration/`, `src/lib/supabase/`)                       |
 
 ### Known limitations
 

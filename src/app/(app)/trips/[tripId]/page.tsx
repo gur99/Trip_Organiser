@@ -11,7 +11,8 @@ import { TripDetailsList } from "@/features/trips/components/trip-details-list";
 import { getTripForMember } from "@/features/trips/queries";
 
 /**
- * Overview: stat tiles under the hero, then the trip's details. On `lg` the
+ * Overview: stat tiles under the hero (on phones the type tile takes its own row,
+ * so long custom labels wrap instead of being cut), then the trip's details. On `lg` the
  * details sit in a 20rem summary column next to the main column; on phones they
  * come first (they are first in the DOM, and the grid moves them on `lg`).
  */
@@ -26,7 +27,7 @@ export default async function TripOverviewPage({
   return (
     <div className="flex flex-col gap-6">
       <section aria-label={t("stats.label")} data-testid="trip-stats">
-        <ul className="grid grid-cols-3 gap-2 sm:gap-4">
+        <ul className="grid grid-cols-2 gap-2 sm:grid-cols-3 sm:gap-4">
           <li className="min-w-0">
             <StatTile
               icon={CalendarDays}
@@ -43,12 +44,13 @@ export default async function TripOverviewPage({
               })}
             />
           </li>
-          <li className="min-w-0">
+          <li className="col-span-2 min-w-0 sm:col-span-1">
             <StatTile
               icon={TYPE_ICONS[trip.tripType ?? "none"]}
               value={
                 trip.tripType ? (
-                  <span className="block truncate text-h2">
+                  // Custom labels can be long (40 characters): wrap, never cut.
+                  <span className="block text-base leading-snug font-semibold break-words">
                     <TripTypeLabel
                       tripType={trip.tripType}
                       customTypeLabel={trip.customTypeLabel}
