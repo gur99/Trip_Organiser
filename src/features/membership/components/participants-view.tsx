@@ -2,6 +2,7 @@
 
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import {
+  Copy,
   Crown,
   DoorOpen,
   EllipsisVertical,
@@ -13,7 +14,7 @@ import {
 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { toast } from "sonner";
 
 import { richTags } from "@/components/i18n/rich-text";
@@ -47,6 +48,14 @@ import { ConfirmActionDialog } from "./confirm-action-dialog";
 import { InviteDialog } from "./invite-dialog";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
+
+/** The element if it is still on the page, otherwise the heading with this id. */
+function stillThereOr(
+  element: HTMLElement | null,
+  headingId: string,
+): HTMLElement | null {
+  return element?.isConnected ? element : document.getElementById(headingId);
+}
 
 /**
  * The Participants section. Data comes from the client cache (seeded by the server
@@ -168,7 +177,20 @@ function ParticipantRow({
   const queryClient = useQueryClient();
   const router = useRouter();
   const [dialog, setDialog] = useState<"transfer" | "remove" | null>(null);
+  const manageButton = useRef<HTMLButtonElement>(null);
   const name = person.displayName;
+  const focusBack = () =>
+    stillThereOr(manageButton.current, "participants-title");
+
+  async function copyEmail() {
+    if (!person.email) return;
+    try {
+      await navigator.clipboard.writeText(person.email);
+      toast.success(t("emailCopied"));
+    } catch {
+      toast.error(t("emailCopyFailed"));
+    }
+  }
 
   function refreshMembership() {
     void queryClient.invalidateQueries({
@@ -179,33 +201,44 @@ function ParticipantRow({
   }
 
   return (
-    <li className="flex items-center gap-3 py-3 first:pt-0 last:pb-0">
+    // Narrow lists: name, role pill and email stack beside the avatar, and names
+    // wrap rather than shrink to a few letters. From 32rem the pill gets its own
+    // column at the end.
+    <li className="grid grid-cols-[2.5rem_minmax(0,1fr)_auto] items-center gap-x-3 gap-y-1 py-3 first:pt-0 last:pb-0 @lg:grid-cols-[2.5rem_minmax(0,1fr)_auto_auto]">
       <UserAvatar
         name={name}
         url={person.avatarUrl}
-        className="size-10 shrink-0"
+        className="row-span-3 size-10 self-start @lg:row-span-2 @lg:self-center"
       />
-      <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-        <p className="flex min-w-0 flex-wrap items-center gap-x-2">
-          <span dir="auto" className="truncate font-semibold">
-            {name}
-          </span>
-          {isMe ? (
-            <span className="text-sm text-muted-foreground">({t("you")})</span>
-          ) : null}
-        </p>
-        {person.email ? (
-          // LTR so a long address loses its end, not its beginning; aligned to
-          // the start side of the row in both directions.
-          <p
-            dir="ltr"
-            className="truncate text-sm text-muted-foreground rtl:text-end"
-          >
-            {person.email}
-          </p>
+      <p className="col-start-2 row-start-1 flex min-w-0 flex-wrap items-baseline gap-x-2">
+        <span dir="auto" className="font-semibold [overflow-wrap:anywhere]">
+          {name}
+        </span>
+        {isMe ? (
+          <span className="text-sm text-muted-foreground">({t("you")})</span>
         ) : null}
-      </div>
-      <StatusPill tone={person.role === "owner" ? "primary" : "neutral"}>
+      </p>
+      {person.email ? (
+        // Owner only. The full address is in the accessible name and the tooltip,
+        // and one tap copies it, so a truncated address is never a dead end. The
+        // text is LTR so a long address loses its end, not its beginning.
+        <button
+          type="button"
+          onClick={copyEmail}
+          title={person.email}
+          aria-label={t("copyEmail", { email: person.email })}
+          className="col-start-2 row-start-3 flex min-h-6 max-w-full items-center gap-1.5 justify-self-start rounded text-sm text-muted-foreground focus-ring hover:text-foreground @lg:row-start-2"
+        >
+          <span dir="ltr" className="truncate">
+            {person.email}
+          </span>
+          <Copy aria-hidden className="size-3.5 shrink-0" />
+        </button>
+      ) : null}
+      <StatusPill
+        tone={person.role === "owner" ? "primary" : "neutral"}
+        className="col-start-2 row-start-2 justify-self-start @lg:col-start-3 @lg:row-span-2 @lg:row-start-1 @lg:justify-self-end"
+      >
         {tRoles(person.role)}
       </StatusPill>
       {canManage ? (
@@ -213,9 +246,11 @@ function ParticipantRow({
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <Button
+                ref={manageButton}
                 type="button"
                 variant="ghost"
                 size="icon"
+                className="col-start-3 row-span-3 row-start-1 self-start @lg:col-start-4 @lg:row-span-2 @lg:self-center"
                 aria-label={t("manage", { name })}
               >
                 <EllipsisVertical aria-hidden />
@@ -241,9 +276,17 @@ function ParticipantRow({
             onOpenChange={(open) => setDialog(open ? "transfer" : null)}
             title={t.rich("transfer.title", { ...richTags, name })}
             description={t.rich("transfer.body", { ...richTags, name })}
+            extra={
+              <ul className="flex list-disc flex-col gap-1.5 rounded-xl bg-primary-tint/60 py-3 ps-8 pe-4 text-sm">
+                <li>{t.rich("transfer.newOwner", { ...richTags, name })}</li>
+                <li>{t("transfer.youEditor")}</li>
+                <li>{t("transfer.youLose")}</li>
+              </ul>
+            }
             confirmLabel={t("transfer.confirm")}
             pendingLabel={t("transfer.pending")}
             action={() => transferOwnership(tripId, person.userId)}
+            returnFocus={focusBack}
             onDone={() => {
               toast.success(t.rich("transfer.done", { ...richTags, name }));
               refreshMembership();
@@ -256,13 +299,14 @@ function ParticipantRow({
             title={t.rich("removeDialog.title", { ...richTags, name })}
             description={t("removeDialog.body")}
             extra={
-              <p className="text-sm text-muted-foreground">
+              <p className="rounded-xl bg-muted p-3 text-sm">
                 {t("removeDialog.rejoin")}
               </p>
             }
             confirmLabel={t("removeDialog.confirm")}
             pendingLabel={t("removeDialog.pending")}
             action={() => removeParticipant(tripId, person.userId)}
+            returnFocus={focusBack}
             onDone={() => {
               toast.success(t.rich("removeDialog.done", { ...richTags, name }));
               refreshMembership();
@@ -294,6 +338,7 @@ function InviteLinksCard({
   const t = useTranslations("participants.links");
   const queryClient = useQueryClient();
   const [revoking, setRevoking] = useState<string | null>(null);
+  const revokeButton = useRef<HTMLButtonElement | null>(null);
   // Day counts only: the same on the server and in any time zone.
   const [now] = useState(() => Date.now());
 
@@ -341,7 +386,10 @@ function InviteLinksCard({
                   variant="outline"
                   size="sm"
                   aria-describedby={detailsId}
-                  onClick={() => setRevoking(invite.id)}
+                  onClick={(event) => {
+                    revokeButton.current = event.currentTarget;
+                    setRevoking(invite.id);
+                  }}
                 >
                   {t("revoke")}
                 </Button>
@@ -361,6 +409,9 @@ function InviteLinksCard({
         confirmLabel={t("revokeConfirm")}
         pendingLabel={t("revoking")}
         action={() => revokeInvite(tripId, revoking ?? "")}
+        returnFocus={() =>
+          stillThereOr(revokeButton.current, "invite-links-title")
+        }
         onDone={() => {
           toast.success(t("revoked"));
           void queryClient.invalidateQueries({

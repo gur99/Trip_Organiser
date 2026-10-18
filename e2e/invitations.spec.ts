@@ -1,8 +1,8 @@
 import { randomUUID } from "node:crypto";
 
-import AxeBuilder from "@axe-core/playwright";
 import { expect, type Page, test } from "@playwright/test";
 
+import { expectNoViolations } from "./support/a11y";
 import { setLocaleCookie, signIn } from "./support/auth";
 import { createInviteLink, revokeInviteLink } from "./support/invites";
 import { onTestOrigin, waitForEmail } from "./support/mailpit";
@@ -13,8 +13,6 @@ import {
   TEST_PASSWORD,
   uniqueEmail,
 } from "./support/users";
-
-const WCAG = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];
 
 const TEXT = {
   en: {
@@ -39,13 +37,6 @@ const TEXT = {
 
 const unique = (name: string) => `${name} ${randomUUID().slice(0, 6)}`;
 const heading = (page: Page) => page.getByRole("heading", { level: 1 });
-
-async function expectNoViolations(page: Page, label: string) {
-  // After an in-app navigation Next.js streams the new <title> in separately.
-  await expect(page).toHaveTitle(/\S/);
-  const results = await new AxeBuilder({ page }).withTags(WCAG).analyze();
-  expect(results.violations, label).toEqual([]);
-}
 
 /** Records every request after the first, to prove the token never travels again. */
 function recordLaterRequests(page: Page) {

@@ -351,13 +351,13 @@
     "title": "Invitation",
     "guest": {
       "title": "You're invited to a trip",
-      "body": "Sign in or create an account to continue. You'll see the trip once you choose to join.",
+      "body": "Sign in or create an account to continue. If you choose to join, you become an Editor and the trip's details are shown to you.",
       "signIn": "Sign in",
       "createAccount": "Create an account"
     },
     "join": {
       "title": "Join this trip?",
-      "body": "Someone invited you to plan a trip together. You'll join as an Editor and see everything once you're in.",
+      "body": "Joining makes you an Editor: you can see the trip's details and help plan it. Nothing about the trip is shown before you join.",
       "submit": "Join trip",
       "submitting": "Joining…",
       "notNow": "Not now"
@@ -428,15 +428,18 @@
     },
     "transfer": {
       "title": "Make <bdi>{name}</bdi> the owner?",
-      "body": "<bdi>{name}</bdi> will manage trip settings, invite links and participants, and can delete the trip. You'll become an Editor and lose these controls.",
+      "body": "Ownership moves to <bdi>{name}</bdi> as soon as you confirm:",
       "confirm": "Make owner",
       "pending": "Transferring…",
-      "done": "<bdi>{name}</bdi> is now the owner."
+      "done": "<bdi>{name}</bdi> is now the owner.",
+      "newOwner": "<bdi>{name}</bdi> becomes the Owner.",
+      "youEditor": "You become an Editor.",
+      "youLose": "You immediately lose the Owner's permissions: trip settings, invite links, managing participants and deleting the trip. Only the new Owner can give them back."
     },
     "removeDialog": {
       "title": "Remove <bdi>{name}</bdi> from the trip?",
       "body": "They lose access right away. Tasks assigned to them and the group equipment they were bringing become unassigned, and their private checklist for this trip is permanently deleted.",
-      "rejoin": "Anyone with an active invite link can join again. Revoke links you no longer want used.",
+      "rejoin": "This doesn't ban them: they can join again with any invite link that's still valid. To prevent that, revoke your active links.",
       "confirm": "Remove",
       "pending": "Removing…",
       "done": "<bdi>{name}</bdi> was removed from the trip."
@@ -454,6 +457,9 @@
     "ownerNote": {
       "title": "You're the owner",
       "body": "To leave this trip, first make another participant the owner."
-    }
+    },
+    "copyEmail": "Copy email address {email}",
+    "emailCopied": "Email address copied",
+    "emailCopyFailed": "Couldn't copy the email address."
   }
 }

@@ -22,8 +22,9 @@ import { fetchTripSignal, tripKeys } from "../participants";
  * - Listens on the private channel "trip:<id>" (members only) for UPDATE signals on
  *   trip_signals, and on the user's own channel for "membership_ended".
  * - The trip's counters are also a query that refetches on window focus, on
- *   reconnect, and whenever the channel (re)subscribes, so a missed event is caught
- *   up. Realtime only makes updates faster; access is enforced by RLS.
+ *   reconnect, whenever the channel (re)subscribes, and every 30 s while visible,
+ *   so a missed event is caught up. Realtime only makes updates faster; access is
+ *   enforced by RLS.
  * - When a counter moves, only that area is refetched: membership → participants
  *   and links (+ a server refresh for role-dependent parts); details → a server
  *   refresh.
@@ -51,8 +52,10 @@ export function TripLiveUpdates({
     queryKey: tripKeys.signal(tripId),
     queryFn: () => fetchTripSignal(createClient(), tripId),
     initialData: initialSignal,
-    // Cheap (one row by key): always check on focus and reconnect.
+    // Cheap (one row by key): always check on focus and reconnect, and every
+    // 30 s while the tab is visible, as a last safety net for a lost event.
     staleTime: 0,
+    refetchInterval: 30_000,
   });
 
   const accessEnded = useEffectEvent(() => {
@@ -94,6 +97,15 @@ export function TripLiveUpdates({
     void queryClient.invalidateQueries({ queryKey: tripKeys.signal(tripId) });
   });
 
+  // Realtime can report a channel as subscribed slightly before database changes
+  // flow on it, so each (re)subscription re-reads the counters now and once more
+  // shortly after.
+  const settleTimers = useRef<ReturnType<typeof setTimeout>[]>([]);
+  const recheckAfterSubscribe = useEffectEvent(() => {
+    recheck();
+    settleTimers.current.push(setTimeout(() => recheck(), 2000));
+  });
+
   useEffect(() => {
     const supabase = createClient();
     let cancelled = false;
@@ -128,7 +140,7 @@ export function TripLiveUpdates({
           )
           // Every (re)subscription, and every failure (for example access was
           // lost while offline), re-reads the counters to catch up.
-          .subscribe(() => recheck()),
+          .subscribe(() => recheckAfterSubscribe()),
         supabase
           .channel(`user:${userId}`, { config: { private: true } })
           .on("broadcast", { event: "membership_ended" }, ({ payload }) => {
@@ -140,8 +152,10 @@ export function TripLiveUpdates({
       );
     })();
 
+    const timers = settleTimers.current;
     return () => {
       cancelled = true;
+      for (const timer of timers.splice(0)) clearTimeout(timer);
       for (const channel of channels) void supabase.removeChannel(channel);
     };
   }, [tripId, userId]);

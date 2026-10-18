@@ -34,6 +34,7 @@ export function ConfirmActionDialog({
   destructive = false,
   action,
   onDone,
+  returnFocus,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
@@ -45,6 +46,12 @@ export function ConfirmActionDialog({
   destructive?: boolean;
   action: () => Promise<MembershipResult>;
   onDone: () => void;
+  /**
+   * Where focus goes when the dialog closes (dialogs opened from a menu have no
+   * trigger to return to). Usually the button that opened it; when the action
+   * removed that button, a nearby heading.
+   */
+  returnFocus?: () => HTMLElement | null;
 }) {
   const t = useTranslations("participants");
   const tErrors = useTranslations("membership.errors");
@@ -79,7 +86,17 @@ export function ConfirmActionDialog({
         onOpenChange(next);
       }}
     >
-      <AlertDialogContent>
+      <AlertDialogContent
+        onCloseAutoFocus={(event) => {
+          const target = returnFocus?.();
+          if (!target) return;
+          event.preventDefault();
+          if (!target.matches("button, a, input, [tabindex]")) {
+            target.setAttribute("tabindex", "-1");
+          }
+          target.focus();
+        }}
+      >
         <AlertDialogHeader>
           <AlertDialogTitle className={destructive ? "text-destructive" : ""}>
             {title}

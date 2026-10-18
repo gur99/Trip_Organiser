@@ -1,8 +1,8 @@
 import { randomUUID } from "node:crypto";
 
-import AxeBuilder from "@axe-core/playwright";
 import { type Browser, expect, type Page, test } from "@playwright/test";
 
+import { expectNoViolations } from "./support/a11y";
 import { setLocaleCookie, signIn } from "./support/auth";
 import { createExpiredInviteLink, createInviteLink } from "./support/invites";
 import { onTestOrigin, waitForEmail } from "./support/mailpit";
@@ -14,8 +14,6 @@ import {
   type TestUser,
   uniqueEmail,
 } from "./support/users";
-
-const WCAG = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];
 
 const TEXT = {
   en: {
@@ -53,17 +51,13 @@ const TEXT = {
 } as const;
 type Locale = keyof typeof TEXT;
 
+/** Changes made in another browser arrive through Realtime and a refetch. */
+const LIVE = { timeout: 15_000 };
+
 const unique = (name: string) => `${name} ${randomUUID().slice(0, 6)}`;
 const participantsPath = (tripId: string) => `/trips/${tripId}/participants`;
 const list = (page: Page) => page.getByTestId("participants");
 const dialog = (page: Page) => page.getByRole("alertdialog");
-
-async function expectNoViolations(page: Page, label: string) {
-  // After an in-app navigation Next.js streams the new <title> in separately.
-  await expect(page).toHaveTitle(/\S/);
-  const results = await new AxeBuilder({ page }).withTags(WCAG).analyze();
-  expect(results.violations, label).toEqual([]);
-}
 
 /** A second, independent browser (its own cookies and storage), signed in. */
 async function secondBrowser(browser: Browser, user: TestUser, locale: Locale) {
@@ -100,6 +94,8 @@ for (const locale of ["en", "he"] as const) {
       page,
       browser,
     }) => {
+      // Several browsers, Realtime round trips and accessibility scans.
+      test.slow();
       const owner = await createUser({
         prefix: "pt-owner",
         displayName: "Maya Cohen",
@@ -126,11 +122,14 @@ for (const locale of ["en", "he"] as const) {
         onTestOrigin(url, test.info().project.use.baseURL!),
       );
       await second.page.getByRole("button", { name: text.join }).click();
-      await expect(second.page).toHaveURL(new RegExp(`/trips/${tripId}$`));
+      await expect(second.page).toHaveURL(
+        new RegExp(`/trips/${tripId}$`),
+        LIVE,
+      );
       expect(await memberRole(tripId, guest.id)).toBe("editor");
 
       // The Owner's list updates live, without a reload.
-      await expect(list(page).getByText("Daniel Levi")).toBeVisible();
+      await expect(list(page).getByText("Daniel Levi")).toBeVisible(LIVE);
       await expect(list(page).getByText(guest.email)).toBeVisible();
       await expectNoViolations(page, "owner participants");
 
@@ -152,11 +151,11 @@ for (const locale of ["en", "he"] as const) {
       await dialog(page)
         .getByRole("button", { name: text.removeConfirm, exact: true })
         .click();
-      await expect(list(page).getByText("Daniel Levi")).toHaveCount(0);
+      await expect(list(page).getByText("Daniel Levi")).toHaveCount(0, LIVE);
       expect(await memberRole(tripId, guest.id)).toBeNull();
 
-      await expect(second.page).not.toHaveURL(/\/trips\//);
-      await expect(second.page.getByText(text.accessEnded)).toBeVisible();
+      await expect(second.page).not.toHaveURL(/\/trips\//, LIVE);
+      await expect(second.page.getByText(text.accessEnded)).toBeVisible(LIVE);
 
       // Nothing about the trip is reachable any more.
       const response = await second.page.goto(participantsPath(tripId));
@@ -169,7 +168,10 @@ for (const locale of ["en", "he"] as const) {
         onTestOrigin(url, test.info().project.use.baseURL!),
       );
       await second.page.getByRole("button", { name: text.join }).click();
-      await expect(second.page).toHaveURL(new RegExp(`/trips/${tripId}$`));
+      await expect(second.page).toHaveURL(
+        new RegExp(`/trips/${tripId}$`),
+        LIVE,
+      );
       expect(await memberRole(tripId, guest.id)).toBe("editor");
       await second.context.close();
     });
@@ -178,6 +180,8 @@ for (const locale of ["en", "he"] as const) {
       page,
       browser,
     }) => {
+      // Several browsers, Realtime round trips and accessibility scans.
+      test.slow();
       const owner = await createUser({
         prefix: "pt-old",
         displayName: "Noa Ben-David",
@@ -210,13 +214,14 @@ for (const locale of ["en", "he"] as const) {
       // The new Owner gets the Owner controls, the old one loses them, live.
       await expect(
         second.page.getByRole("button", { name: text.invite }),
-      ).toBeVisible();
+      ).toBeVisible(LIVE);
       await expect(page.getByRole("button", { name: text.invite })).toHaveCount(
         0,
+        LIVE,
       );
-      await expect(
-        page.getByRole("button", { name: text.leave }),
-      ).toBeVisible();
+      await expect(page.getByRole("button", { name: text.leave })).toBeVisible(
+        LIVE,
+      );
       expect(await memberRole(tripId, heir.id)).toBe("owner");
       expect(await memberRole(tripId, owner.id)).toBe("editor");
       await second.context.close();
@@ -243,6 +248,116 @@ for (const locale of ["en", "he"] as const) {
     });
   });
 }
+
+const LONG_NAMES = [
+  "Alexandria Konstantinopoulou-Montgomery",
+  "Bartholomew Featherstonehaugh III",
+  "כרמל בן-שושן ויינשטיין-אלמוג",
+  "Maximiliana von Hohenzollern-Sigmaringen",
+  "שלומציון אבוחצירא-רוזנבלום",
+  "Guinevere Ottoline Abernathy-Smythe",
+  "Jo",
+  "Leopoldina Esperança da Silva Ramos",
+  "יהונתן-אליהו מרגליות",
+  "Wilhelmina Cartwright-Fairweather",
+  "Ezekiel Thaddeus Montgomery-Hughes",
+];
+
+const horizontalOverflow = (page: Page) =>
+  page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+
+test.describe("participants: large groups, small screens and the keyboard", () => {
+  test("long names fit every phone size, sheets stay usable on short screens, and focus returns", async ({
+    page,
+  }) => {
+    // Several browsers, Realtime round trips and accessibility scans.
+    test.slow();
+    const owner = await createUser({
+      prefix: "pt-big-owner-with-a-rather-long-address",
+      displayName: "Maya Cohen",
+    });
+    const tripId = await seedTrip(owner.id, {
+      name: unique("Large Group Expedition to the Northern Highlands"),
+    });
+    const people: TestUser[] = [];
+    for (const name of LONG_NAMES) {
+      const person = await createUser({
+        prefix: "pt-big-participant-with-a-very-long-address",
+        displayName: name,
+      });
+      await addMember(tripId, person.id);
+      people.push(person);
+    }
+    await page
+      .context()
+      .grantPermissions(["clipboard-read", "clipboard-write"]);
+    await signIn(page, owner);
+
+    for (const size of [
+      { width: 320, height: 568 },
+      { width: 375, height: 667 },
+      { width: 390, height: 844 },
+    ]) {
+      await page.setViewportSize(size);
+      await page.goto(participantsPath(tripId));
+      await expect(list(page).getByRole("listitem")).toHaveCount(12);
+      expect(await horizontalOverflow(page), `${size.width}px`).toBe(0);
+    }
+
+    // The Owner can always get a full address, however it is truncated.
+    const email = page.getByRole("button", {
+      name: `Copy email address ${people[0].email}`,
+    });
+    await email.click();
+    await expect(page.getByText("Email address copied")).toBeVisible();
+    expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(
+      people[0].email,
+    );
+
+    // A short screen, as with the on-screen keyboard open; keyboard only.
+    await page.setViewportSize({ width: 375, height: 420 });
+    const manage = page.getByRole("button", {
+      name: `Manage ${LONG_NAMES[0]}`,
+    });
+    await manage.focus();
+    await page.keyboard.press("Enter");
+    await expect(
+      page.getByRole("menuitem", { name: "Make owner" }),
+    ).toBeFocused();
+    await page.keyboard.press("Enter");
+    const sheet = dialog(page);
+    await expect(sheet.getByRole("button", { name: "Cancel" })).toBeFocused();
+    for (let i = 0; i < 5; i++) await page.keyboard.press("Tab");
+    expect(
+      await page.evaluate(
+        () => !!document.activeElement?.closest('[role="alertdialog"]'),
+      ),
+    ).toBe(true);
+    const confirm = sheet.getByRole("button", { name: "Make owner" });
+    await confirm.scrollIntoViewIfNeeded();
+    await expect(confirm).toBeInViewport();
+    expect(await horizontalOverflow(page)).toBe(0);
+    await expectNoViolations(page, "transfer sheet on a short screen");
+    await page.keyboard.press("Escape");
+    await expect(manage).toBeFocused();
+
+    // After a removal the row is gone: focus lands on the list's heading.
+    await page.keyboard.press("Enter");
+    await expect(
+      page.getByRole("menuitem", { name: "Make owner" }),
+    ).toBeFocused();
+    await page.keyboard.press("ArrowDown");
+    await expect(
+      page.getByRole("menuitem", { name: "Remove from trip" }),
+    ).toBeFocused();
+    await page.keyboard.press("Enter");
+    await sheet.getByRole("button", { name: "Remove", exact: true }).click();
+    await expect(list(page).getByRole("listitem")).toHaveCount(11, LIVE);
+    await expect(
+      page.getByRole("heading", { name: "Participants", level: 2 }),
+    ).toBeFocused();
+  });
+});
 
 test.describe("participants: connectivity, cleanup and links", () => {
   test("after being offline, the participant list catches up without a reload", async ({
@@ -274,9 +389,7 @@ test.describe("participants: connectivity, cleanup and links", () => {
     await lateClient.rpc("accept_invite", { p_token: link.token });
     await context.setOffline(false);
 
-    await expect(list(page).getByText("Shira Golan")).toBeVisible({
-      timeout: 15_000,
-    });
+    await expect(list(page).getByText("Shira Golan")).toBeVisible(LIVE);
   });
 
   test("switching trips in the app leaves the old trip's channels, and leaving the trip area leaves the rest", async ({
@@ -354,6 +467,8 @@ test.describe("inviting someone without an account @desktop-only", () => {
     page,
     browser,
   }) => {
+    // Several browsers, Realtime round trips and accessibility scans.
+    test.slow();
     const owner = await createUser({
       prefix: "pt-new-owner",
       displayName: "Michal Avraham",
@@ -383,9 +498,9 @@ test.describe("inviting someone without an account @desktop-only", () => {
     await guest.getByRole("button", { name: "Get started" }).click();
     await expect(guest).toHaveURL(/\/invite$/);
     await guest.getByRole("button", { name: "Join trip" }).click();
-    await expect(guest).toHaveURL(new RegExp(`/trips/${tripId}$`));
+    await expect(guest).toHaveURL(new RegExp(`/trips/${tripId}$`), LIVE);
 
-    await expect(list(page).getByText("Omer Shapira")).toBeVisible();
+    await expect(list(page).getByText("Omer Shapira")).toBeVisible(LIVE);
     expect(await memberRole(tripId, await findUserIdByEmail(email))).toBe(
       "editor",
     );

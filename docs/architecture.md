@@ -345,6 +345,8 @@ The approved rules are in [design-guidelines.md](design-guidelines.md) (D38–D4
   `src/components/brand/` (BrandMark with an inverse variant, Brand).
 - **Layout:** container queries where the side rail changes the available width
   (dashboard grid, stat tiles); logical properties only (`check:css`).
+- **Sticky and fixed bars are opaque [M3]:** translucent bars let teal content behind
+  them pull teal labels below 4.5:1 (found by axe); use `bg-card` / `bg-background`.
 - **Imagery:** user covers are private signed URLs rendered with `srcset` over the
   stored thumbnail and cover (never the Next.js optimizer); bundled images are static
   imports through `next/image` and are listed in `src/assets/images/LICENSES.md`.
