@@ -1,6 +1,6 @@
 # Security model
 
-**Status:** implemented through M2 (2026-10-14); M3 membership, invitations and realtime built on `feature/membership-invitations` (not merged yet). Sections describe what is **built and tested**
+**Status:** implemented through M3 (2026-10-18). Sections describe what is **built and tested**
 unless marked _planned_. Every new milestone must keep these guarantees and add tests for its
 own tables (see the rules in [`CLAUDE.md`](../CLAUDE.md)).
 

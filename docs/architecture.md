@@ -171,7 +171,7 @@ session is active. **Never use `getSession()` for authorization.**
 | Membership RPCs [M3]                                                                                            | `create_invite`, `revoke_invite`, `accept_invite` (Editor only; 5 failures / 15 min; 50 participants), `remove_member`, `leave_trip`, `transfer_ownership`, `trip_participants` (email for the Owner only). Lock order: trip row first, then re-read the caller's role                                                                                                |
 | `realtime.messages` policies [M3]                                                                               | `trip:<id>` joinable by members only (plus the M1 `user:<id>` policy); no client sends                                                                                                                                                                                                                                                                                |
 
-### 6.3 Planned schema [planned M3–M8]
+### 6.3 Planned schema [planned M4–M8]
 
 | Table                                              | Key columns                                                                             | Notes                                                                                                                                                               |
 | -------------------------------------------------- | --------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |

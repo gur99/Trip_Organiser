@@ -3,24 +3,24 @@
 **This is the authoritative development status.** Update it at the end of every milestone,
 following the completion protocol in [milestones/README.md](milestones/README.md).
 
-Last updated: 2026-10-18, M3 complete on its branch (Checkpoint C: awaiting merge approval).
+Last updated: 2026-10-18, after M3 was merged (PR #6).
 
 ## 1. Current milestone
 
-**M3: Membership, invitations, realtime infrastructure**: implementation complete on
-`feature/membership-invitations`, draft PR #6, **awaiting the owner's final approval
-(Checkpoint C) and the merge**. It becomes ✅ only once PR #6 is merged with green CI.
-Record: [M03-membership-invitations.md](milestones/M03-membership-invitations.md)
-(After implementation). Decisions D41–D44.
+**None in progress.** M3 (Membership, invitations, realtime infrastructure) is complete.
+The next milestone is **M4: Tasks** ([spec](milestones/M04-tasks.md)). A new session must
+read `CLAUDE.md`, this file and the M4 spec (including its "Inputs from M3"), propose
+implementation steps and **wait for approval**.
 
 ## 2. Completed milestones
 
-| #   | Milestone                                                                | Merged                                  | Record                                                      |
-| --- | ------------------------------------------------------------------------ | --------------------------------------- | ----------------------------------------------------------- |
-| M0  | Foundations                                                              | `62bf5a5`, `8ea46f5` (direct to `main`) | [M00-foundations.md](milestones/M00-foundations.md)         |
-| M1  | Authentication, profiles, language preference, immediate global sign-out | PR #1 → merge commit `ceae728`          | [M01-auth-profiles.md](milestones/M01-auth-profiles.md)     |
-| M2  | Trips core and permanent deletion                                        | PR #3 → merge commit `9c3e868`          | [M02-trips-core.md](milestones/M02-trips-core.md)           |
-| M2b | Design Refresh ("Sunlit coast", D38–D40)                                 | PR #5 → merge commit `c55966a`          | [M02b-design-refresh.md](milestones/M02b-design-refresh.md) |
+| #   | Milestone                                                                | Merged                                  | Record                                                                    |
+| --- | ------------------------------------------------------------------------ | --------------------------------------- | ------------------------------------------------------------------------- |
+| M0  | Foundations                                                              | `62bf5a5`, `8ea46f5` (direct to `main`) | [M00-foundations.md](milestones/M00-foundations.md)                       |
+| M1  | Authentication, profiles, language preference, immediate global sign-out | PR #1 → merge commit `ceae728`          | [M01-auth-profiles.md](milestones/M01-auth-profiles.md)                   |
+| M2  | Trips core and permanent deletion                                        | PR #3 → merge commit `9c3e868`          | [M02-trips-core.md](milestones/M02-trips-core.md)                         |
+| M2b | Design Refresh ("Sunlit coast", D38–D40)                                 | PR #5 → merge commit `c55966a`          | [M02b-design-refresh.md](milestones/M02b-design-refresh.md)               |
+| M3  | Membership, invitations, realtime infrastructure (D41–D44)               | PR #6 → merge commit `d95d059`          | [M03-membership-invitations.md](milestones/M03-membership-invitations.md) |
 
 ## 3. Implemented features
 
@@ -56,7 +56,7 @@ Record: [M03-membership-invitations.md](milestones/M03-membership-invitations.md
   - Server Actions require an active session; zero-row writes check the session first.
   - Brute-force limit on the current-password check.
   - Safe redirects, no account enumeration, and email links that scanners can't consume.
-- **Membership and invitations (M3, on the branch, not merged yet):**
+- **Membership and invitations (M3):**
   - Invitation links (hash-only, 14 days, revocable, 20 per trip), `/invite/{token}` →
     httpOnly cookie → clean `/invite` with an explicit **Join trip**; new accounts come
     back to it after sign-up and onboarding.
@@ -94,9 +94,9 @@ See [architecture.md](architecture.md). Key entry points:
 | `20261013010000_session_revocation.sql`       | `private.current_user_id()`, password-change revocation trigger, policies moved to the session-aware check, Realtime private-channel policy                                                                  |
 | `20261013020000_password_change_attempts.sql` | Per-account limiter for current-password verification                                                                                                                                                        |
 | `20261014000000_trips.sql`                    | `trip_role`/`trip_type` enums, `trips`, `trip_members`, `my_trips` view, membership helpers, `guard_row_update` trigger, `create_trip` / `begin_trip_deletion` / `delete_trip`, `trip-covers` bucket + guard |
-| `20261015000000_membership.sql` (branch)      | `trip_signals` (published), `trip_invites`, accept-failure limiter, membership RPCs, `trip_participants`, trip-channel and co-participant avatar policies                                                    |
+| `20261015000000_membership.sql`               | `trip_signals` (published), `trip_invites`, accept-failure limiter, membership RPCs, `trip_participants`, trip-channel and co-participant avatar policies                                                    |
 
-## 6. Test status (M3 branch, local; CI result in the M3 record)
+## 6. Test status (CI green on PR head `312982b`; identical counts locally)
 
 | Suite                      | Command                    | Count                            |
 | -------------------------- | -------------------------- | -------------------------------- |
@@ -149,29 +149,27 @@ See [architecture.md](architecture.md). Key entry points:
 ## 9. Repository and branch state
 
 - Repository: <https://github.com/gur99/Trip_Organiser> (private). The default branch is `main`.
-- `main` = `b1bab75` (M2b merge `c55966a` plus its documentation commit).
-- `feature/membership-invitations` (M3) → draft PR #6, not merged.
+- `main` = `d95d059` (M3 merge, PR #6) plus this documentation commit. CI was green on
+  all 3 jobs for PR head `312982b` before the merge.
 - `references/` holds the owner's design reference images (including
   `references/trip cards/`, the six AI images approved as assets by D39). It is
   git-ignored on purpose: never commit, bundle or modify those files. Bundled copies
   live in `src/assets/images/` with `LICENSES.md`.
 - `design-review/` (git-ignored) holds the local M2b and M3 review screenshots.
 - Merged branches kept on GitHub: `feature/authentication`, `docs/milestone-workflow`,
-  `feature/trips-core`, `docs/design-guidelines`, `feature/design-refresh`. Delete them
-  only with approval.
+  `feature/trips-core`, `docs/design-guidelines`, `feature/design-refresh`,
+  `feature/membership-invitations`. Delete them only with approval.
 - Local development: Docker plus `npm run db:start`, then `npm run env:local`, then
   `npm run dev`. Full instructions are in `README.md`. In an older shell session Docker may
   need `sg docker -c "…"` (for example `npm run db:types` and `npm run db:test`).
 
 ## 10. Next milestone and dependencies
 
-First, the owner's final approval of M3 and the merge of PR #6 (merge commit, green CI),
-then `main` is verified and M3 marked ✅. **M4: Tasks** ([spec](milestones/M04-tasks.md))
-is next and must not start without approval. M4 reuses: `trip_signals` (add a
-`tasks_version` counter and trigger; never publish `tasks` itself unless it has a random
-single-uuid key and only shared data, D41), the composite FK to
-`trip_members (trip_id, user_id)` with ON DELETE SET NULL for assignees, the
-participants query (`tripKeys.participants`) for assignee names, and the
+**M4: Tasks** ([spec](milestones/M04-tasks.md)) is next and must not start without the
+owner's approval, in a new session. Its "Inputs from M3" section lists what to reuse:
+`trip_signals` with a new `tasks_version` counter (never publish `tasks`, D41), the
+composite FK to `trip_members` with `ON DELETE SET NULL (assignee_id)`, the participants
+query for assignee names, `TripLiveUpdates` for targeted refetching, and the
 version-conflict helpers that D44 moved to M4. After M4: M5/M6 equipment and M7 places
 can run in parallel; then M8 route, M9 overview and M10 hardening. See the
 [milestone index](milestones/README.md).

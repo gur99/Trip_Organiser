@@ -100,7 +100,7 @@ privacy enforced by the backend.
      interrupted, retrying finishes it.
   4. Counts shown in the dialog never include other users' private items.
 
-## 6. Participants, roles and invitations — planned (M3)
+## 6. Participants, roles and invitations — implemented in M3
 
 - **Two roles only (D5):**
   - **Owner:** the creator; exactly one per trip; ownership can be transferred.

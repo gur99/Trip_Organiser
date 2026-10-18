@@ -30,6 +30,32 @@ for create/edit/delete, realtime updates and conflicts that later modules reuse.
 - Realtime refresh.
 - A conflict dialog for concurrent text edits.
 
+### Inputs from M3 (already built)
+
+- **Realtime is signals only (D41).** Do not add `tasks` to the `supabase_realtime`
+  publication. Add a `tasks_version` counter to `public.trip_signals` and an AFTER
+  INSERT/UPDATE/DELETE trigger on `tasks` using
+  `private.bump_trip_signal('trip_id', 'tasks_version')`. On the client, extend
+  `TripSignal` / `signalChanges` (`src/domain/trip-signals.ts`) and `TripLiveUpdates`
+  so a moved `tasks_version` invalidates only `['trip', id, 'tasks']`. Focus, reconnect,
+  resubscription and the 30 s check already revalidate.
+- **Assignee FK:** `foreign key (trip_id, assignee_id) references public.trip_members
+(trip_id, user_id) on delete set null (assignee_id)`. The column list matters: plain
+  `SET NULL` would also null `trip_id`. The pgTAP guard in `05_membership.test.sql`
+  requires every FK to `trip_members` to cascade or set null.
+- **Assignee names and avatars:** `tripKeys.participants(tripId)` /
+  `fetchParticipants` (`src/features/membership/participants.ts`); never query
+  `profiles` directly (D43).
+- **Membership changes:** `remove_member` / `leave_trip` delete the membership row, so
+  the FK above unassigns tasks automatically; the removal and leave dialogs already say so.
+- **Version conflicts (D44):** build the shared client conflict helpers here, with their
+  first consumer (task title/description edits).
+- **UI building blocks:** `Dialog` (details sheet), `DropdownMenu`, `ConfirmActionDialog`,
+  `StatusPill`, `EmptyState`, `SectionCard`; sticky bars must stay opaque; axe checks use
+  `e2e/support/a11y.ts` (`expectNoViolations` waits for a settled page).
+- **Test helpers:** `tests/integration/helpers.ts` (`createAccount`, `sessionAs`,
+  `realtimeClient`, `waitUntilBlocked`), `e2e/support/{trips,invites,a11y}.ts`.
+
 ### Acceptance criteria
 
 - Two participants see each other's changes live.

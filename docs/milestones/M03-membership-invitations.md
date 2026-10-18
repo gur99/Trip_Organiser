@@ -1,6 +1,6 @@
 # M3 — Membership, invitations, realtime infrastructure
 
-**Status:** 🚧 Implementation complete on `feature/membership-invitations` (draft PR #6); awaiting the owner's final approval and merge
+**Status:** ✅ Completed (PR #6, merge commit `d95d059`, 2026-10-18)
 **Depends on:** M2. Starts after the Design Refresh (M2b); follow [design-guidelines.md](../design-guidelines.md).
 
 ## Before implementation
@@ -196,18 +196,20 @@ The two new specs also passed 102/102 under heavy load (8 workers, each test 3×
 
 ### Git commits and pull requests
 
-- Branch `feature/membership-invitations`, draft PR #6 (not merged).
-- `674aa80` database, `1897847` invitation flow, `204cccb` client data layer and UI,
-  plus the Checkpoint C refinements commit.
+- Branch `feature/membership-invitations` (kept on GitHub), PR #6 → merge commit
+  `d95d059` on `main` (2026-10-18).
+- Commits: `674aa80` database, `1897847` invitation flow, `204cccb` client data layer
+  and UI, `312982b` Checkpoint B refinements and the completion record.
+- CI: all three jobs green on the PR head `312982b` (run 39138172290: integration 48,
+  e2e 215 passed with no flaky retries, pgTAP, lint/types/unit/build).
 
 ### Completion status
 
-Implementation and documentation complete; awaiting the owner's final approval, green
-CI on the final commit, and the merge (with a merge commit).
+✅ Completed: approved by the owner at Checkpoints A, B and C, merged with a merge
+commit after green CI.
 
 ### Remaining work
 
-- After approval: merge PR #6, verify `main`, mark M3 ✅ in the index and status.
 - M4 (Tasks) reuses `trip_signals` (add `tasks_version`), the composite FK to
   `trip_members` (ON DELETE SET NULL for assignees) and builds the version-conflict
   helpers (D44).
