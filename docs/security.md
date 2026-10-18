@@ -1,6 +1,6 @@
 # Security model
 
-**Status:** implemented through M2 (2026-10-14); M3 membership and invitations in progress (database and invitation flow built). Sections describe what is **built and tested**
+**Status:** implemented through M2 (2026-10-14); M3 membership, invitations and realtime built on `feature/membership-invitations` (not merged yet). Sections describe what is **built and tested**
 unless marked _planned_. Every new milestone must keep these guarantees and add tests for its
 own tables (see the rules in [`CLAUDE.md`](../CLAUDE.md)).
 
@@ -113,6 +113,16 @@ enforce anything. [`00_foundation.test.sql`]
   publication and requires a random single-uuid key on any published table.
 - Trip channels `trip:<id>` are private and joinable by members only; clients cannot
   send on any channel.
+- **Client behavior:** a removed member's open view is sent to their trips as soon as the
+  `membership_ended` signal arrives on their own channel, or the moment their trip's
+  counters stop being visible (checked on focus, reconnect and every channel
+  resubscription); the trip's cached data is dropped. Channels are left when the trip
+  changes or the signed-in shell unmounts, and the query cache lives only as long as the
+  shell. Proven in the browser with two contexts (remove, redirect, 404 afterwards),
+  offline/online catch-up, and the WebSocket frames for leaving channels; every one fails
+  when its mechanism is switched off, while the offline catch-up still passes with
+  Realtime events ignored entirely. [`e2e/participants.spec.ts`,
+  `tests/integration/membership.test.ts`]
 
 ## Sessions and immediate global sign-out
 
@@ -245,7 +255,7 @@ These are approved designs. They are not built yet.
 
 | Milestone | Control                                                                                                                                                                                                   |
 | --------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| M3        | Built (see "Membership and invitations"); the participants UI and client revalidation are still in progress.                                                                                              |
+| M3        | Built (see "Membership and invitations").                                                                                                                                                                 |
 | M5        | Group quantities change only through the locking RPCs. Clients can't insert or delete allocations; they can update `status` only. Composite foreign keys tie every assignee to the same trip's members.   |
 | M6        | `personal_items`: every policy is `user_id = current_user_id()`. No RPC or view reads it. It is never published to Realtime. Deletion counts never include other users' items.                            |
 | M7        | The MapTiler key is restricted to the app's origin.                                                                                                                                                       |

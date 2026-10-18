@@ -160,8 +160,7 @@
       "title": "Coming soon",
       "equipment": "Shared group equipment and your private checklist will live here.",
       "map": "Saved places and the planned route will live here.",
-      "tasks": "Trip tasks and who does them will live here.",
-      "participants": "Inviting people and managing who takes part will live here."
+      "tasks": "Trip tasks and who does them will live here."
     },
     "notFound": {
       "title": "This trip isn't available",
@@ -205,7 +204,8 @@
       "participants": "{count, plural, one {Participant} other {Participants}}",
       "type": "Trip type",
       "noType": "Type not set"
-    }
+    },
+    "accessEnded": "You no longer have access to that trip."
   },
   "settings": {
     "title": "Settings",
@@ -382,6 +382,78 @@
       "inviteNotFound": "This invite link no longer exists.",
       "memberNotFound": "This person is no longer a participant.",
       "ownerMustTransfer": "Make someone else the owner before you leave the trip."
+    }
+  },
+  "participants": {
+    "title": "Participants",
+    "count": "{count, plural, one {# participant} other {# participants}}",
+    "you": "You",
+    "manage": "Manage {name}",
+    "makeOwner": "Make owner",
+    "remove": "Remove from trip",
+    "cancel": "Cancel",
+    "alone": {
+      "title": "Just you so far",
+      "body": "Invite friends and family to plan this trip together. They join as Editors."
+    },
+    "invite": {
+      "open": "Invite people",
+      "title": "Invite people",
+      "body": "Anyone with the link can join as an Editor after signing in. Each link works for 14 days.",
+      "create": "Create invite link",
+      "creating": "Creating link…",
+      "linkLabel": "Invite link",
+      "copy": "Copy link",
+      "copied": "Link copied",
+      "copyFailed": "Couldn't copy the link. Select it and copy it yourself.",
+      "share": "Share…",
+      "shareTitle": "Join my trip",
+      "shareText": "Join me in planning a trip on Trip Organizer.",
+      "onceOnly": "For your security, this link is shown only now. You can create a new one at any time.",
+      "done": "Done"
+    },
+    "links": {
+      "title": "Active invite links",
+      "description": "Links can't be shown again. Revoke a link to stop new people from using it.",
+      "empty": "No active links. Create one to invite people.",
+      "created": "{days, plural, =0 {Created today} one {Created yesterday} other {Created # days ago}}",
+      "expires": "{days, plural, =0 {Expires today} one {Expires in # day} other {Expires in # days}}",
+      "joined": "{count, plural, =0 {No one has joined with it yet} one {# person joined} other {# people joined}}",
+      "revoke": "Revoke",
+      "revokeTitle": "Revoke this link?",
+      "revokeBody": "People who already joined stay in the trip. Nobody new can join with this link.",
+      "revokeConfirm": "Revoke link",
+      "revoking": "Revoking…",
+      "revoked": "Link revoked"
+    },
+    "transfer": {
+      "title": "Make <bdi>{name}</bdi> the owner?",
+      "body": "<bdi>{name}</bdi> will manage trip settings, invite links and participants, and can delete the trip. You'll become an Editor and lose these controls.",
+      "confirm": "Make owner",
+      "pending": "Transferring…",
+      "done": "<bdi>{name}</bdi> is now the owner."
+    },
+    "removeDialog": {
+      "title": "Remove <bdi>{name}</bdi> from the trip?",
+      "body": "They lose access right away. Tasks assigned to them and the group equipment they were bringing become unassigned, and their private checklist for this trip is permanently deleted.",
+      "rejoin": "Anyone with an active invite link can join again. Revoke links you no longer want used.",
+      "confirm": "Remove",
+      "pending": "Removing…",
+      "done": "<bdi>{name}</bdi> was removed from the trip."
+    },
+    "leave": {
+      "cardTitle": "Leave this trip",
+      "cardBody": "You'll lose access to the trip. To come back, you'll need a new invitation.",
+      "button": "Leave trip",
+      "title": "Leave this trip?",
+      "body": "You lose access right away, and your personal checklist for this trip is permanently deleted. This can't be undone.",
+      "confirm": "Leave trip",
+      "pending": "Leaving…",
+      "done": "You left the trip."
+    },
+    "ownerNote": {
+      "title": "You're the owner",
+      "body": "To leave this trip, first make another participant the owner."
     }
   }
 }

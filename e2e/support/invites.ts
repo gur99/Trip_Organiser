@@ -1,8 +1,11 @@
 import { existsSync } from "node:fs";
 
-import { createClient } from "@supabase/supabase-js";
+import { randomBytes } from "node:crypto";
 
-import { supabaseUrl } from "./env";
+import { createClient } from "@supabase/supabase-js";
+import postgres from "postgres";
+
+import { dbUrl, supabaseUrl } from "./env";
 import type { TestUser } from "./users";
 
 // The publishable key is public (it ships to every browser); it lives in .env.local.
@@ -41,4 +44,22 @@ export async function revokeInviteLink(owner: TestUser, inviteId: string) {
     p_invite_id: inviteId,
   });
   if (error) throw error;
+}
+
+/**
+ * An already expired link for the trip. Expiry can never be changed (a database
+ * guard), so it is inserted directly with a past creation time.
+ */
+export async function createExpiredInviteLink(tripId: string, ownerId: string) {
+  const token = randomBytes(32).toString("base64url");
+  const sql = postgres(dbUrl(), { max: 1, onnotice: () => {} });
+  try {
+    await sql`
+      insert into public.trip_invites (trip_id, token_hash, created_by, created_at, expires_at)
+      values (${tripId}, extensions.digest(decode(translate(${token}, '-_', '+/') || '=', 'base64'), 'sha256'),
+              ${ownerId}, now() - interval '15 days', now() - interval '1 day')`;
+  } finally {
+    await sql.end();
+  }
+  return { token, path: `/invite/${token}` };
 }

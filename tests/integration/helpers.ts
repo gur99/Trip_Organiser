@@ -142,13 +142,26 @@ export async function sessionAs(account: Account) {
   return { connection, pid };
 }
 
-/** A client without a session, authorized for Realtime with `accessToken`. */
+/**
+ * A client that sends `accessToken` with every request (no session handling). Its
+ * WebSockets are listed in `sockets`, so tests can drop a connection abnormally.
+ */
 export async function realtimeClient(accessToken: string) {
+  const sockets: WebSocket[] = [];
+  class TrackedWebSocket extends WebSocket {
+    constructor(url: string | URL, protocols?: string | string[]) {
+      super(url, protocols);
+      sockets.push(this);
+    }
+  }
+  // Like a signed-in browser client, it supplies its token whenever Realtime asks,
+  // including when it rejoins channels after reconnecting.
   const client = createClient<Database>(URL, PUBLISHABLE_KEY, {
-    auth: { persistSession: false, autoRefreshToken: false },
+    accessToken: async () => accessToken || null,
+    realtime: { transport: TrackedWebSocket },
   });
-  await client.realtime.setAuth(accessToken);
-  return client;
+  await client.realtime.setAuth();
+  return Object.assign(client, { sockets });
 }
 
 /** Waits until the given backend is blocked on a lock (deterministic, no sleeps). */

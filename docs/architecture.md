@@ -16,7 +16,7 @@ Supabase  ← the real API; a future native app would reuse it unchanged
  ├─ Postgres: schema, constraints, triggers, RLS, a few SECURITY DEFINER RPCs
  ├─ Auth: email/password (+ Google, disabled), PKCE, 15-min access tokens
  ├─ Storage: private buckets, path-based RLS
- └─ Realtime: postgres_changes per trip [planned M3]
+ └─ Realtime: change signals per trip (trip_signals + private channels) [M3]
 ```
 
 **Principle (D1):** authorization and invariants live in the database. The UI and the proxy
@@ -34,7 +34,8 @@ are conveniences and never the only line of defence.
 | Tests             | Vitest (unit + integration), Playwright + axe, pgTAP via `supabase test db`                                                      |
 | CI                | GitHub Actions (`.github/workflows/ci.yml`)                                                                                      |
 | Notifications     | Sonner toasts (`components/ui/sonner.tsx`, mounted once in the root layout; D35)                                                 |
-| Planned additions | TanStack Query (M3, D37), MapLibre + MapTiler (M7), dnd-kit (M8), Sentry (M10)                                                   |
+| Client data       | TanStack Query 5 (M3, D11/D37): `src/lib/query/query-provider.tsx`, keys and fetchers in `features/membership/participants.ts`   |
+| Planned additions | MapLibre + MapTiler (M7), dnd-kit (M8), Sentry (M10)                                                                             |
 
 Next.js 16 note: `middleware.ts` is now `src/proxy.ts`. Read `node_modules/next/dist/docs/`
 before using unfamiliar Next APIs (see `AGENTS.md`).
@@ -165,13 +166,16 @@ session is active. **Never use `getSession()` for authorization.**
 | `private.guard_row_update()` [M2]                                                                               | Shared trigger: immutable columns (trigger args), `version` bumped only by real edits, `updated_at`. Reuse it for later tables                                                                                                                                                                                                                                        |
 | `create_trip`, `begin_trip_deletion`, `delete_trip` [M2]                                                        | RPCs; see §6.5                                                                                                                                                                                                                                                                                                                                                        |
 | `storage` bucket `trip-covers` [M2]                                                                             | Private, 5 MB, jpeg/png/webp; members read; the Owner writes `<trip id>/<upload id>-cover.webp` / `-thumb.webp`; guarded by the `trip_covers_guard` trigger (§6.5)                                                                                                                                                                                                    |
+| `public.trip_invites` [M3]                                                                                      | sha256 `token_hash` (unreadable by clients), created_by, expires_at (14 days, immutable), revoked_at, use_count. Owner reads; written only by `create_invite` / `revoke_invite` / `accept_invite`. 20 active links per trip                                                                                                                                           |
+| `public.trip_signals` [M3]                                                                                      | One row per trip (random `id` key) with `details_version` / `members_version`, bumped by triggers; the only table published to Realtime (D41). Members read                                                                                                                                                                                                           |
+| Membership RPCs [M3]                                                                                            | `create_invite`, `revoke_invite`, `accept_invite` (Editor only; 5 failures / 15 min; 50 participants), `remove_member`, `leave_trip`, `transfer_ownership`, `trip_participants` (email for the Owner only). Lock order: trip row first, then re-read the caller's role                                                                                                |
+| `realtime.messages` policies [M3]                                                                               | `trip:<id>` joinable by members only (plus the M1 `user:<id>` policy); no client sends                                                                                                                                                                                                                                                                                |
 
 ### 6.3 Planned schema [planned M3–M8]
 
 | Table                                              | Key columns                                                                             | Notes                                                                                                                                                               |
 | -------------------------------------------------- | --------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `trips` (M7 addition)                              | destination_lat, destination_lng (nullable, set together)                               | Added with destination search in M7                                                                                                                                 |
-| `trip_invites`                                     | token_hash (unique), created_by, expires_at, revoked_at?, use_count                     | Raw token never stored; accepting always creates an Editor                                                                                                          |
 | `group_items`                                      | trip_id, name, category? / custom_category?, quantity_required ≥ 1, notes?, version     | Lowering `quantity_required` below the assigned total is rejected                                                                                                   |
 | `group_allocations`                                | trip_id, item_id, user_id, quantity ≥ 1, status (`not_ready`/`ready`/`packed`)          | unique(item_id, user_id); FK (trip_id, user_id) → trip_members CASCADE; **INSERT/DELETE and quantity changes only via RPCs**; column-level UPDATE grant on `status` |
 | `personal_items`                                   | trip_id, user_id, name, category? / custom_category?, quantity, status, notes?, version | Policies: `user_id = current_user_id()` only; FK (trip_id, user_id) → trip_members CASCADE; **never published to Realtime**                                         |
@@ -198,8 +202,8 @@ session is active. **Never use `getSession()` for authorization.**
 | RPC                                                                     | Purpose                                   |
 | ----------------------------------------------------------------------- | ----------------------------------------- |
 | `create_trip` [built M2]                                                | Trip plus owner membership, atomically    |
-| `create_invite` / `accept_invite`                                       | Invite links; accepting creates an Editor |
-| `remove_member` / `transfer_ownership` / `leave_trip`                   | Membership changes                        |
+| `create_invite` / `accept_invite` [built M3]                            | Invite links; accepting creates an Editor |
+| `remove_member` / `transfer_ownership` / `leave_trip` [built M3]        | Membership changes                        |
 | `begin_trip_deletion` / `delete_trip(trip_id, confirm_name)` [built M2] | Permanent delete (§6.5)                   |
 | `apply_template(trip_id, template_id, include_group, include_personal)` | Personal items go to the caller only      |
 | `set_allocation(item_id, user_id, quantity, expected_quantity)`         | Create / change / remove one allocation   |
@@ -246,13 +250,13 @@ deletion is unfinished, Settings says so and no cover can be added. The failure 
 [milestones/M02-trips-core.md](milestones/M02-trips-core.md). An orphan sweep for files left
 by failed best-effort cover replacements is optional (M10).
 
-## 7. Client state and realtime [M3: database built; client planned]
+## 7. Client state and realtime [built M3]
 
 - **Server state:** TanStack Query.
   - Shared keys: `['trip', id, module]`.
   - Private keys: `['me', 'trip', id, 'personal-equipment']`.
 - **UI state:** component state plus URL params (`?tab=group|mine&filter=…`).
-- **Realtime carries signals only (D41) [built in the database, M3]:**
+- **Realtime carries signals only (D41) [built M3]:**
   - Data tables are never published. `public.trip_signals` has one row per trip with a
     random `id` key and a counter per area (`details_version`, `members_version`; M4+ add
     `tasks_version`, `equipment_version`, …). Triggers bump the counter in the same
@@ -261,8 +265,17 @@ by failed best-effort cover replacements is optional (M10).
     members only), listen to `postgres_changes` UPDATE on `trip_signals` filtered by
     `trip_id`, and invalidate only the query whose counter changed. Data is then refetched
     through RLS.
-  - **Correctness never depends on Realtime:** every trip query is also revalidated on
-    reconnect, window focus and app resume.
+  - **Correctness never depends on Realtime:** the counters are themselves a query
+    (`['trip', id, 'signal']`, `staleTime: 0`) that refetches on window focus, on reconnect
+    and whenever the trip channel (re)subscribes, so missed events are caught up; all
+    queries also refetch on focus and reconnect.
+  - **Implementation:** `QueryProvider` wraps the signed-in shell (one cache per session,
+    dropped on sign-out). `TripLiveUpdates` (`features/membership/components/`) is mounted
+    by the trip layout: it owns the trip and user channels, merges counters (highest
+    wins, `src/domain/trip-signals.ts`), invalidates only the area that moved
+    (`participants`/`invites` + a server refresh for membership; a server refresh for
+    details) and removes its channels when the trip changes or the shell unmounts. The
+    Participants page seeds the cache from the server render (`initialData`).
   - A removed or leaving member receives `membership_ended` `{trip_id}` on their own
     private channel `user:<id>` and is sent away from the trip; RLS has already revoked
     access in the same transaction.
@@ -326,8 +339,8 @@ The approved rules are in [design-guidelines.md](design-guidelines.md) (D38–D4
 - **Utilities:** `focus-ring` (the one focus style), `scrim-text` (an ink gradient
   that keeps white text ≥ 4.5:1 on photos) and `surface-frosted` (frosted glass whose
   contrast does not depend on the blur).
-- **Components:** `src/components/ui/` (Button, Input, AlertDialog as a bottom sheet
-  below 640 px, Card / SectionCard, IconSquare, StatTile, StatusPill, EmptyState),
+- **Components:** `src/components/ui/` (Button, Input, AlertDialog and Dialog [M3] as bottom
+  sheets below 640 px, DropdownMenu [M3], Card / SectionCard, IconSquare, StatTile, StatusPill, EmptyState),
   `src/components/forms/` (FieldShell with leading icons, PasswordField, FormAlert),
   `src/components/brand/` (BrandMark with an inverse variant, Brand).
 - **Layout:** container queries where the side rail changes the available width

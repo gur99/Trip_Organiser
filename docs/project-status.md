@@ -3,7 +3,7 @@
 **This is the authoritative development status.** Update it at the end of every milestone,
 following the completion protocol in [milestones/README.md](milestones/README.md).
 
-Last updated: 2026-10-15, M3 in progress (phase 2: invitation flow).
+Last updated: 2026-10-18, M3 in progress (Checkpoint B: participants UI).
 
 ## 1. Current milestone
 
@@ -12,14 +12,20 @@ Last updated: 2026-10-15, M3 in progress (phase 2: invitation flow).
 and the ten product decisions were approved on 2026-10-15 and are recorded as D41–D44.
 
 - **Phase 1 (database), approved at Checkpoint A:** migration
-  `20261015000000_membership.sql`, pgTAP `05_membership.test.sql` (118), integration
-  `tests/integration/membership.test.ts` (16). Realtime carries signals only (D41).
-- **Phase 2 (server layer and invitation flow) done:** membership server actions
-  (`src/features/membership/`), the `/invite/[token]` route (token → httpOnly cookie →
-  clean `/invite`), the `/invite` page (generic text, explicit **Join trip**), sign-out
-  and onboarding hand-off, `e2e/invitations.spec.ts`. Decisions D41–D44 recorded.
-- **Not built yet:** client data layer (TanStack Query, `useTripRealtime`, revalidation on
-  reconnect/focus), the Participants screen and owner dialogs (phase 4, Checkpoint B).
+  `20261015000000_membership.sql`, pgTAP `05_membership.test.sql` (118). Realtime carries
+  signals only (D41).
+- **Phase 2 (invitation flow), approved:** `/invite/[token]` (token → httpOnly cookie →
+  clean `/invite`), the `/invite` page, membership server actions, D41–D44.
+- **Phases 3–4 (client data layer and Participants UI) done, awaiting review at
+  Checkpoint B:** TanStack Query 5.104.1 (`QueryProvider`), `TripLiveUpdates`
+  (targeted invalidation from per-area counters; revalidation on focus, reconnect and
+  resubscription; redirect on lost access; channel cleanup), the Participants screen
+  (roles, Owner-only emails and controls, invite sheet with copy/share, active links with
+  revoke, remove / transfer / leave dialogs, empty state), `Dialog` and `DropdownMenu`.
+  Tests: unit 217, pgTAP 307, integration 48 (`membership.test.ts` 21), e2e
+  `invitations.spec.ts` + `participants.spec.ts` (two browsers, en/he, phone/desktop).
+- **Not done yet:** Checkpoint B review, then the M3 completion record, final docs and
+  merge (after approval).
 
 ## 2. Completed milestones
 

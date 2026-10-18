@@ -41,6 +41,8 @@ const unique = (name: string) => `${name} ${randomUUID().slice(0, 6)}`;
 const heading = (page: Page) => page.getByRole("heading", { level: 1 });
 
 async function expectNoViolations(page: Page, label: string) {
+  // After an in-app navigation Next.js streams the new <title> in separately.
+  await expect(page).toHaveTitle(/\S/);
   const results = await new AxeBuilder({ page }).withTags(WCAG).analyze();
   expect(results.violations, label).toEqual([]);
 }

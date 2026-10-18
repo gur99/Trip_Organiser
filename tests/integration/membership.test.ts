@@ -390,10 +390,12 @@ describe("realtime change signals", () => {
     await Promise.all(channels.map((channel) => channel.unsubscribe()));
   });
 
-  /** Subscribes like useTripRealtime: the private trip channel, signal updates only. */
+  /** Subscribes like TripLiveUpdates: the private trip channel, signal updates only. */
   async function watchTrip(account: Account, tripId: string) {
     const client = await realtimeClient(account.accessToken);
     const versions: number[] = [];
+    const payloads: Record<string, unknown>[] = [];
+    const statuses: string[] = [];
     const channel = client.channel(`trip:${tripId}`, {
       config: { private: true },
     });
@@ -407,30 +409,33 @@ describe("realtime change signals", () => {
             table: "trip_signals",
             filter: `trip_id=eq.${tripId}`,
           },
-          (payload) =>
+          (payload) => {
+            payloads.push(payload.new as Record<string, unknown>);
             versions.push(
               (payload.new as { members_version: number }).members_version,
-            ),
+            );
+          },
         )
         .subscribe((status) => {
+          statuses.push(status);
           if (status !== "CLOSED") resolve(status);
         });
     });
     channels.push(channel);
-    return { versions, state };
+    return { versions, payloads, statuses, state, client, channel };
   }
 
   /** The user's own private channel, where membership notices arrive. */
   async function watchNotices(account: Account) {
     const client = await realtimeClient(account.accessToken);
-    const notices: { trip_id: string }[] = [];
+    const notices: Record<string, unknown>[] = [];
     const channel = client.channel(`user:${account.id}`, {
       config: { private: true },
     });
     await new Promise<void>((resolve, reject) => {
       channel
         .on("broadcast", { event: "membership_ended" }, (message) =>
-          notices.push(message.payload as { trip_id: string }),
+          notices.push(message.payload as Record<string, unknown>),
         )
         .subscribe((status) => {
           if (status === "SUBSCRIBED") resolve();
@@ -556,5 +561,193 @@ describe("realtime change signals", () => {
       expect(Object.keys(old)).toEqual(["id"]);
       expect(old.id).not.toBe(tripId);
     }
+  });
+
+  async function bumpDetails(tripId: string) {
+    await owner.client
+      .from("trips")
+      .update({ description: `Edited ${randomUUID()}` })
+      .eq("id", tripId);
+  }
+
+  async function signalOf(account: Account, tripId: string) {
+    const { data } = await account.client
+      .from("trip_signals")
+      .select("details_version, members_version")
+      .eq("trip_id", tripId)
+      .maybeSingle();
+    return data;
+  }
+
+  it("removal is enforced by the database, with no Realtime involved at all", async () => {
+    const tripId = await createTrip(owner, "Database First");
+    const member = await createAccount("member-db-only");
+    await addEditor(tripId, member);
+
+    expect(await signalOf(member, tripId)).not.toBeNull();
+    await owner.client.rpc("remove_member", {
+      p_trip_id: tripId,
+      p_user_id: member.id,
+    });
+
+    // The very next request is refused by RLS; nothing was pushed to this client.
+    const reads = await Promise.all([
+      member.client.from("trips").select("id").eq("id", tripId),
+      member.client.from("my_trips").select("id").eq("id", tripId),
+      member.client
+        .from("trip_members")
+        .select("user_id")
+        .eq("trip_id", tripId),
+      member.client.from("trip_signals").select("id").eq("trip_id", tripId),
+      member.client.rpc("trip_participants", { p_trip_id: tripId }),
+    ]);
+    for (const read of reads) expect(read.data).toEqual([]);
+    const write = await member.client
+      .from("trips")
+      .update({ name: "Still here?" })
+      .eq("id", tripId)
+      .select("id");
+    expect(write.data).toEqual([]);
+  });
+
+  it("a client that was offline catches up from the counters when it resubscribes", async () => {
+    const tripId = await createTrip(owner, "Offline Member");
+    const member = await createAccount("member-offline");
+    await addEditor(tripId, member);
+    const watch = await watchTrip(member, tripId);
+    await untilFlowing(tripId, [watch.versions]);
+    const before = await signalOf(member, tripId);
+
+    // The connection drops (as when a phone goes offline): the socket closes
+    // abnormally, and changes happen before it is back.
+    const subscribedBefore = watch.statuses.filter(
+      (s) => s === "SUBSCRIBED",
+    ).length;
+    watch.client.sockets.at(-1)!.close(4000, "network lost");
+    const newcomer = await createAccount("member-newcomer");
+    await addEditor(tripId, newcomer);
+    await bumpDetails(tripId);
+
+    // The client reconnects and rejoins the channel by itself; every (re)subscription
+    // is TripLiveUpdates' cue to re-read the counters, which show what changed.
+    for (let i = 0; i < 150; i++) {
+      if (
+        watch.statuses.filter((s) => s === "SUBSCRIBED").length >
+        subscribedBefore
+      )
+        break;
+      await sleep(100);
+    }
+    expect(
+      watch.statuses.filter((s) => s === "SUBSCRIBED").length,
+    ).toBeGreaterThan(subscribedBefore);
+    const after = await signalOf(member, tripId);
+    expect(after!.members_version).toBeGreaterThan(before!.members_version);
+    expect(after!.details_version).toBeGreaterThan(before!.details_version);
+
+    // And live events flow again.
+    await untilFlowing(tripId, [watch.versions]);
+  });
+
+  it("an ownership transfer reaches every connected member, who then see the new roles", async () => {
+    const tripId = await createTrip(owner, "Hand Over Live");
+    const heir = await createAccount("member-live-heir");
+    await addEditor(tripId, heir);
+    const ownerWatch = await watchTrip(owner, tripId);
+    const heirWatch = await watchTrip(heir, tripId);
+    await untilFlowing(tripId, [ownerWatch.versions, heirWatch.versions]);
+
+    const { error } = await owner.client.rpc("transfer_ownership", {
+      p_trip_id: tripId,
+      p_new_owner_id: heir.id,
+    });
+    expect(error).toBeNull();
+    await sleep(1500);
+    expect(ownerWatch.versions.length).toBeGreaterThan(0);
+    expect(heirWatch.versions.length).toBeGreaterThan(0);
+
+    // Each refetch through RLS shows one Owner; emails only for the new one.
+    const asOldOwner = await owner.client.rpc("trip_participants", {
+      p_trip_id: tripId,
+    });
+    const asNewOwner = await heir.client.rpc("trip_participants", {
+      p_trip_id: tripId,
+    });
+    for (const view of [asOldOwner.data!, asNewOwner.data!]) {
+      expect(
+        view.filter((p) => p.role === "owner").map((p) => p.user_id),
+      ).toEqual([heir.id]);
+    }
+    expect(asOldOwner.data!.every((p) => p.email === null)).toBe(true);
+    expect(asNewOwner.data!.every((p) => p.email !== null)).toBe(true);
+  });
+
+  it("nothing confidential travels over Realtime: counters and a trip id only", async () => {
+    const tripName = `Secret Cove ${randomUUID().slice(0, 6)}`;
+    const tripId = await createTrip(owner, tripName);
+    const [watcher, leaver] = await Promise.all([
+      createAccount("member-watcher"),
+      createAccount("member-leaver-x"),
+    ]);
+    await addEditor(tripId, watcher);
+    await addEditor(tripId, leaver);
+    const watch = await watchTrip(watcher, tripId);
+    const notices = await watchNotices(leaver);
+    await untilFlowing(tripId, [watch.versions]);
+    watch.payloads.length = 0;
+
+    const invite = await createInvite(owner, tripId);
+    const joiner = await createAccount("member-joiner-x");
+    await accept(joiner, invite.token);
+    await bumpDetails(tripId);
+    await owner.client.rpc("remove_member", {
+      p_trip_id: tripId,
+      p_user_id: leaver.id,
+    });
+    await owner.client.rpc("transfer_ownership", {
+      p_trip_id: tripId,
+      p_new_owner_id: watcher.id,
+    });
+    await sleep(2000);
+
+    expect(watch.payloads.length).toBeGreaterThan(0);
+    for (const payload of watch.payloads) {
+      expect(Object.keys(payload).sort()).toEqual([
+        "changed_at",
+        "details_version",
+        "id",
+        "members_version",
+        "trip_id",
+      ]);
+    }
+    expect(notices).toHaveLength(1);
+    expect(Object.keys(notices[0]).sort()).toEqual(["id", "trip_id"]);
+
+    const everything = JSON.stringify([watch.payloads, notices]);
+    for (const secret of [
+      tripName,
+      invite.token,
+      owner.email,
+      watcher.email,
+      leaver.email,
+      joiner.email,
+    ]) {
+      expect(everything).not.toContain(secret);
+    }
+  });
+
+  it("leaving a trip's channel (switching trips, signing out) stops its events", async () => {
+    const tripId = await createTrip(owner, "Switching Away");
+    const member = await createAccount("member-switcher");
+    await addEditor(tripId, member);
+    const watch = await watchTrip(member, tripId);
+    await untilFlowing(tripId, [watch.versions]);
+
+    await watch.client.removeChannel(watch.channel);
+    expect(watch.client.getChannels()).toHaveLength(0);
+    await bump(tripId);
+    await bump(tripId);
+    await sleep(1500);
+    expect(watch.versions).toEqual([]);
   });
 });

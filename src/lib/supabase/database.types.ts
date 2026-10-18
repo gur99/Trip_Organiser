@@ -152,22 +152,25 @@ export type Database = {
       trip_signals: {
         Row: {
           changed_at: string;
+          details_version: number;
           id: string;
+          members_version: number;
           trip_id: string;
-          version: number;
         };
         ComputedFields: never;
         Insert: {
           changed_at?: string;
+          details_version?: number;
           id?: string;
+          members_version?: number;
           trip_id: string;
-          version?: number;
         };
         Update: {
           changed_at?: string;
+          details_version?: number;
           id?: string;
+          members_version?: number;
           trip_id?: string;
-          version?: number;
         };
         Relationships: [
           {
