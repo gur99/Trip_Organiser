@@ -13,3 +13,4 @@ function required(name: string): string {
 export const supabaseUrl = () => required("SUPABASE_URL");
 export const supabaseSecretKey = () => required("SUPABASE_SECRET_KEY");
 export const mailpitUrl = () => required("MAILPIT_URL");
+export const dbUrl = () => required("DB_URL");

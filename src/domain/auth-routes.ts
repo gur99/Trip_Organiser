@@ -12,8 +12,12 @@ export const SESSION_ENDED_PATH = "/sign-in?reason=session-ended";
 /** Pages only for signed-out visitors; signed-in users are sent home. */
 const GUEST_ONLY_PATHS = ["/sign-in", "/sign-up", "/forgot-password"];
 
-/** Pages reachable with or without a session (they handle both cases themselves). */
-const PUBLIC_PATHS = ["/auth", "/reset-password"];
+/**
+ * Pages reachable with or without a session (they handle both cases themselves).
+ * Invitation links must stay public: redirecting one to sign-in would copy its
+ * token into the `next` parameter.
+ */
+const PUBLIC_PATHS = ["/auth", "/reset-password", "/invite"];
 
 function matches(pathname: string, base: string) {
   return pathname === base || pathname.startsWith(`${base}/`);

@@ -8,6 +8,7 @@ import {
   safeNextPath,
   SIGN_IN_PATH,
 } from "@/domain/auth-routes";
+import { clearInviteCookie } from "@/features/membership/invite-cookie";
 import { clearSessionCookies } from "@/lib/auth/clear-session";
 import {
   getCurrentUser,
@@ -298,7 +299,9 @@ export async function changePassword(
 export async function signOut(): Promise<void> {
   const supabase = await createClient();
   await supabase.auth.signOut({ scope: "local" });
-  // The language cookie is kept, so the sign-in page stays in the user's language.
+  // A pending invitation belongs to whoever opened the link: forget it on a shared
+  // device. The language cookie is kept, so the sign-in page stays in the user's language.
+  await clearInviteCookie();
   redirect(SIGN_IN_PATH);
 }
 

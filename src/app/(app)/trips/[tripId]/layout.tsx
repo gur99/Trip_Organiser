@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
 import { tripStatus } from "@/domain/trip-status";
+import { TripLiveUpdates } from "@/features/membership/components/trip-live-updates";
+import { getTripSignal } from "@/features/membership/queries";
 import {
   TripHero,
   TripTitleBar,
@@ -9,6 +11,7 @@ import {
 import { TripHeaderSwitch } from "@/features/trips/components/trip-header-switch";
 import { TripSectionNav } from "@/features/trips/components/trip-section-nav";
 import { getCoverUrls, getTripForMember } from "@/features/trips/queries";
+import { getCurrentProfile } from "@/lib/auth/session";
 
 export async function generateMetadata({
   params,
@@ -30,13 +33,22 @@ export default async function TripLayout({
   params,
 }: LayoutProps<"/trips/[tripId]">) {
   const { tripId } = await params;
-  const trip = await getTripForMember(tripId);
-  if (!trip) notFound();
+  const [trip, signal, profile] = await Promise.all([
+    getTripForMember(tripId),
+    getTripSignal(tripId),
+    getCurrentProfile(),
+  ]);
+  if (!trip || !signal || !profile) notFound();
   const coverUrls = await getCoverUrls([trip], "cover");
   const status = tripStatus(trip, requestTime());
 
   return (
     <div className="mx-auto flex w-full max-w-6xl flex-col gap-4">
+      <TripLiveUpdates
+        tripId={trip.id}
+        userId={profile.id}
+        initialSignal={signal}
+      />
       <TripHeaderSwitch
         hero={
           <TripHero

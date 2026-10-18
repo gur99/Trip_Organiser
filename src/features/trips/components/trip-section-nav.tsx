@@ -117,7 +117,7 @@ export function TripSectionNav({ tripId }: { tripId: string }) {
     <nav
       aria-label={t("label")}
       data-testid="trip-sections"
-      className="sticky top-14 z-20 -mx-4 border-b bg-background/90 backdrop-blur-md md:-mx-6 lg:mx-0"
+      className="sticky top-14 z-20 -mx-4 border-b bg-background md:-mx-6 lg:mx-0"
     >
       <div className="relative">
         <ul

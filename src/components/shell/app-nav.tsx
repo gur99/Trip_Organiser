@@ -34,7 +34,7 @@ export function AppNav({ variant }: { variant: "sidebar" | "bottom" }) {
       className={cn(
         variant === "sidebar"
           ? "hidden md:block"
-          : "fixed inset-x-0 bottom-0 z-40 border-t bg-card/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-md md:hidden",
+          : "fixed inset-x-0 bottom-0 z-40 border-t bg-card pb-[env(safe-area-inset-bottom)] md:hidden",
       )}
     >
       <ul

@@ -405,9 +405,9 @@ select is_empty(
 select is_empty(
   $$ select schemaname || '.' || tablename || ': ' || policyname
        from pg_policies
-      where schemaname in ('public', 'storage')
+      where schemaname in ('public', 'storage', 'realtime')
         and coalesce(qual, '') || ' ' || coalesce(with_check, '')
-            !~ 'private\.(current_user_id|is_trip_member|trip_role|can_write_trip_cover)\(' $$,
+            !~ 'private\.(current_user_id|is_trip_member|trip_role|can_write_trip_cover|can_read_shared_avatar)\(' $$,
   'every policy identifies the caller through current_user_id() or a trip membership helper');
 
 select * from finish();

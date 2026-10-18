@@ -1,16 +1,44 @@
-import { Users } from "lucide-react";
+import type { Metadata } from "next";
+import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 
-import { SectionPlaceholder } from "@/features/trips/components/section-placeholder";
+import { ParticipantsView } from "@/features/membership/components/participants-view";
+import {
+  getActiveInvites,
+  getParticipants,
+} from "@/features/membership/queries";
+import { getTripForMember } from "@/features/trips/queries";
+import { getCurrentProfile } from "@/lib/auth/session";
 
-/** Placeholder until a later milestone (membership is guarded by the trip layout). */
-export default async function TripParticipantsPage() {
-  const t = await getTranslations("trip");
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations("participants");
+  return { title: t("title") };
+}
+
+/**
+ * Who takes part, and (for the Owner) invitations and participant management.
+ * Membership is guarded by the trip layout; the database enforces every action.
+ */
+export default async function TripParticipantsPage({
+  params,
+}: PageProps<"/trips/[tripId]/participants">) {
+  const { tripId } = await params;
+  const [trip, profile] = await Promise.all([
+    getTripForMember(tripId),
+    getCurrentProfile(),
+  ]);
+  if (!trip || !profile) notFound();
+  const [participants, invites] = await Promise.all([
+    getParticipants(trip.id),
+    trip.myRole === "owner" ? getActiveInvites(trip.id) : Promise.resolve([]),
+  ]);
+
   return (
-    <SectionPlaceholder
-      icon={Users}
-      title={t("sections.participants")}
-      body={t("placeholder.participants")}
+    <ParticipantsView
+      tripId={trip.id}
+      myUserId={profile.id}
+      initialParticipants={participants}
+      initialInvites={invites}
     />
   );
 }

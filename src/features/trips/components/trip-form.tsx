@@ -380,7 +380,7 @@ function TripFormInner({
         // main action is always in reach; from md it sits at the end of the form.
         <div
           data-testid="form-actions"
-          className="sticky bottom-[calc(4rem+1px+env(safe-area-inset-bottom))] z-10 -mx-4 border-t bg-card/95 px-4 py-3 backdrop-blur-md md:static md:mx-0 md:border-0 md:bg-transparent md:p-0 md:backdrop-blur-none"
+          className="sticky bottom-[calc(4rem+1px+env(safe-area-inset-bottom))] z-10 -mx-4 border-t bg-card px-4 py-3 md:static md:mx-0 md:border-0 md:bg-transparent md:p-0"
         >
           <Button
             type="submit"

@@ -3,14 +3,15 @@
 **This is the authoritative development status.** Update it at the end of every milestone,
 following the completion protocol in [milestones/README.md](milestones/README.md).
 
-Last updated: 2026-10-15, after M2b was merged (PR #5).
+Last updated: 2026-10-18, M3 complete on its branch (Checkpoint C: awaiting merge approval).
 
 ## 1. Current milestone
 
-**None in progress.** M2b (Design Refresh) is complete. The next milestone is **M3:
-Membership, invitations, realtime infrastructure**
-([spec](milestones/M03-membership-invitations.md)). A new session must read `CLAUDE.md`,
-this file and the M3 spec, propose implementation steps and **wait for approval**.
+**M3: Membership, invitations, realtime infrastructure**: implementation complete on
+`feature/membership-invitations`, draft PR #6, **awaiting the owner's final approval
+(Checkpoint C) and the merge**. It becomes ✅ only once PR #6 is merged with green CI.
+Record: [M03-membership-invitations.md](milestones/M03-membership-invitations.md)
+(After implementation). Decisions D41–D44.
 
 ## 2. Completed milestones
 
@@ -44,8 +45,8 @@ this file and the M3 spec, propose implementation steps and **wait for approval*
   - Create a trip: name, optional destination/description/type (custom label), dates
     (any length, soft warning above 365 days), device-prefilled time zone, optional cover.
   - Workspace `/trips/[id]` behind a membership guard (same 404 for every unavailable
-    trip), with scrollable section tabs. Equipment, Map, Tasks and Participants are
-    placeholders for later milestones.
+    trip), with scrollable section tabs. Equipment, Map and Tasks are placeholders for
+    later milestones.
   - Owner-only settings: version-checked edits with conflict handling, cover replace and
     remove, and permanent deletion by typing the name (files first, retry-safe, race-free
     with uploads). Editors see details read-only.
@@ -55,8 +56,16 @@ this file and the M3 spec, propose implementation steps and **wait for approval*
   - Server Actions require an active session; zero-row writes check the session first.
   - Brute-force limit on the current-password check.
   - Safe redirects, no account enumeration, and email links that scanners can't consume.
-- **Not built yet:** invitations and participants (M3), tasks (M4), equipment (M5/M6), maps
-  and route (M7/M8), overview content (M9).
+- **Membership and invitations (M3, on the branch, not merged yet):**
+  - Invitation links (hash-only, 14 days, revocable, 20 per trip), `/invite/{token}` →
+    httpOnly cookie → clean `/invite` with an explicit **Join trip**; new accounts come
+    back to it after sign-up and onboarding.
+  - Participants screen: roles, Owner-only emails (copyable), invite sheet (copy/share),
+    active links (revoke), remove, transfer ownership, leave.
+  - Live updates through `trip_signals` change signals (D41) with revalidation on focus,
+    reconnect, resubscription and a 30 s safety net; removed users are sent away.
+- **Not built yet:** tasks (M4), equipment (M5/M6), maps and route (M7/M8), overview
+  content (M9).
 
 ## 4. Architecture and important modules
 
@@ -73,6 +82,8 @@ See [architecture.md](architecture.md). Key entry points:
 | Design system                 | `src/app/globals.css` (tokens, utilities), `src/components/ui/{card,stat-tile,status-pill,empty-state,icon-square}.tsx`, `src/components/brand/*`, `src/assets/images/` (+ `LICENSES.md`) |
 | Forms and UI                  | `src/components/forms/form-field.tsx` (`FieldShell`, `FormField`, `TextareaField`, `SelectField`), `src/components/ui/*` (incl. `alert-dialog`, `badge`, `sonner`)                        |
 | Supabase clients              | `src/lib/supabase/{client,server,isolated}.ts`; generated `database.types.ts`                                                                                                             |
+| Membership (M3)               | `src/domain/{invite,trip-signals}.ts`, `src/features/membership/*` (actions, invite-cookie, participants, components incl. `trip-live-updates`), `src/app/(auth)/invite/*`                |
+| Client data (M3)              | `src/lib/query/query-provider.tsx` (TanStack Query), `src/components/ui/{dialog,dropdown-menu}.tsx`                                                                                       |
 
 ## 5. Database migrations (applied, in order)
 
@@ -83,16 +94,17 @@ See [architecture.md](architecture.md). Key entry points:
 | `20261013010000_session_revocation.sql`       | `private.current_user_id()`, password-change revocation trigger, policies moved to the session-aware check, Realtime private-channel policy                                                                  |
 | `20261013020000_password_change_attempts.sql` | Per-account limiter for current-password verification                                                                                                                                                        |
 | `20261014000000_trips.sql`                    | `trip_role`/`trip_type` enums, `trips`, `trip_members`, `my_trips` view, membership helpers, `guard_row_update` trigger, `create_trip` / `begin_trip_deletion` / `delete_trip`, `trip-covers` bucket + guard |
+| `20261015000000_membership.sql` (branch)      | `trip_signals` (published), `trip_invites`, accept-failure limiter, membership RPCs, `trip_participants`, trip-channel and co-participant avatar policies                                                    |
 
-## 6. Test status (CI green on PR head `4a6c35f`; identical counts locally)
+## 6. Test status (M3 branch, local; CI result in the M3 record)
 
-| Suite                      | Command                    | Count                                                                                               |
-| -------------------------- | -------------------------- | --------------------------------------------------------------------------------------------------- |
-| Static checks + unit       | `npm run check`            | 183 unit tests (11 files)                                                                           |
-| Database (pgTAP)           | `npm run db:test`          | 189 tests (5 files), unchanged                                                                      |
-| Integration                | `npm run test:integration` | 27 (3 files), unchanged                                                                             |
-| End-to-end + accessibility | `npm run test:e2e`         | 181 passed; 11 skipped by design (layout checks that run on only one of the phone/desktop projects) |
-| Build                      | `npm run build`            | passes                                                                                              |
+| Suite                      | Command                    | Count                            |
+| -------------------------- | -------------------------- | -------------------------------- |
+| Static checks + unit       | `npm run check`            | 217 unit tests (14 files)        |
+| Database (pgTAP)           | `npm run db:test`          | 307 tests (6 files)              |
+| Integration                | `npm run test:integration` | 48 (4 files)                     |
+| End-to-end + accessibility | `npm run test:e2e`         | 215 passed; 11 skipped by design |
+| Build                      | `npm run build`            | passes                           |
 
 ## 7. Known bugs and limitations
 
@@ -101,7 +113,12 @@ See [architecture.md](architecture.md). Key entry points:
   - Already-joined Realtime broadcast channels keep receiving for up to 15 minutes after
     revocation.
   - Signed avatar and cover URLs live for 10 minutes.
-  - Members can see co-members' user ids (profiles stay private until M3).
+  - Members see co-members' ids, names, roles and current avatars; emails are Owner-only.
+  - The first request of an invitation link carries its token in the path: exclude or
+    redact `/invite/*` in hosting access logs.
+  - A channel joined before a removal stays connected up to 15 minutes but receives
+    nothing; `trip_signals` DELETE events (random id only) reach any subscriber of that
+    table unless "private channels only" is on.
   - Old cover files are removed best effort when a cover is replaced (M10 sweep).
   - Pages already rendered stay visible but cannot fetch anything.
   - Auth per-IP limits see the server's IP.
@@ -113,9 +130,9 @@ See [architecture.md](architecture.md). Key entry points:
 - **Hebrew copy** needs review by a native speaker (planned for M10).
 - **Text over photos:** axe cannot measure it; the contrast is guaranteed by the scrim
   and frosted-surface math (see `globals.css`).
-- **Local Docker access:** a desktop session started before the user joined the `docker`
-  group cannot reach Docker (and `sg docker` is not permitted there); the running local
-  stack is still reachable over HTTP/Postgres. Re-login fixes it.
+- **Local Docker access:** a desktop app started before the user joined the `docker` group
+  cannot reach Docker. Quit it fully and relaunch it from a terminal with
+  `sg docker -c "claude-desktop" &` (or log out of the desktop session).
 
 ## 8. Outstanding external configuration (owner's actions)
 
@@ -127,17 +144,18 @@ See [architecture.md](architecture.md). Key entry points:
 - **Google OAuth:** optional; steps are in `README.md`.
 - **SMTP provider** for production auth emails. The local stack uses Mailpit.
 - **MapTiler key** (origin-restricted), before M7.
+- **Hosting logs:** exclude or redact `/invite/*` request paths (M3).
 
 ## 9. Repository and branch state
 
 - Repository: <https://github.com/gur99/Trip_Organiser> (private). The default branch is `main`.
-- `main` = `c55966a` (M2b merge, PR #5) plus this documentation commit. CI was green on
-  all 3 jobs for PR head `4a6c35f` before the merge.
+- `main` = `b1bab75` (M2b merge `c55966a` plus its documentation commit).
+- `feature/membership-invitations` (M3) → draft PR #6, not merged.
 - `references/` holds the owner's design reference images (including
   `references/trip cards/`, the six AI images approved as assets by D39). It is
   git-ignored on purpose: never commit, bundle or modify those files. Bundled copies
   live in `src/assets/images/` with `LICENSES.md`.
-- `design-review/` (git-ignored) holds the local M2b review screenshots.
+- `design-review/` (git-ignored) holds the local M2b and M3 review screenshots.
 - Merged branches kept on GitHub: `feature/authentication`, `docs/milestone-workflow`,
   `feature/trips-core`, `docs/design-guidelines`, `feature/design-refresh`. Delete them
   only with approval.
@@ -147,13 +165,13 @@ See [architecture.md](architecture.md). Key entry points:
 
 ## 10. Next milestone and dependencies
 
-**M3: Membership, invitations, realtime infrastructure**
-([spec](milestones/M03-membership-invitations.md)); the inputs from M2 are listed there.
-New screens (invite page, participants) must follow
-[design-guidelines.md](design-guidelines.md) and reuse the M2b design system
-([architecture §12](architecture.md)): `SectionCard`, `EmptyState`, `StatusPill`
-(the Owner marker is a text pill), `IconSquare`, `Button` variants, `FormAlert`,
-`AlertDialog` (a bottom sheet on phones) and the `focus-ring` / tokens; the
-Participants placeholder in the workspace is where the list goes. After M3: M4 tasks;
-then M5/M6 equipment and M7 places can run in parallel; then M8 route, M9 overview and
-M10 hardening. See the [milestone index](milestones/README.md).
+First, the owner's final approval of M3 and the merge of PR #6 (merge commit, green CI),
+then `main` is verified and M3 marked ✅. **M4: Tasks** ([spec](milestones/M04-tasks.md))
+is next and must not start without approval. M4 reuses: `trip_signals` (add a
+`tasks_version` counter and trigger; never publish `tasks` itself unless it has a random
+single-uuid key and only shared data, D41), the composite FK to
+`trip_members (trip_id, user_id)` with ON DELETE SET NULL for assignees, the
+participants query (`tripKeys.participants`) for assignee names, and the
+version-conflict helpers that D44 moved to M4. After M4: M5/M6 equipment and M7 places
+can run in parallel; then M8 route, M9 overview and M10 hardening. See the
+[milestone index](milestones/README.md).

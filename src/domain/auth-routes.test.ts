@@ -65,6 +65,17 @@ describe("route classification", () => {
     expect(isProtectedPath("/auth/callback")).toBe(false);
     expect(isProtectedPath("/reset-password")).toBe(false);
   });
+
+  it("keeps invitation links public, so their token is never copied into ?next=", () => {
+    expect(isProtectedPath("/invite")).toBe(false);
+    expect(isProtectedPath(`/invite/${"A".repeat(43)}`)).toBe(false);
+    expect(isProtectedPath("/invitations")).toBe(true);
+    expect(isGuestOnlyPath("/invite")).toBe(false);
+  });
+
+  it("lets sign-in return to the clean invitation page", () => {
+    expect(safeNextPath("/invite")).toBe("/invite");
+  });
 });
 
 describe("signInPathFor", () => {

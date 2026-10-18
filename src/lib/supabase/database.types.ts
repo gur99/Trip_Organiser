@@ -40,6 +40,71 @@ export type Database = {
         };
         Relationships: [];
       };
+      trip_invites: {
+        Row: {
+          created_at: string;
+          created_by: string | null;
+          expires_at: string;
+          id: string;
+          last_used_at: string | null;
+          revoked_at: string | null;
+          token_hash: string;
+          trip_id: string;
+          updated_at: string;
+          use_count: number;
+          version: number;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          created_by?: string | null;
+          expires_at?: string;
+          id?: string;
+          last_used_at?: string | null;
+          revoked_at?: string | null;
+          token_hash: string;
+          trip_id: string;
+          updated_at?: string;
+          use_count?: number;
+          version?: number;
+        };
+        Update: {
+          created_at?: string;
+          created_by?: string | null;
+          expires_at?: string;
+          id?: string;
+          last_used_at?: string | null;
+          revoked_at?: string | null;
+          token_hash?: string;
+          trip_id?: string;
+          updated_at?: string;
+          use_count?: number;
+          version?: number;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "trip_invites_created_by_fkey";
+            columns: ["created_by"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "trip_invites_trip_id_fkey";
+            columns: ["trip_id"];
+            isOneToOne: false;
+            referencedRelation: "my_trips";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "trip_invites_trip_id_fkey";
+            columns: ["trip_id"];
+            isOneToOne: false;
+            referencedRelation: "trips";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       trip_members: {
         Row: {
           joined_at: string;
@@ -80,6 +145,46 @@ export type Database = {
             columns: ["user_id"];
             isOneToOne: false;
             referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      trip_signals: {
+        Row: {
+          changed_at: string;
+          details_version: number;
+          id: string;
+          members_version: number;
+          trip_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          changed_at?: string;
+          details_version?: number;
+          id?: string;
+          members_version?: number;
+          trip_id: string;
+        };
+        Update: {
+          changed_at?: string;
+          details_version?: number;
+          id?: string;
+          members_version?: number;
+          trip_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "trip_signals_trip_id_fkey";
+            columns: ["trip_id"];
+            isOneToOne: true;
+            referencedRelation: "my_trips";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "trip_signals_trip_id_fkey";
+            columns: ["trip_id"];
+            isOneToOne: true;
+            referencedRelation: "trips";
             referencedColumns: ["id"];
           },
         ];
@@ -164,6 +269,13 @@ export type Database = {
       };
     };
     Functions: {
+      accept_invite: {
+        Args: { p_token: string };
+        Returns: {
+          status: string;
+          trip_id: string;
+        }[];
+      };
       begin_trip_deletion: {
         Args: { p_confirm_name: string; p_trip_id: string };
         Returns: undefined;
@@ -171,6 +283,14 @@ export type Database = {
       can_attempt_password_change: {
         Args: Record<PropertyKey, never>;
         Returns: boolean;
+      };
+      create_invite: {
+        Args: { p_trip_id: string };
+        Returns: {
+          expires_at: string;
+          invite_id: string;
+          token: string;
+        }[];
       };
       create_trip: {
         Args: {
@@ -189,9 +309,30 @@ export type Database = {
         Args: { p_confirm_name: string; p_trip_id: string };
         Returns: undefined;
       };
+      leave_trip: { Args: { p_trip_id: string }; Returns: undefined };
       record_failed_password_change: {
         Args: Record<PropertyKey, never>;
         Returns: undefined;
+      };
+      remove_member: {
+        Args: { p_trip_id: string; p_user_id: string };
+        Returns: undefined;
+      };
+      revoke_invite: { Args: { p_invite_id: string }; Returns: undefined };
+      transfer_ownership: {
+        Args: { p_new_owner_id: string; p_trip_id: string };
+        Returns: undefined;
+      };
+      trip_participants: {
+        Args: { p_trip_id: string };
+        Returns: {
+          avatar_path: string;
+          display_name: string;
+          email: string;
+          joined_at: string;
+          role: Database["public"]["Enums"]["trip_role"];
+          user_id: string;
+        }[];
       };
     };
     Enums: {

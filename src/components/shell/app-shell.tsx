@@ -7,7 +7,8 @@ import { LanguageSwitcher } from "@/components/i18n/language-switcher";
 import { AppNav } from "./app-nav";
 
 /**
- * Mobile-first application frame on the sand canvas: a translucent white header,
+ * Mobile-first application frame on the sand canvas: an opaque white header (bars
+ * stay opaque so teal labels keep their contrast over any content scrolling below),
  * a white start-side rail from `md`, and bottom tabs on phones. Uses logical
  * properties only, so the same markup mirrors correctly between LTR and RTL.
  * Pages set their own reading width inside the `max-w-6xl` canvas.
@@ -37,7 +38,7 @@ export function AppShell({
         </aside>
 
         <div className="flex min-w-0 flex-1 flex-col">
-          <header className="sticky top-0 z-30 flex h-14 items-center justify-between gap-3 border-b bg-card/85 px-4 backdrop-blur-md md:justify-end md:px-6">
+          <header className="sticky top-0 z-30 flex h-14 items-center justify-between gap-3 border-b bg-card px-4 md:justify-end md:px-6">
             <Brand href="/" compact="phone" className="md:hidden" />
             <div className="flex items-center gap-2">
               <LanguageSwitcher />

@@ -84,7 +84,7 @@ export async function createTrip(owner: Account, name = "Integration Trip") {
   return data;
 }
 
-/** Invitations arrive in M3; until then Editors are added by the test fixture. */
+/** Adds an Editor directly (tests that are not about invitations). */
 export async function addEditor(tripId: string, editor: Account) {
   const { error } = await admin
     .from("trip_members")
@@ -124,6 +124,44 @@ export async function tripExists(tripId: string): Promise<boolean> {
     .eq("id", tripId)
     .maybeSingle();
   return data !== null;
+}
+
+/** Opens a transaction that acts as `account` (as PostgREST does for its token). */
+export async function sessionAs(account: Account) {
+  const connection = await sql.reserve();
+  await connection`begin`;
+  await connection`select set_config('request.jwt.claims', ${JSON.stringify({
+    sub: account.id,
+    role: "authenticated",
+    session_id: account.sessionId,
+  })}, true)`;
+  await connection`set local role authenticated`;
+  const [{ pid }] = await connection<
+    { pid: number }[]
+  >`select pg_backend_pid() as pid`;
+  return { connection, pid };
+}
+
+/**
+ * A client that sends `accessToken` with every request (no session handling). Its
+ * WebSockets are listed in `sockets`, so tests can drop a connection abnormally.
+ */
+export async function realtimeClient(accessToken: string) {
+  const sockets: WebSocket[] = [];
+  class TrackedWebSocket extends WebSocket {
+    constructor(url: string | URL, protocols?: string | string[]) {
+      super(url, protocols);
+      sockets.push(this);
+    }
+  }
+  // Like a signed-in browser client, it supplies its token whenever Realtime asks,
+  // including when it rejoins channels after reconnecting.
+  const client = createClient<Database>(URL, PUBLISHABLE_KEY, {
+    accessToken: async () => accessToken || null,
+    realtime: { transport: TrackedWebSocket },
+  });
+  await client.realtime.setAuth();
+  return Object.assign(client, { sockets });
 }
 
 /** Waits until the given backend is blocked on a lock (deterministic, no sleeps). */

@@ -4,12 +4,14 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 
 import { HOME_PATH, SESSION_ENDED_PATH } from "@/domain/auth-routes";
+import { INVITE_PATH } from "@/domain/invite";
 import { isLocale } from "@/domain/locale";
 import {
   displayNameSchema,
   fieldErrors,
   type ValidationKey,
 } from "@/features/auth/schemas";
+import { readInviteCookie } from "@/features/membership/invite-cookie";
 import { clearSessionCookies } from "@/lib/auth/clear-session";
 import { requireActiveUser } from "@/lib/auth/session";
 import { saveLocalePreference } from "@/lib/i18n/preference";
@@ -102,7 +104,8 @@ export async function completeOnboarding(
   if (isLocale(locale))
     await saveLocalePreference(result.supabase, user.id, locale);
 
-  redirect(HOME_PATH);
+  // New accounts created from an invitation link continue to the invitation.
+  redirect((await readInviteCookie()) ? INVITE_PATH : HOME_PATH);
 }
 
 /**
