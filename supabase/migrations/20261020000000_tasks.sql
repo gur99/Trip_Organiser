@@ -66,8 +66,10 @@ alter table public.tasks enable row level security;
 grant select, delete on public.tasks to authenticated;
 grant insert (trip_id, title, description, assignee_id, due_date, status) on public.tasks to authenticated;
 grant update (title, description, assignee_id, due_date, status) on public.tasks to authenticated;
--- Test fixtures and future server-only admin code.
+-- Test fixtures and future server-only admin code. created_by's default calls
+-- current_user_id(), which returns null for service_role (it has no session).
 grant select, insert, update, delete on public.tasks to service_role;
+grant execute on function private.current_user_id() to service_role;
 
 create policy "Members can read their trips' tasks"
   on public.tasks for select

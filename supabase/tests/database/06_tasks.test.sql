@@ -6,7 +6,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 
-select plan(97);
+select plan(99);
 
 -- Fixtures -------------------------------------------------------------------
 insert into auth.users (instance_id, id, aud, role, email, raw_user_meta_data, created_at, updated_at)
@@ -129,6 +129,7 @@ select is_empty(
   'tasks are never published to Realtime (D41)');
 select ok(has_column_privilege('authenticated', 'public.trip_signals', 'tasks_version', 'SELECT'),
   'members can read the tasks change counter');
+
 
 -- Owner and Editor: full access to every task of their trip -------------------------
 select pg_temp.act_as('11111111-1111-1111-1111-111111111111');
@@ -439,6 +440,17 @@ select is_empty($$ select id from public.tasks where trip_id = '7d000000-0000-40
   'the trip''s tasks are removed with it');
 select is((select count(*)::int from public.tasks where trip_id = '7a000000-0000-4000-8000-00000000000a') > 0, true,
   'other trips'' tasks are untouched');
+
+-- Server-side admin code (service_role) ---------------------------------------------
+select set_config('request.jwt.claims', '{"role": "service_role"}', true);
+set local role service_role;
+select lives_ok(
+  $$ insert into public.tasks (trip_id, title) values ('7b000000-0000-4000-8000-00000000000b', 'Added by server code') $$,
+  'server-side admin code (service_role) can add a task');
+reset role;
+select is((select created_by from public.tasks where title = 'Added by server code'), null,
+  'a task added without a user session has no creator');
+delete from public.tasks where title = 'Added by server code';
 
 select * from finish();
 rollback;
