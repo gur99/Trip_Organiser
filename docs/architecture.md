@@ -286,7 +286,9 @@ by failed best-effort cover replacements is optional (M10).
 - **Optimistic updates** for status toggles, task completion, reorder and personal edits.
   Group quantity changes are **not** optimistic.
 - **Free-text edits** use `version` checks, and a conflict opens a dialog that keeps the
-  user's input (helpers built with the first consumer, M4; D44).
+  user's input (D44; the helpers are built with the first module whose spec still needs
+  them). **Tasks are the exception (D46):** saves send only the changed fields, and the
+  database merges them atomically (field-level last write wins).
 
 ## 8. Error handling [built pattern]
 

@@ -1,6 +1,6 @@
 # M4 — Tasks
 
-**Status:** 📋 Planned
+**Status:** 🚧 In progress (branch `feature/tasks`)
 **Depends on:** M3
 
 ## Before implementation
@@ -28,7 +28,14 @@ for create/edit/delete, realtime updates and conflicts that later modules reuse.
 - A quick-add row, plus a details sheet.
 - Completion is optimistic.
 - Realtime refresh.
-- A conflict dialog for concurrent text edits.
+- ~~A conflict dialog for concurrent text edits.~~ Superseded by **D46**: field-level last
+  write wins (only changed fields are sent; different fields are all kept; the same field
+  resolves to the last commit; no locks and no dialog).
+- Approved product rules for M4 (D45): the checkbox completes a task and reopening returns
+  it to To do (In progress is chosen in the details sheet); due soon = today and the next
+  two days in the trip's timezone; quick add assigns the current user in Mine and nobody
+  in All; no per-trip task limit yet.
+- Task writes are refused once permanent trip deletion has started (D47).
 
 ### Inputs from M3 (already built)
 
@@ -59,7 +66,9 @@ for create/edit/delete, realtime updates and conflicts that later modules reuse.
 ### Acceptance criteria
 
 - Two participants see each other's changes live.
-- Concurrent edits to the same text show a conflict dialog and never overwrite silently.
+- ~~Concurrent edits to the same text show a conflict dialog and never overwrite silently.~~
+  (D46) Concurrent edits to different fields are all kept; the same field resolves to the
+  last saved value.
 - Removing a participant unassigns their tasks.
 - Overdue status is computed in the trip's timezone.
 
