@@ -1,7 +1,6 @@
 "use client";
 
 import { LoaderCircle } from "lucide-react";
-import { useTranslations } from "next-intl";
 import { useState, useTransition } from "react";
 
 import { FormAlert } from "@/components/forms/form-alert";
@@ -16,10 +15,11 @@ import {
 } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
 
-import type { MembershipResult } from "../actions";
+/** What a confirmed action reports; errorKey is turned into text by the caller. */
+export type ConfirmResult = { ok: true } | { ok: false; errorKey: string };
 
 /**
- * A confirmation for one membership action (remove, transfer, revoke, leave): an
+ * A confirmation for one action (removing a participant, deleting a task, …): an
  * accessible alert dialog (a bottom sheet on phones) that stays open while the
  * action runs and shows its error in place, so nothing happens by accident.
  */
@@ -31,6 +31,8 @@ export function ConfirmActionDialog({
   extra,
   confirmLabel,
   pendingLabel,
+  cancelLabel,
+  errorMessage,
   destructive = false,
   action,
   onDone,
@@ -44,7 +46,10 @@ export function ConfirmActionDialog({
   confirmLabel: string;
   pendingLabel: string;
   destructive?: boolean;
-  action: () => Promise<MembershipResult>;
+  cancelLabel: string;
+  /** The message for a failed action's errorKey ("unexpected" when it threw). */
+  errorMessage: (errorKey: string) => string;
+  action: () => Promise<ConfirmResult>;
   onDone: () => void;
   /**
    * Where focus goes when the dialog closes (dialogs opened from a menu have no
@@ -53,16 +58,13 @@ export function ConfirmActionDialog({
    */
   returnFocus?: () => HTMLElement | null;
 }) {
-  const t = useTranslations("participants");
-  const tErrors = useTranslations("membership.errors");
-  const [errorKey, setErrorKey] =
-    useState<Extract<MembershipResult, { ok: false }>["errorKey"]>();
+  const [errorKey, setErrorKey] = useState<string>();
   const [isPending, startTransition] = useTransition();
 
   function confirm() {
     setErrorKey(undefined);
     startTransition(async () => {
-      let result: MembershipResult;
+      let result: ConfirmResult;
       try {
         result = await action();
       } catch {
@@ -107,11 +109,11 @@ export function ConfirmActionDialog({
         </AlertDialogHeader>
         {extra}
         {errorKey ? (
-          <FormAlert variant="error">{tErrors(errorKey)}</FormAlert>
+          <FormAlert variant="error">{errorMessage(errorKey)}</FormAlert>
         ) : null}
         <AlertDialogFooter>
           <AlertDialogCancel disabled={isPending}>
-            {t("cancel")}
+            {cancelLabel}
           </AlertDialogCancel>
           <Button
             type="button"
