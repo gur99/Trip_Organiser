@@ -40,6 +40,74 @@ export type Database = {
         };
         Relationships: [];
       };
+      tasks: {
+        Row: {
+          assignee_id: string | null;
+          completed_at: string | null;
+          created_at: string;
+          created_by: string | null;
+          description: string | null;
+          due_date: string | null;
+          id: string;
+          status: Database["public"]["Enums"]["task_status"];
+          title: string;
+          trip_id: string;
+          updated_at: string;
+          version: number;
+        };
+        ComputedFields: never;
+        Insert: {
+          assignee_id?: string | null;
+          completed_at?: string | null;
+          created_at?: string;
+          created_by?: string | null;
+          description?: string | null;
+          due_date?: string | null;
+          id?: string;
+          status?: Database["public"]["Enums"]["task_status"];
+          title: string;
+          trip_id: string;
+          updated_at?: string;
+          version?: number;
+        };
+        Update: {
+          assignee_id?: string | null;
+          completed_at?: string | null;
+          created_at?: string;
+          created_by?: string | null;
+          description?: string | null;
+          due_date?: string | null;
+          id?: string;
+          status?: Database["public"]["Enums"]["task_status"];
+          title?: string;
+          trip_id?: string;
+          updated_at?: string;
+          version?: number;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "tasks_assignee_is_participant";
+            columns: ["trip_id", "assignee_id"];
+            isOneToOne: false;
+            referencedRelation: "trip_members";
+            referencedColumns: ["trip_id", "user_id"];
+          },
+          {
+            foreignKeyName: "tasks_trip_id_fkey";
+            columns: ["trip_id"];
+            isOneToOne: false;
+            referencedRelation: "my_trips";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "tasks_trip_id_fkey";
+            columns: ["trip_id"];
+            isOneToOne: false;
+            referencedRelation: "trips";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       trip_invites: {
         Row: {
           created_at: string;
@@ -155,6 +223,7 @@ export type Database = {
           details_version: number;
           id: string;
           members_version: number;
+          tasks_version: number;
           trip_id: string;
         };
         ComputedFields: never;
@@ -163,6 +232,7 @@ export type Database = {
           details_version?: number;
           id?: string;
           members_version?: number;
+          tasks_version?: number;
           trip_id: string;
         };
         Update: {
@@ -170,6 +240,7 @@ export type Database = {
           details_version?: number;
           id?: string;
           members_version?: number;
+          tasks_version?: number;
           trip_id?: string;
         };
         Relationships: [
@@ -337,6 +408,7 @@ export type Database = {
     };
     Enums: {
       locale: "en" | "he";
+      task_status: "todo" | "in_progress" | "completed";
       trip_role: "owner" | "editor";
       trip_type: "camping" | "hiking" | "vacation" | "road_trip" | "custom";
     };
@@ -467,6 +539,7 @@ export const Constants = {
   public: {
     Enums: {
       locale: ["en", "he"],
+      task_status: ["todo", "in_progress", "completed"],
       trip_role: ["owner", "editor"],
       trip_type: ["camping", "hiking", "vacation", "road_trip", "custom"],
     },
