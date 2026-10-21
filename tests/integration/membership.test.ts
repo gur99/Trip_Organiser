@@ -717,6 +717,7 @@ describe("realtime change signals", () => {
         "details_version",
         "id",
         "members_version",
+        "tasks_version",
         "trip_id",
       ]);
     }

@@ -225,7 +225,9 @@ Two distinct kinds (D16), managed in clearly separated areas.
   to its owner.
 - Per-user preferences, such as language, are kept separate from shared trip data.
 - Simultaneous edits never silently overwrite data: version checks protect free-text edits,
-  and locking protects quantities.
+  and locking protects quantities. **Exception, tasks (D46):** each save sends only the
+  fields it changed, so edits to different fields are all kept, and the same field
+  resolves to the last saved value without a conflict dialog.
 - See [security.md](security.md) for the security model and known limitations.
 
 ## 13. MVP scope

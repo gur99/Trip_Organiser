@@ -159,8 +159,7 @@
     "placeholder": {
       "title": "Coming soon",
       "equipment": "Shared group equipment and your private checklist will live here.",
-      "map": "Saved places and the planned route will live here.",
-      "tasks": "Trip tasks and who does them will live here."
+      "map": "Saved places and the planned route will live here."
     },
     "notFound": {
       "title": "This trip isn't available",
@@ -461,5 +460,101 @@
     "copyEmail": "Copy email address {email}",
     "emailCopied": "Email address copied",
     "emailCopyFailed": "Couldn't copy the email address."
+  },
+  "tasks": {
+    "title": "Tasks",
+    "summary": "{open, plural, =0 {Nothing left to do} one {# open task} other {# open tasks}}{overdue, plural, =0 {} other { · # overdue}}",
+    "views": {
+      "label": "Show tasks",
+      "all": "All",
+      "mine": "Mine"
+    },
+    "quickAdd": {
+      "label": "New task",
+      "placeholder": "Add a task…",
+      "hintMine": "Tasks you add here are assigned to you.",
+      "submit": "Add",
+      "adding": "Adding…"
+    },
+    "sections": {
+      "overdue": "Overdue",
+      "open": "Open",
+      "completed": "Completed"
+    },
+    "status": {
+      "todo": "To do",
+      "in_progress": "In progress",
+      "completed": "Completed"
+    },
+    "due": {
+      "overdue": "Overdue · {date}",
+      "today": "Due today",
+      "on": "Due {date}"
+    },
+    "row": {
+      "complete": "Mark “{title}” as completed",
+      "reopen": "Mark “{title}” as not completed",
+      "unassigned": "Unassigned",
+      "you": "You"
+    },
+    "sheet": {
+      "title": "Task details",
+      "description": "Changes are saved for everyone in this trip.",
+      "close": "Close",
+      "titleLabel": "Title",
+      "descriptionLabel": "Notes",
+      "descriptionHint": "Optional. Anything the person doing it should know.",
+      "statusLabel": "Status",
+      "assigneeLabel": "Assigned to",
+      "unassigned": "Unassigned",
+      "you": "{name} (you)",
+      "formerParticipant": "Someone who left the trip",
+      "dueDateLabel": "Due date",
+      "dueDateHint": "In the trip's time zone (<bdi>{timezone}</bdi>).",
+      "clearDueDate": "Clear",
+      "delete": "Delete task",
+      "cancel": "Cancel",
+      "save": "Save",
+      "saving": "Saving…",
+      "deletedElsewhere": "Someone else deleted this task, so it can't be saved. Your text is still here if you want to copy it."
+    },
+    "deleteDialog": {
+      "title": "Delete “<bdi>{title}</bdi>”?",
+      "body": "It will be removed for everyone in this trip. This can't be undone.",
+      "confirm": "Delete task",
+      "pending": "Deleting…",
+      "cancel": "Cancel"
+    },
+    "toast": {
+      "added": "Task added",
+      "saved": "Task saved",
+      "completed": "Task completed",
+      "reopened": "Task reopened",
+      "deleted": "Task deleted"
+    },
+    "empty": {
+      "title": "No tasks yet",
+      "body": "Add the first thing someone needs to do — a booking to make, something to buy, a bag to pack.",
+      "mineTitle": "Nothing assigned to you",
+      "mineBody": "Tasks assigned to you will show up here. Add one above, or take one from All.",
+      "doneTitle": "All done",
+      "doneBody": "Every task here is completed. Nice work."
+    },
+    "validation": {
+      "titleRequired": "Give the task a title.",
+      "titleTooLong": "Keep the title under 200 characters.",
+      "descriptionTooLong": "Keep the notes under 2,000 characters.",
+      "dueDateInvalid": "Choose a valid date.",
+      "assigneeInvalid": "Choose someone from the trip.",
+      "statusInvalid": "Choose a status."
+    },
+    "errors": {
+      "unexpected": "Something went wrong. Please try again.",
+      "tripNotFound": "This trip isn't available to you anymore.",
+      "taskNotFound": "This task no longer exists. Someone may have deleted it.",
+      "assigneeNotParticipant": "That person is no longer part of this trip. Choose someone else.",
+      "deletionInProgress": "This trip is being deleted, so tasks can't be changed.",
+      "invalid": "Please check the highlighted fields."
+    }
   }
 }

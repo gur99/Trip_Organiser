@@ -494,8 +494,8 @@ select is_empty(
 select is_empty(
   $$ select tablename from pg_publication_tables
       where pubname = 'supabase_realtime'
-        and tablename in ('trip_members', 'trip_invites', 'profiles', 'personal_items') $$,
-  'memberships, links, profiles and personal items are never published to Realtime');
+        and tablename in ('trip_members', 'trip_invites', 'profiles', 'personal_items', 'tasks') $$,
+  'memberships, links, profiles, personal items and tasks are never published to Realtime');
 
 -- Realtime sends DELETE events to every subscriber without checking RLS, with the old
 -- primary key. A published table must therefore have a random single-column id key.
