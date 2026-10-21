@@ -124,6 +124,27 @@ enforce anything. [`00_foundation.test.sql`]
   Realtime events ignored entirely. [`e2e/participants.spec.ts`,
   `tests/integration/membership.test.ts`]
 
+## Tasks (M4)
+
+- **Members only, Owner and Editor alike.** Every task policy uses
+  `private.is_trip_member(trip_id)` (session-aware), so non-members, removed members and
+  revoked sessions read and change nothing. Clients can write only title, description,
+  assignee, due date and status (column grants); `id`, `trip_id` (on update),
+  `version`, `completed_at`, `created_by` and timestamps are server-managed.
+- **Assignees are participants of the same trip,** enforced by the composite foreign key
+  to `trip_members`. Removal or leaving unassigns that person's tasks in the same
+  transaction; an assignment racing a removal either commits first and is then
+  unassigned, or fails.
+- **No writes during permanent deletion (D47):** a trigger locks the trip row
+  `FOR KEY SHARE` and refuses task writes once deletion has started.
+- **Never published (D41):** `tasks_version` on `trip_signals` signals changes; payloads
+  carry counters only (integration test checks titles, notes, ids and assignees are absent).
+- **Concurrent edits (D46):** field-level last write wins; a save never touches fields
+  the user did not change.
+- Proven with pgTAP (`06_tasks.test.sql`), integration races and Realtime payloads
+  (`tests/integration/tasks.test.ts`) and two-browser E2E (`e2e/tasks.spec.ts`); each
+  protection was disabled once to show its test fails.
+
 ## Sessions and immediate global sign-out
 
 Supabase access tokens are signed JWTs. Revoking a session deletes it (and its
@@ -256,6 +277,7 @@ These are approved designs. They are not built yet.
 | Milestone | Control                                                                                                                                                                                                   |
 | --------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | M3        | Built (see "Membership and invitations").                                                                                                                                                                 |
+| M4        | Built (see "Tasks").                                                                                                                                                                                      |
 | M5        | Group quantities change only through the locking RPCs. Clients can't insert or delete allocations; they can update `status` only. Composite foreign keys tie every assignee to the same trip's members.   |
 | M6        | `personal_items`: every policy is `user_id = current_user_id()`. No RPC or view reads it. It is never published to Realtime. Deletion counts never include other users' items.                            |
 | M7        | The MapTiler key is restricted to the app's origin.                                                                                                                                                       |
