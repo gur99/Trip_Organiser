@@ -24,6 +24,7 @@ import { createClient } from "@/lib/supabase/client";
 import { cn } from "@/lib/utils";
 
 import { fetchTasks, type Task } from "../tasks";
+import { byData, useFocusKeeper } from "../use-focus-keeper";
 import { useTripToday } from "../use-trip-today";
 import { QuickAdd } from "./quick-add";
 import { TaskRow } from "./task-row";
@@ -56,6 +57,8 @@ export function TasksView({
   const today = useTripToday(timezone, serverToday);
   const [view, setView] = useState<TaskView>(initialView);
   const [openTask, setOpenTask] = useState<Task | null>(null);
+  const keepFocus = useFocusKeeper();
+  const heading = () => document.getElementById("tasks-title");
 
   const { data: tasks = initialTasks } = useQuery({
     queryKey: tripKeys.tasks(tripId),
@@ -83,11 +86,34 @@ export function TasksView({
     window.history.replaceState(null, "", url);
   }
 
+  /** A toggled row moves between sections: focus follows it, or its neighbours. */
+  function beforeToggle(taskId: string) {
+    const boxes = [
+      ...document.querySelectorAll<HTMLElement>("[data-task-checkbox]"),
+    ].filter((box) => box.checkVisibility());
+    const index = boxes.findIndex((box) => box.dataset.taskCheckbox === taskId);
+    const neighbours = [boxes[index + 1], boxes[index - 1]].flatMap((box) =>
+      box?.dataset.taskCheckbox ? [box.dataset.taskCheckbox] : [],
+    );
+    keepFocus([
+      byData("data-task-checkbox", taskId),
+      ...neighbours.map((id) => byData("data-task-checkbox", id)),
+      heading,
+    ]);
+  }
+
+  /** Focus returns to the task's row (wherever it is now), or to the heading. */
+  function closeSheet(taskId: string) {
+    keepFocus([byData("data-task-open", taskId), heading]);
+    setOpenTask(null);
+  }
+
   const rowProps = {
     tripId,
     today,
     myUserId,
     onOpen: (task: Task) => setOpenTask(task),
+    onToggle: beforeToggle,
   };
   const rows = (list: Task[]) =>
     list.map((task) => (
@@ -199,7 +225,7 @@ export function TasksView({
           participants={participants}
           myUserId={myUserId}
           timezone={timezone}
-          onClose={() => setOpenTask(null)}
+          onClose={() => closeSheet(openTask.id)}
         />
       ) : null}
     </div>

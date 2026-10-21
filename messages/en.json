@@ -472,7 +472,6 @@
     "quickAdd": {
       "label": "New task",
       "placeholder": "Add a task…",
-      "placeholderMine": "Add a task for yourself…",
       "hintMine": "Tasks you add here are assigned to you.",
       "submit": "Add",
       "adding": "Adding…"

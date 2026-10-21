@@ -91,11 +91,7 @@ export function QuickAdd({
           dir="auto"
           value={title}
           onChange={(event) => setTitle(event.target.value)}
-          placeholder={
-            assignToMe
-              ? t("quickAdd.placeholderMine")
-              : t("quickAdd.placeholder")
-          }
+          placeholder={t("quickAdd.placeholder")}
           maxLength={TASK_LIMITS.title * 2}
           autoComplete="off"
           enterKeyHint="done"

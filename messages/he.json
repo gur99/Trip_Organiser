@@ -472,7 +472,6 @@
     "quickAdd": {
       "label": "משימה חדשה",
       "placeholder": "הוספת משימה…",
-      "placeholderMine": "הוספת משימה בשבילך…",
       "hintMine": "משימות שמוסיפים כאן משויכות אליך.",
       "submit": "הוספה",
       "adding": "מוסיפים…"

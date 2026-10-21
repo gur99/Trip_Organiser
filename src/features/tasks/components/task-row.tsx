@@ -73,6 +73,7 @@ export function TaskRow({
   assignee,
   myUserId,
   onOpen,
+  onToggle,
 }: {
   tripId: string;
   task: Task;
@@ -80,6 +81,8 @@ export function TaskRow({
   assignee: Participant | undefined;
   myUserId: string;
   onOpen: (task: Task) => void;
+  /** Called just before the row may move to another section. */
+  onToggle: (taskId: string) => void;
 }) {
   const t = useTranslations("tasks");
   const setStatus = useSetTaskStatus(tripId);
@@ -89,12 +92,14 @@ export function TaskRow({
     <li className="flex items-start gap-1 py-1" data-testid="task">
       <Checkbox
         checked={completed}
-        onCheckedChange={(checked) =>
+        data-task-checkbox={task.id}
+        onCheckedChange={(checked) => {
+          onToggle(task.id);
           setStatus.mutate({
             task,
             status: checked === true ? "completed" : REOPENED_STATUS,
-          })
-        }
+          });
+        }}
         aria-label={
           completed
             ? t("row.reopen", { title: task.title })
@@ -103,6 +108,7 @@ export function TaskRow({
       />
       <button
         type="button"
+        data-task-open={task.id}
         onClick={() => onOpen(task)}
         className="flex min-h-11 min-w-0 flex-1 flex-col items-start justify-center gap-1 rounded-lg px-2 py-2 text-start focus-ring hover:bg-muted/60"
       >
