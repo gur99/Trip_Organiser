@@ -3,13 +3,15 @@
 **This is the authoritative development status.** Update it at the end of every milestone,
 following the completion protocol in [milestones/README.md](milestones/README.md).
 
-Last updated: 2026-10-21, M4 at Checkpoint C (PR #7, not merged).
+Last updated: 2026-10-21, after M4 was merged (PR #7).
 
 ## 1. Current milestone
 
-**M4: Tasks** ([spec and record](milestones/M04-tasks.md)) is implemented on
-`feature/tasks` (draft PR #7) and awaits the owner's final review (Checkpoint C). It is
-**not merged**; do not start M5 or M7 before it is merged and they are approved.
+**None in progress.** M4 (Tasks) is complete. The next milestones are **M5: Group
+equipment** ([spec](milestones/M05-group-equipment.md)) and **M7: Places and map**
+([spec](milestones/M07-places-map.md)), which may run in parallel. A new session must read
+`CLAUDE.md`, this file and the chosen spec, propose implementation steps and **wait for
+approval**.
 
 ## 2. Completed milestones
 
@@ -20,6 +22,7 @@ Last updated: 2026-10-21, M4 at Checkpoint C (PR #7, not merged).
 | M2  | Trips core and permanent deletion                                        | PR #3 → merge commit `9c3e868`          | [M02-trips-core.md](milestones/M02-trips-core.md)                         |
 | M2b | Design Refresh ("Sunlit coast", D38–D40)                                 | PR #5 → merge commit `c55966a`          | [M02b-design-refresh.md](milestones/M02b-design-refresh.md)               |
 | M3  | Membership, invitations, realtime infrastructure (D41–D44)               | PR #6 → merge commit `d95d059`          | [M03-membership-invitations.md](milestones/M03-membership-invitations.md) |
+| M4  | Tasks (D45–D47)                                                          | PR #7 → merge commit `a68c967`          | [M04-tasks.md](milestones/M04-tasks.md)                                   |
 
 ## 3. Implemented features
 
@@ -63,7 +66,7 @@ Last updated: 2026-10-21, M4 at Checkpoint C (PR #7, not merged).
     active links (revoke), remove, transfer ownership, leave.
   - Live updates through `trip_signals` change signals (D41) with revalidation on focus,
     reconnect, resubscription and a 30 s safety net; removed users are sent away.
-- **Tasks (M4, on `feature/tasks`, not merged yet):** shared task list per trip (All /
+- **Tasks (M4):** shared task list per trip (All /
   Mine, Overdue / Open / Completed), quick add, details sheet with field-level last write
   wins (D46), optimistic completion, live updates through `tasks_version`, assignees
   limited to participants and unassigned on removal, no writes during trip deletion (D47).
@@ -98,9 +101,9 @@ See [architecture.md](architecture.md). Key entry points:
 | `20261013020000_password_change_attempts.sql` | Per-account limiter for current-password verification                                                                                                                                                        |
 | `20261014000000_trips.sql`                    | `trip_role`/`trip_type` enums, `trips`, `trip_members`, `my_trips` view, membership helpers, `guard_row_update` trigger, `create_trip` / `begin_trip_deletion` / `delete_trip`, `trip-covers` bucket + guard |
 | `20261015000000_membership.sql`               | `trip_signals` (published), `trip_invites`, accept-failure limiter, membership RPCs, `trip_participants`, trip-channel and co-participant avatar policies                                                    |
-| `20261020000000_tasks.sql` (M4, unmerged)     | `task_status`, `tasks` + RLS, grants and index, deletion guard, completion and signal triggers, `trip_signals.tasks_version`                                                                                 |
+| `20261020000000_tasks.sql`                    | `task_status`, `tasks` + RLS, grants and index, deletion guard, completion and signal triggers, `trip_signals.tasks_version`                                                                                 |
 
-## 6. Test status (M4 branch `feature/tasks`, local run 2026-10-21; `main` is at the M3 counts)
+## 6. Test status (CI green on PR head `f28a5e0`; identical counts locally)
 
 | Suite                      | Command                    | Count                            |
 | -------------------------- | -------------------------- | -------------------------------- |
@@ -153,27 +156,42 @@ See [architecture.md](architecture.md). Key entry points:
 ## 9. Repository and branch state
 
 - Repository: <https://github.com/gur99/Trip_Organiser> (private). The default branch is `main`.
-- `main` = `df2bc86` (M3 merge `d95d059`, PR #6, plus its record). M4 work is on
-  `feature/tasks` (draft PR #7), not merged. Intermediate commits `a11b98d` and `41cdf66`
-  do not build on their own (a staged file move landed early); later commits and the PR
-  head build, and history was not rewritten.
+- `main` = `a68c967` (M4 merge, PR #7) plus this documentation commit. CI was green on
+  all 3 jobs for PR head `f28a5e0` before the merge. M4's intermediate commits `a11b98d`
+  and `41cdf66` do not build on their own (a staged file move landed early); every other
+  commit builds, and history was not rewritten (owner decision).
 - `references/` holds the owner's design reference images (including
   `references/trip cards/`, the six AI images approved as assets by D39). It is
   git-ignored on purpose: never commit, bundle or modify those files. Bundled copies
   live in `src/assets/images/` with `LICENSES.md`.
-- `design-review/` (git-ignored) holds the local M2b and M3 review screenshots.
+- `design-review/` (git-ignored) holds the local M2b, M3 and M4 review screenshots.
 - Merged branches kept on GitHub: `feature/authentication`, `docs/milestone-workflow`,
   `feature/trips-core`, `docs/design-guidelines`, `feature/design-refresh`,
-  `feature/membership-invitations`. Delete them only with approval.
+  `feature/membership-invitations`, `feature/tasks`. Delete them only with approval.
 - Local development: Docker plus `npm run db:start`, then `npm run env:local`, then
   `npm run dev`. Full instructions are in `README.md`. In an older shell session Docker may
   need `sg docker -c "…"` (for example `npm run db:types` and `npm run db:test`).
 
 ## 10. Next milestone and dependencies
 
-**M4: Tasks** awaits the owner's final approval and a merge of PR #7 (merge commit, after
-green CI). After that, update this file and the M4 record with the merge commit. Then M5/M6
-equipment and M7 places can run in parallel (each needs approval in its own session); M5
-should decide whether its free-text fields use version checks (D44) or field-level last
-write wins like tasks (D46). Then M8 route, M9 overview (reuses `taskDueState`) and M10
-hardening. See the [milestone index](milestones/README.md).
+**M5: Group equipment** and **M7: Places and map** are next; each must not start without
+the owner's approval, in its own session. M6 (personal equipment) follows M5; M8 route
+follows M7; then M9 overview and M10 hardening. See the
+[milestone index](milestones/README.md).
+
+Inputs from M4 for later milestones:
+
+- **Signals:** add an area counter to `trip_signals` (for example `equipment_version`) with
+  `private.bump_trip_signal(<trip id column>, <counter>)`, extend `TripSignal` /
+  `signalChanges` and `TripLiveUpdates`, and add a key next to `tripKeys.tasks`. Never
+  publish data tables (D41); `personal_items` never signals other users at all.
+- **Concurrent edits:** M5 must decide (and record) whether its free-text fields use
+  version checks with a conflict dialog (D44) or field-level last write wins like tasks
+  (D46, `src/domain/field-changes.ts`). Quantities always go through the locking RPCs (D18).
+- **Deletion safety:** child tables of a trip should refuse writes once deletion has
+  started, like `private.guard_task_trip_deletion` (D47).
+- **Reusable UI:** `Checkbox` (packing status), `ConfirmActionDialog` in `components/`,
+  the focus keeper (`features/tasks/use-focus-keeper.ts`), the sheet pattern in
+  `task-sheet.tsx`, and E2E helpers in `e2e/support/tasks.ts`.
+- **M9** reuses `taskDueState` / `groupTasks` for the Overview's open, overdue and
+  due-soon counts.

@@ -1,6 +1,6 @@
 # M4 — Tasks
 
-**Status:** 🚧 In progress (branch `feature/tasks`, PR #7, awaiting final approval)
+**Status:** ✅ Completed (merge commit `a68c967`, 2026-10-21)
 **Depends on:** M3
 
 ## Before implementation
@@ -196,17 +196,23 @@ device, and unwiring the tasks signal each made an E2E test fail.
 
 ### Git commits and pull requests
 
-- Branch `feature/tasks`, draft PR #7.
+- Branch `feature/tasks` (kept on GitHub), PR #7 → merge commit `a68c967` on `main`
+  (2026-10-21).
 - Commits: `2f5f317` database, `48425ff` decisions D45–D47, `a11b98d` service-role
-  insert fix, `41cdf66` domain and server, `9b1f000` Tasks screen, then the Checkpoint B
-  refinements, the E2E suite and this record.
+  insert fix, `41cdf66` domain and server, `9b1f000` Tasks screen, `094ea99` quick add
+  and focus refinements, `ceebf85` E2E suite, `f28a5e0` completion record.
+- CI: all three jobs green on the PR head `f28a5e0` (run 39616807247: lint/types/unit/
+  build, pgTAP 406, integration 62, e2e 245 passed with no flaky retries). The E2E
+  job's check stayed "pending" on GitHub for 20 minutes although its log showed every
+  step complete; it was re-run once to get a definitive status (245 passed again).
 
 ### Completion status
 
-🚧 Awaiting the owner's final review (Checkpoint C). Not merged.
+✅ Completed: approved by the owner at Checkpoints A, B and C, merged with a merge
+commit after green CI.
 
 ### Remaining work
 
-- M5 (group equipment) and M7 (places) may start after approval. M5 should confirm
-  whether its free-text fields need version checks (D44) or follow D46.
+- M5 (group equipment) and M7 (places) may start after approval, each in its own session.
+  M5 should confirm whether its free-text fields need version checks (D44) or follow D46.
 - M9 reuses `taskDueState` for the Overview's open / overdue / due-soon counts.
