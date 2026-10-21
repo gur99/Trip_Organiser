@@ -23,6 +23,16 @@ to continue using only this repository, with no access to earlier chats.
 Status values: 📋 Planned → 🚧 In progress → ✅ Completed. Only GitHub can confirm
 "Completed": the PR must be merged and CI must be green.
 
+## Backlog (approved, not scheduled)
+
+Approved requirements without a milestone. They need the product owner's explicit
+scheduling approval before any planning or implementation, and they never change the
+scope of the milestones above.
+
+| #   | Item                                                | Status     | Depends on                                  |
+| --- | --------------------------------------------------- | ---------- | ------------------------------------------- |
+| B1  | [Task email reminders](B01-task-email-reminders.md) | 🗂️ Backlog | M4; a production email provider (owner, §8) |
+
 ## New session protocol
 
 1. Read [`CLAUDE.md`](../../CLAUDE.md).

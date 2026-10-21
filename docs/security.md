@@ -274,14 +274,15 @@ Signing in with the new password works, and the old password is refused.
 
 These are approved designs. They are not built yet.
 
-| Milestone | Control                                                                                                                                                                                                   |
-| --------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| M3        | Built (see "Membership and invitations").                                                                                                                                                                 |
-| M4        | Built (see "Tasks").                                                                                                                                                                                      |
-| M5        | Group quantities change only through the locking RPCs. Clients can't insert or delete allocations; they can update `status` only. Composite foreign keys tie every assignee to the same trip's members.   |
-| M6        | `personal_items`: every policy is `user_id = current_user_id()`. No RPC or view reads it. It is never published to Realtime. Deletion counts never include other users' items.                            |
-| M7        | The MapTiler key is restricted to the app's origin.                                                                                                                                                       |
-| M10       | CSP and security headers. CAPTCHA (or client-IP forwarding) for Auth. Account deletion through one `server-only` service-role module. An orphan-file sweep. Per-trip row caps. Sentry with PII scrubbing. |
+| Milestone    | Control                                                                                                                                                                                                                                                              |
+| ------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| M3           | Built (see "Membership and invitations").                                                                                                                                                                                                                            |
+| M4           | Built (see "Tasks").                                                                                                                                                                                                                                                 |
+| M5           | Group quantities change only through the locking RPCs. Clients can't insert or delete allocations; they can update `status` only. Composite foreign keys tie every assignee to the same trip's members.                                                              |
+| M6           | `personal_items`: every policy is `user_id = current_user_id()`. No RPC or view reads it. It is never published to Realtime. Deletion counts never include other users' items.                                                                                       |
+| M7           | The MapTiler key is restricted to the app's origin.                                                                                                                                                                                                                  |
+| M10          | CSP and security headers. CAPTCHA (or client-IP forwarding) for Auth. Account deletion through one `server-only` service-role module. An orphan-file sweep. Per-trip row caps. Sentry with PII scrubbing.                                                            |
+| B1 (backlog) | Task email reminders (not scheduled, D48): recipients resolved from active membership at delivery time; one email per recipient (no shared address lists); elevated access confined to one server-only module or private function; no task data in logs or Realtime. |
 
 ## Deployment checklist (hosted Supabase and Vercel)
 

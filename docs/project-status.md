@@ -179,6 +179,11 @@ the owner's approval, in its own session. M6 (personal equipment) follows M5; M8
 follows M7; then M9 overview and M10 hardening. See the
 [milestone index](milestones/README.md).
 
+**Backlog (approved, not scheduled):** B1 Task email reminders
+([B1](milestones/B01-task-email-reminders.md), PRD §15.1, D48). It is not part of M5 or any
+milestone yet and needs explicit scheduling approval; it depends on a production email
+provider (§8).
+
 Inputs from M4 for later milestones:
 
 - **Signals:** add an area counter to `trip_signals` (for example `equipment_version`) with

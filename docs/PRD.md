@@ -188,12 +188,14 @@ Two distinct kinds (D16), managed in clearly separated areas.
   a warning.
 - **The map itself is never mirrored** for RTL.
 
-## 9. Tasks — planned (M4)
+## 9. Tasks — implemented in M4
 
 - A task has a title, description, assignee (a participant), optional due date (in the
   trip's timezone), and a status: To do, In progress or Completed.
 - Views: All tasks and My tasks.
 - Unfinished and overdue tasks are highlighted, and completion is easy on a phone.
+- **Email reminders are not part of M4.** They are an approved future requirement in the
+  backlog (§15.1, D48), not built and not scheduled.
 
 ## 10. Overview and readiness — planned (M9)
 
@@ -236,7 +238,8 @@ Two distinct kinds (D16), managed in clearly separated areas.
 **Deferred beyond the MVP:**
 
 - expenses and budgets
-- push and email reminders
+- push notifications and email reminders (task email reminders are an approved future
+  requirement, §15.1, waiting for scheduling approval)
 - AI features
 - routing and optimization
 - offline-first sync
@@ -262,3 +265,38 @@ The original brief's acceptance list, as redefined by the decisions above:
 - Users can save places, order them and assign them to days.
 - The Overview is accurate, including empty states.
 - Essential flows work on small phones and on desktop.
+
+## 15. Approved future requirements (backlog, not scheduled)
+
+These requirements are approved by the product owner but **not built** and **not assigned
+to a milestone**. Each one needs explicit scheduling approval before any planning or
+implementation starts. They do not change the behavior of completed milestones.
+
+### 15.1 Task email reminders (D48)
+
+Technical planning notes: [milestones/B01-task-email-reminders.md](milestones/B01-task-email-reminders.md).
+
+Tasks with a due date may optionally send an email reminder.
+
+1. **Off by default:** every newly created task has its reminder disabled.
+2. **Who can turn it on:** any trip participant who can edit tasks (Owner or Editor; the
+   task permission model of D5 is unchanged) may explicitly enable a reminder, and only on
+   a task that has a due date.
+3. **Recipients:** all active participants of the trip, regardless of who the task is
+   assigned to.
+4. **Timing is configurable** relative to the due date. Suggested options: on the due date,
+   one day before, two days before, seven days before.
+5. **Time zone:** the scheduled date and time are calculated in the **trip's** time zone,
+   with a suggested default send time of **09:00** there.
+6. **Completed tasks:** no reminder is sent for a task completed before its scheduled send
+   time.
+7. **Changes:** when the due date or the reminder settings change, the pending reminder
+   schedule is recalculated.
+8. **No duplicates:** scheduling and delivery are idempotent, so each reminder reaches
+   each recipient at most once.
+9. **Membership at delivery time:** recipients are resolved from active trip membership
+   when the reminder is sent; removed or departed participants never receive it.
+10. **Works offline:** reminders are sent even when no participant has the app open.
+11. **Privacy:** the mechanism must never expose trip or task information to non-members,
+    and must not reveal participants' email addresses to each other (emails are
+    Owner-only, D43).
