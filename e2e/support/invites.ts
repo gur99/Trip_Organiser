@@ -12,7 +12,9 @@ import type { TestUser } from "./users";
 if (existsSync(".env.local")) process.loadEnvFile(".env.local");
 
 /** A client signed in as `user` through the real Auth API (no admin rights). */
-async function signedInClient(user: Pick<TestUser, "email" | "password">) {
+export async function signedInClient(
+  user: Pick<TestUser, "email" | "password">,
+) {
   const key = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
   if (!key) throw new Error("Run `npm run env:local` first.");
   const client = createClient(supabaseUrl(), key, {
