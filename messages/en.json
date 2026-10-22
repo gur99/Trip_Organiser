@@ -556,5 +556,67 @@
       "deletionInProgress": "This trip is being deleted, so tasks can't be changed.",
       "invalid": "Please check the highlighted fields."
     }
+  },
+  "equipment": {
+    "categories": {
+      "shelter": "Shelter",
+      "sleeping": "Sleeping",
+      "cooking": "Cooking",
+      "food_water": "Food and water",
+      "clothing": "Clothing",
+      "navigation": "Navigation",
+      "safety_first_aid": "Safety and first aid",
+      "tools": "Tools",
+      "electronics": "Electronics",
+      "documents": "Documents",
+      "toiletries": "Toiletries",
+      "other": "Other",
+      "none": "No category"
+    },
+    "status": {
+      "not_ready": "Not ready",
+      "ready": "Ready",
+      "packed": "Packed"
+    },
+    "state": {
+      "unassigned": "Unassigned",
+      "partial": "{count, plural, one {# unassigned} other {# unassigned}}",
+      "not_ready": "Not ready",
+      "ready": "Ready",
+      "packed": "Packed"
+    },
+    "templates": {
+      "camping": "Camping",
+      "day_hike": "Day hike",
+      "long_hike": "Longer hike",
+      "international_vacation": "International vacation",
+      "beach": "Beach day"
+    },
+    "validation": {
+      "nameRequired": "Enter a name for the item.",
+      "nameTooLong": "Use at most 200 characters.",
+      "customCategoryRequired": "Enter a category name.",
+      "customCategoryTooLong": "Use at most 40 characters.",
+      "categoryInvalid": "Choose a category from the list.",
+      "notesTooLong": "Use at most 2,000 characters.",
+      "quantityInvalid": "Enter a whole number from 1 to 9,999.",
+      "statusInvalid": "Choose Not ready, Ready or Packed.",
+      "changesInvalid": "These assignments can't be saved. Review them and try again."
+    },
+    "errors": {
+      "unexpected": "Something went wrong. Please try again.",
+      "tripNotFound": "This trip isn't available to you anymore.",
+      "itemNotFound": "This item no longer exists. Someone may have deleted it.",
+      "deletionInProgress": "This trip is being deleted, so equipment can't be changed.",
+      "invalid": "Please check the highlighted fields.",
+      "exceedsRemaining": "That's more than the item still needs. Someone may have just taken some.",
+      "allocationChanged": "Someone changed these assignments a moment ago. Review the latest numbers and save again.",
+      "requiredBelowAssigned": "More units are already assigned. Reduce the assignments first.",
+      "quantityChanged": "Someone changed the required quantity a moment ago. Review it and save again.",
+      "insufficientSource": "They don't have that many to move anymore.",
+      "notAParticipant": "That person is no longer part of this trip.",
+      "templateNotFound": "This template isn't available.",
+      "tryAgain": "That didn't go through because of a simultaneous change. Please try again."
+    }
   }
 }

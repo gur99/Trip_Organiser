@@ -11,6 +11,11 @@ import type { RealtimeChannel } from "@supabase/supabase-js";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import {
+  fetchEquipment,
+  fetchTemplates,
+} from "@/features/group-equipment/equipment";
+
+import {
   type Account,
   addEditor,
   admin,
@@ -162,6 +167,107 @@ describe("group equipment through the API", () => {
     expect(stale.data).toEqual([]);
 
     expect(await shares(tent)).toHaveLength(2);
+  });
+
+  it("a Save (set_allocations) is all or nothing: any refused entry leaves every share as it was", async () => {
+    const tripId = await sharedTrip("Atomic Save");
+    const tent = await addItem(owner, tripId, "Tent", 4);
+    await assign(owner, tent, owner.id, 2);
+    await assign(owner, tent, editor.id, 1);
+    const outsider = await createAccount("equipment-batch-outsider");
+    const before = await shares(tent);
+    const countersBefore = await counters(tripId);
+
+    const save = (
+      changes: {
+        user_id: string;
+        quantity: number;
+        expected_quantity: number;
+      }[],
+    ) =>
+      editor.client.rpc("set_allocations", {
+        p_item_id: tent,
+        p_changes: changes,
+      });
+
+    // Valid entries first, then a refused one: nothing of the batch is applied.
+    const notParticipant = await save([
+      { user_id: owner.id, quantity: 0, expected_quantity: 2 },
+      { user_id: editor.id, quantity: 2, expected_quantity: 1 },
+      { user_id: outsider.id, quantity: 1, expected_quantity: 0 },
+    ]);
+    expect(notParticipant.error?.message).toBe("not_a_participant");
+    const stale = await save([
+      { user_id: owner.id, quantity: 1, expected_quantity: 2 },
+      { user_id: editor.id, quantity: 3, expected_quantity: 9 },
+    ]);
+    expect(stale.error?.message).toBe("allocation_changed");
+    const tooMany = await save([
+      { user_id: owner.id, quantity: 1, expected_quantity: 2 },
+      { user_id: editor.id, quantity: 4, expected_quantity: 1 },
+    ]);
+    expect(tooMany.error?.message).toBe("exceeds_remaining");
+    const malformed = await save([
+      { user_id: owner.id, quantity: 1, expected_quantity: 2 },
+      { user_id: editor.id, quantity: -1, expected_quantity: 1 },
+    ]);
+    expect(malformed.error?.message).toBe("invalid_changes");
+
+    expect(await shares(tent)).toEqual(before);
+    // Refused Saves commit nothing, so no change signal either.
+    expect(await counters(tripId)).toEqual(countersBefore);
+
+    // The same batch without the refused entry is applied whole.
+    const applied = await save([
+      { user_id: owner.id, quantity: 0, expected_quantity: 2 },
+      { user_id: editor.id, quantity: 4, expected_quantity: 1 },
+    ]);
+    expect(applied.error).toBeNull();
+    expect(await shares(tent)).toMatchObject([
+      { user_id: editor.id, quantity: 4 },
+    ]);
+  });
+
+  it("the list read returns every item with its shares through RLS; outsiders get none", async () => {
+    const tripId = await sharedTrip("Read Model");
+    const tent = await addItem(owner, tripId, "Tent", 4);
+    const { error } = await owner.client
+      .from("group_items")
+      .update({ custom_category: "Evening gear", notes: "Two-room" })
+      .eq("id", tent);
+    expect(error).toBeNull();
+    await assign(owner, tent, editor.id, 2);
+    await assign(owner, tent, owner.id, 1);
+
+    const [item] = await fetchEquipment(editor.client, tripId);
+    expect(item).toMatchObject({
+      id: tent,
+      tripId,
+      name: "Tent",
+      category: { kind: "custom", label: "Evening gear" },
+      quantityRequired: 4,
+      notes: "Two-room",
+    });
+    expect(
+      item.allocations.map((a) => [a.userId, a.quantity, a.status]),
+    ).toEqual(
+      [
+        [owner.id, 1, "not_ready"],
+        [editor.id, 2, "not_ready"],
+      ].sort((x, y) => (x[0] as string).localeCompare(y[0] as string)),
+    );
+
+    const outsider = await createAccount("equipment-reader");
+    expect(await fetchEquipment(outsider.client, tripId)).toEqual([]);
+
+    const templates = await fetchTemplates(editor.client);
+    expect(templates.slice(0, 5).map((template) => template.slug)).toEqual([
+      "camping",
+      "day_hike",
+      "long_hike",
+      "international_vacation",
+      "beach",
+    ]);
   });
 
   it("an outsider and a revoked session can neither read nor change anything", async () => {

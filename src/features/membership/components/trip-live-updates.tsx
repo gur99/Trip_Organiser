@@ -27,7 +27,8 @@ import { fetchTripSignal, tripKeys } from "../participants";
  *   enforced by RLS.
  * - When a counter moves, only that area is refetched: membership → participants
  *   and links (+ a server refresh for role-dependent parts); details → a server
- *   refresh; tasks → the task list only (client data, no server refresh).
+ *   refresh; tasks → the task list only; equipment → the shared equipment list
+ *   only (client data, no server refresh).
  * - When the counters are no longer visible, or a "membership_ended" signal for this
  *   trip arrives, the user has lost access: the trip's cache is dropped and they are
  *   sent to their trips.
@@ -87,6 +88,11 @@ export function TripLiveUpdates({
     if (changes.tasks) {
       void queryClient.invalidateQueries({ queryKey: tripKeys.tasks(tripId) });
     }
+    if (changes.equipment) {
+      void queryClient.invalidateQueries({
+        queryKey: tripKeys.equipment(tripId),
+      });
+    }
     if (changes.members || changes.details) router.refresh();
   }, [signal, isSuccess, queryClient, router, tripId]);
 
@@ -135,11 +141,13 @@ export function TripLiveUpdates({
                 details_version: number;
                 members_version: number;
                 tasks_version: number;
+                equipment_version: number;
               };
               onSignal({
                 detailsVersion: row.details_version,
                 membersVersion: row.members_version,
                 tasksVersion: row.tasks_version,
+                equipmentVersion: row.equipment_version,
               });
             },
           )
