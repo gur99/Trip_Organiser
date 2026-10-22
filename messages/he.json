@@ -158,7 +158,6 @@
     },
     "placeholder": {
       "title": "בקרוב",
-      "equipment": "כאן יהיו הציוד הקבוצתי המשותף ורשימת הציוד האישית שלך.",
       "map": "כאן יהיו המקומות השמורים והמסלול המתוכנן."
     },
     "notFound": {
@@ -558,6 +557,140 @@
     }
   },
   "equipment": {
+    "title": "ציוד קבוצתי",
+    "summary": "{count, plural, =0 {משותף לכל המשתתפים בטיול} one {פריט משותף אחד} other {# פריטים משותפים}}",
+    "progress": {
+      "label": "{packed} מתוך {required} ארוזים",
+      "allPacked": "כל {count} ארוזים",
+      "none": "עדיין אין מה לארוז",
+      "ready": "{count} מוכנים",
+      "notReady": "{count} לא מוכנים",
+      "unassigned": "{count} לא שובצו"
+    },
+    "filters": {
+      "label": "הצגה",
+      "all": "הכול",
+      "unassigned": "לא שובצו",
+      "not_packed": "לא ארוזים"
+    },
+    "quickAdd": {
+      "label": "פריט חדש",
+      "placeholder": "הוספת פריט, למשל אוהל",
+      "quantity": "כמה הקבוצה צריכה",
+      "decrease": "פחות",
+      "increase": "יותר",
+      "submit": "הוספה",
+      "adding": "מוסיפים…"
+    },
+    "row": {
+      "required": "צריך {count}",
+      "nobody": "עדיין אף אחד לא מביא",
+      "you": "את/ה",
+      "formerParticipant": "מישהו שעזב את הטיול"
+    },
+    "sheet": {
+      "description": "מי מביא כמה, ועד כמה זה מוכן.",
+      "close": "סגירה",
+      "required": "נדרש",
+      "assigned": "שובצו",
+      "remaining": "נשארו",
+      "bar": "{assigned} מתוך {required} שובצו",
+      "bringRest": "אני אביא את השאר ({count})",
+      "editDetails": "עריכת פרטים",
+      "quickActionsBlocked": "כדי להשתמש בפעולות המהירות צריך לשמור או לבטל את השינויים.",
+      "sharesTitle": "מי מביא",
+      "you": "{name} (את/ה)",
+      "shareLabel": "החלק של {name} ב{item}",
+      "decrease": "הקטנת החלק של {name} ב{item}",
+      "increase": "הגדלת החלק של {name} ב{item}",
+      "actions": "עוד פעולות עבור {name}",
+      "assignRest": "{count} הנותרים יעברו אל {name}",
+      "move": "העברה למישהו אחר…",
+      "remove": "הסרת החלק הזה",
+      "statusButton": "{item} של {name}: {status}. סימון כ{next}",
+      "statusNext": "הקשה לסימון {next}",
+      "changedTo": "מישהו שינה עכשיו את החלק הזה ל־{count}.",
+      "resetWarning": "השמירה תחזיר את <bdi>{item}</bdi> של <bdi>{name}</bdi> ({count}, {status}) למצב לא מוכן.",
+      "discard": "ביטול השינויים",
+      "save": "שמירת השיבוץ",
+      "saving": "שומרים…",
+      "delete": "מחיקת הפריט",
+      "deletedElsewhere": "מישהו מחק את הפריט. אי אפשר לשמור כאן יותר שום דבר.",
+      "resetWarningMine": "השמירה תחזיר את <bdi>{item}</bdi> שלך ({count}, {status}) למצב לא מוכן."
+    },
+    "details": {
+      "description": "כל המשתתפים בטיול רואים את הפרטים האלה.",
+      "name": "שם",
+      "category": "קטגוריה",
+      "custom": "קטגוריה משלכם…",
+      "customLabel": "קטגוריה משלכם",
+      "quantity": "כמה הקבוצה צריכה",
+      "quantityHint": "לפחות {assigned} שכבר שובצו. אפשר לשנות בכל זמן.",
+      "notes": "הערות",
+      "notesHint": "לא חובה.",
+      "save": "שמירה",
+      "saving": "שומרים…",
+      "cancel": "חזרה"
+    },
+    "move": {
+      "title": "העברת חלק מ<bdi>{item}</bdi> של <bdi>{name}</bdi>",
+      "description": "הכמות הכוללת לא משתנה.",
+      "to": "העברה אל",
+      "quantity": "כמה",
+      "confirm": "העברה",
+      "pending": "מעבירים…",
+      "cancel": "ביטול"
+    },
+    "removeDialog": {
+      "title": "להסיר את החלק של <bdi>{name}</bdi>?",
+      "body": "{count} מתוך <bdi>{item}</bdi> ({status}) יחזרו להיות לא משובצים.",
+      "confirm": "הסרה",
+      "pending": "מסירים…",
+      "cancel": "ביטול"
+    },
+    "deleteDialog": {
+      "title": "למחוק את <bdi>{name}</bdi>?",
+      "body": "הפריט וכל החלקים שלו יימחקו לכל הקבוצה.",
+      "prepared": "חלק ממנו כבר מסומן כמוכן או ארוז.",
+      "confirm": "מחיקה",
+      "pending": "מוחקים…",
+      "cancel": "ביטול"
+    },
+    "templateDialog": {
+      "open": "התחלה מתבנית",
+      "title": "התחלה מתבנית",
+      "description": "בוחרים תבנית כדי לראות את הפריטים המשותפים שלה. אף אחד לא משובץ, ואפשר לשנות כל כמות אחר כך.",
+      "previewDescription": "מורידים את הסימון ממה שהקבוצה לא צריכה. הכמויות הן הצעה לכארבעה אנשים.",
+      "itemCount": "{count, plural, one {פריט משותף אחד} other {# פריטים משותפים}}",
+      "groupTitle": "ציוד קבוצתי (משותף לכולם)",
+      "groupHint": "כל המשתתפים בטיול רואים את הפריטים האלה.",
+      "includeGroup": "הוספת הציוד הקבוצתי ({count} מתוך {total})",
+      "itemMeta": "{category} · צריך {count}",
+      "already": "כבר ברשימה",
+      "suggestions": "פריטים שכבר ברשימה לא יתווספו שוב.",
+      "apply": "{count, plural, =0 {הוספת פריטים} one {הוספת פריט אחד} other {הוספת # פריטים}}",
+      "applying": "מוסיפים…",
+      "back": "כל התבניות",
+      "cancel": "ביטול"
+    },
+    "toast": {
+      "added": "הפריט נוסף",
+      "saved": "נשמר",
+      "deleted": "הפריט נמחק",
+      "assigned": "השיבוץ נשמר",
+      "moved": "הועבר",
+      "statusReset": "<bdi>{item}</bdi> של <bdi>{name}</bdi> חזר למצב לא מוכן",
+      "templateApplied": "{added, plural, =0 {לא נוספו פריטים חדשים} one {נוסף פריט אחד} other {נוספו # פריטים}}{skipped, plural, =0 {} one { (פריט אחד כבר ברשימה)} other { (# כבר ברשימה)}}",
+      "statusResetMine": "<bdi>{item}</bdi> שלך חזר למצב לא מוכן"
+    },
+    "empty": {
+      "title": "עדיין אין ציוד קבוצתי",
+      "body": "מוסיפים את מה שהקבוצה צריכה, או מתחילים מתבנית. אף אחד לא משובץ עד שמישהו לוקח.",
+      "unassignedTitle": "לכל פריט יש מי שמביא",
+      "unassignedBody": "כל היחידות של כל הפריטים שובצו.",
+      "notPackedTitle": "הכול ארוז",
+      "notPackedBody": "כל היחידות של כל הפריטים ארוזות."
+    },
     "categories": {
       "shelter": "לינה ומחסה",
       "sleeping": "שינה",

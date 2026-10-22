@@ -8,12 +8,11 @@ Last updated: 2026-10-21, after M4 was merged (PR #7).
 ## 1. Current milestone
 
 **M5: Group equipment** ([spec](milestones/M05-group-equipment.md)) is **in progress** on
-`feature/group-equipment` (draft PR #8; plan approved 2026-10-22; decisions D49–D51).
-Phase 1 (database, RLS, locking RPCs, deferred signals, pgTAP and concurrency tests) was
-approved at Checkpoint 1. Phase 2 (domain rules, validation, server actions, reads,
-equipment signal wiring) is at **Checkpoint 2**: the starter template contents
-([proposal](milestones/M05-template-proposal.md)) wait for the owner's approval before
-they are seeded and before Phase 3 (UI) starts. Nothing is merged; `main` is unchanged.
+`feature/group-equipment` (draft PR #8; decisions D49–D52). Checkpoints 1 (database) and 2
+(domain, server, approved templates) are approved. Phase 3 (the Equipment screen: progress,
+filters, quick add, item sheet with the assignment draft, status and quick actions,
+details, template selection) is at **Checkpoint 3**, waiting for the owner's visual
+review before Phase 4 (E2E and hardening). Nothing is merged; `main` is unchanged.
 M7 may still run in parallel.
 
 ## 2. Completed milestones

@@ -9,6 +9,10 @@ const TONES = {
   warning: "bg-warning-tint text-warning",
   danger: "bg-destructive-tint text-destructive",
   neutral: "bg-muted text-muted-foreground",
+  /* Equipment category hues only (design-guidelines §3.2). */
+  sky: "bg-category-sky-tint text-category-sky",
+  violet: "bg-category-violet-tint text-category-violet",
+  rose: "bg-category-rose-tint text-category-rose",
 } as const;
 
 export type IconTone = keyof typeof TONES;
