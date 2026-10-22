@@ -218,10 +218,7 @@ everything), but a trip that applies Camping and Longer hike gets both of each.
 
 - **A. Approve the lists as they are**, or with edits (names, categories, quantities,
   removals, additions).
-- **B. Participant-scaled defaults** (optional; recommended: keep fixed). Keeping fixed
-  numbers needs no change. Scaling ("per person" → participant count, "per 2 people" →
-  half, rounded up) would add a scaling column to `equipment_template_items` and
-  compute the quantity in `apply_template` at the moment it runs (later joiners do not
-  change it). It is a small database change with its own tests, recorded as a new
-  decision; it is not the excluded "per-member item mode" (items stay shared items with
-  one required quantity).
+- **B. Participant-scaled defaults: decided (owner, 2026-10-23): fixed defaults** for a
+  group of about four. They are editable starting suggestions, not mandatory values:
+  after applying, anyone can change an item's required quantity (any value from 1 to
+  9,999, never below what is already assigned; compare-and-set, D49).
