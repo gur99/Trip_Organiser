@@ -3,6 +3,8 @@
 -- Races between transactions are covered by tests/integration/membership.test.ts.
 begin;
 create extension if not exists pgtap with schema extensions;
+-- Change signals are deferred to commit (D51); this file checks counters mid-transaction.
+set constraints all immediate;
 
 select plan(118);
 
@@ -494,8 +496,9 @@ select is_empty(
 select is_empty(
   $$ select tablename from pg_publication_tables
       where pubname = 'supabase_realtime'
-        and tablename in ('trip_members', 'trip_invites', 'profiles', 'personal_items', 'tasks') $$,
-  'memberships, links, profiles, personal items and tasks are never published to Realtime');
+        and tablename in ('trip_members', 'trip_invites', 'profiles', 'personal_items', 'tasks',
+                          'group_items', 'group_allocations', 'equipment_templates', 'equipment_template_items') $$,
+  'memberships, links, profiles, personal items, tasks and equipment are never published to Realtime');
 
 -- Realtime sends DELETE events to every subscriber without checking RLS, with the old
 -- primary key. A published table must therefore have a random single-column id key.

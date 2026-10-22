@@ -504,6 +504,7 @@ describe("realtime change signals", () => {
       expect(Object.keys(payload).sort()).toEqual([
         "changed_at",
         "details_version",
+        "equipment_version",
         "id",
         "members_version",
         "tasks_version",

@@ -9,6 +9,174 @@ export type Json =
 export type Database = {
   public: {
     Tables: {
+      equipment_template_items: {
+        Row: {
+          category: Database["public"]["Enums"]["equipment_category"];
+          default_quantity: number;
+          id: string;
+          kind: Database["public"]["Enums"]["equipment_kind"];
+          name: string;
+          position: number;
+          template_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          category: Database["public"]["Enums"]["equipment_category"];
+          default_quantity?: number;
+          id?: string;
+          kind: Database["public"]["Enums"]["equipment_kind"];
+          name: string;
+          position: number;
+          template_id: string;
+        };
+        Update: {
+          category?: Database["public"]["Enums"]["equipment_category"];
+          default_quantity?: number;
+          id?: string;
+          kind?: Database["public"]["Enums"]["equipment_kind"];
+          name?: string;
+          position?: number;
+          template_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "equipment_template_items_template_id_fkey";
+            columns: ["template_id"];
+            isOneToOne: false;
+            referencedRelation: "equipment_templates";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      equipment_templates: {
+        Row: {
+          id: string;
+          position: number;
+          slug: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          id?: string;
+          position: number;
+          slug: string;
+        };
+        Update: {
+          id?: string;
+          position?: number;
+          slug?: string;
+        };
+        Relationships: [];
+      };
+      group_allocations: {
+        Row: {
+          created_at: string;
+          id: string;
+          item_id: string;
+          quantity: number;
+          status: Database["public"]["Enums"]["allocation_status"];
+          trip_id: string;
+          updated_at: string;
+          user_id: string;
+          version: number;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          id?: string;
+          item_id: string;
+          quantity: number;
+          status?: Database["public"]["Enums"]["allocation_status"];
+          trip_id: string;
+          updated_at?: string;
+          user_id: string;
+          version?: number;
+        };
+        Update: {
+          created_at?: string;
+          id?: string;
+          item_id?: string;
+          quantity?: number;
+          status?: Database["public"]["Enums"]["allocation_status"];
+          trip_id?: string;
+          updated_at?: string;
+          user_id?: string;
+          version?: number;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "group_allocations_item_in_trip";
+            columns: ["trip_id", "item_id"];
+            isOneToOne: false;
+            referencedRelation: "group_items";
+            referencedColumns: ["trip_id", "id"];
+          },
+          {
+            foreignKeyName: "group_allocations_user_is_participant";
+            columns: ["trip_id", "user_id"];
+            isOneToOne: false;
+            referencedRelation: "trip_members";
+            referencedColumns: ["trip_id", "user_id"];
+          },
+        ];
+      };
+      group_items: {
+        Row: {
+          category: Database["public"]["Enums"]["equipment_category"] | null;
+          created_at: string;
+          created_by: string | null;
+          custom_category: string | null;
+          id: string;
+          name: string;
+          notes: string | null;
+          quantity_required: number;
+          trip_id: string;
+          updated_at: string;
+          version: number;
+        };
+        ComputedFields: never;
+        Insert: {
+          category?: Database["public"]["Enums"]["equipment_category"] | null;
+          created_at?: string;
+          created_by?: string | null;
+          custom_category?: string | null;
+          id?: string;
+          name: string;
+          notes?: string | null;
+          quantity_required?: number;
+          trip_id: string;
+          updated_at?: string;
+          version?: number;
+        };
+        Update: {
+          category?: Database["public"]["Enums"]["equipment_category"] | null;
+          created_at?: string;
+          created_by?: string | null;
+          custom_category?: string | null;
+          id?: string;
+          name?: string;
+          notes?: string | null;
+          quantity_required?: number;
+          trip_id?: string;
+          updated_at?: string;
+          version?: number;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "group_items_trip_id_fkey";
+            columns: ["trip_id"];
+            isOneToOne: false;
+            referencedRelation: "my_trips";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "group_items_trip_id_fkey";
+            columns: ["trip_id"];
+            isOneToOne: false;
+            referencedRelation: "trips";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       profiles: {
         Row: {
           avatar_path: string | null;
@@ -221,6 +389,7 @@ export type Database = {
         Row: {
           changed_at: string;
           details_version: number;
+          equipment_version: number;
           id: string;
           members_version: number;
           tasks_version: number;
@@ -230,6 +399,7 @@ export type Database = {
         Insert: {
           changed_at?: string;
           details_version?: number;
+          equipment_version?: number;
           id?: string;
           members_version?: number;
           tasks_version?: number;
@@ -238,6 +408,7 @@ export type Database = {
         Update: {
           changed_at?: string;
           details_version?: number;
+          equipment_version?: number;
           id?: string;
           members_version?: number;
           tasks_version?: number;
@@ -347,6 +518,18 @@ export type Database = {
           trip_id: string;
         }[];
       };
+      apply_template: {
+        Args: {
+          p_include_group: boolean;
+          p_include_personal: boolean;
+          p_template_id: string;
+          p_trip_id: string;
+        };
+        Returns: {
+          added: number;
+          skipped: number;
+        }[];
+      };
       begin_trip_deletion: {
         Args: { p_confirm_name: string; p_trip_id: string };
         Returns: undefined;
@@ -390,6 +573,30 @@ export type Database = {
         Returns: undefined;
       };
       revoke_invite: { Args: { p_invite_id: string }; Returns: undefined };
+      set_allocation: {
+        Args: {
+          p_expected_quantity: number;
+          p_item_id: string;
+          p_quantity: number;
+          p_user_id: string;
+        };
+        Returns: string;
+      };
+      set_allocations: {
+        Args: { p_changes: Json; p_item_id: string };
+        Returns: {
+          user_id: string;
+        }[];
+      };
+      transfer_allocation: {
+        Args: {
+          p_from: string;
+          p_item_id: string;
+          p_quantity: number;
+          p_to: string;
+        };
+        Returns: string;
+      };
       transfer_ownership: {
         Args: { p_new_owner_id: string; p_trip_id: string };
         Returns: undefined;
@@ -407,6 +614,21 @@ export type Database = {
       };
     };
     Enums: {
+      allocation_status: "not_ready" | "ready" | "packed";
+      equipment_category:
+        | "shelter"
+        | "sleeping"
+        | "cooking"
+        | "food_water"
+        | "clothing"
+        | "navigation"
+        | "safety_first_aid"
+        | "tools"
+        | "electronics"
+        | "documents"
+        | "toiletries"
+        | "other";
+      equipment_kind: "group" | "personal";
       locale: "en" | "he";
       task_status: "todo" | "in_progress" | "completed";
       trip_role: "owner" | "editor";
@@ -538,6 +760,22 @@ export type CompositeTypes<
 export const Constants = {
   public: {
     Enums: {
+      allocation_status: ["not_ready", "ready", "packed"],
+      equipment_category: [
+        "shelter",
+        "sleeping",
+        "cooking",
+        "food_water",
+        "clothing",
+        "navigation",
+        "safety_first_aid",
+        "tools",
+        "electronics",
+        "documents",
+        "toiletries",
+        "other",
+      ],
+      equipment_kind: ["group", "personal"],
       locale: ["en", "he"],
       task_status: ["todo", "in_progress", "completed"],
       trip_role: ["owner", "editor"],
