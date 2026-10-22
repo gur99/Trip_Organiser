@@ -1,6 +1,6 @@
 # M5 — Group equipment
 
-**Status:** 📋 Planned
+**Status:** 🚧 In progress (branch `feature/group-equipment`)
 **Depends on:** M4
 
 ## Before implementation
@@ -76,8 +76,9 @@ among participants, and readiness is never misleading.
   - Direct INSERT and DELETE are denied; UPDATE of `quantity` is denied while UPDATE of
     `status` is allowed.
   - A revoked session is rejected.
-- **Concurrency, part 1 (deterministic, pgTAP + dblink):** the item lock blocks a second
-  session.
+- **Concurrency, part 1 (deterministic):** the item lock blocks a second session. _Amended
+  in M5 planning: the repo's two-connection Vitest pattern (`sessionAs` + `waitUntilBlocked`)
+  replaces pgTAP + dblink, whose sessions cannot see pgTAP's uncommitted fixtures._
 - **Concurrency, part 2 (Vitest integration, parallel clients):**
   - Races to claim the last units.
   - Stale `expected_quantity` values.

@@ -7,11 +7,11 @@ Last updated: 2026-10-21, after M4 was merged (PR #7).
 
 ## 1. Current milestone
 
-**None in progress.** M4 (Tasks) is complete. The next milestones are **M5: Group
-equipment** ([spec](milestones/M05-group-equipment.md)) and **M7: Places and map**
-([spec](milestones/M07-places-map.md)), which may run in parallel. A new session must read
-`CLAUDE.md`, this file and the chosen spec, propose implementation steps and **wait for
-approval**.
+**M5: Group equipment** ([spec](milestones/M05-group-equipment.md)) is **in progress** on
+`feature/group-equipment` (plan approved 2026-10-22; decisions D49–D51). Phase 1 (database,
+RLS, locking RPCs, deferred signals, pgTAP and concurrency tests) is at **Checkpoint 1**,
+waiting for the owner's review; Phase 2 (domain and server) starts only after approval.
+Nothing here is merged; `main` is unchanged. M7 may still run in parallel.
 
 ## 2. Completed milestones
 
