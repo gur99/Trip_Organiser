@@ -49,6 +49,7 @@ const REASONS: Record<string, EquipmentErrorKey> = {
   template_not_found: "templateNotFound",
   invalid_changes: "invalid",
   invalid_transfer: "invalid",
+  invalid_selection: "invalid",
 };
 
 interface DatabaseError {

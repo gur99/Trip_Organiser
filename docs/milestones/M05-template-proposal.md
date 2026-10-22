@@ -1,8 +1,13 @@
 # M5 — Starter template contents (proposal, Checkpoint 2)
 
-**Status:** proposed, **waiting for the owner's approval**. Nothing below is seeded yet;
-the migration only creates the five template rows. After approval the items are added
-by a seed migration and this file is folded into the M5 record.
+**Status:** **approved** by the owner on 2026-10-23 with refinements (D52), and seeded by
+`supabase/migrations/20261023000000_equipment_template_items.sql`. Refinements: Camping
+"Dish soap and sponge" became **Dish soap** and **Sponge** (1 each) and "Trash bags" became
+**Trash bag roll**; Longer hike **Trowel** is `tools`; International vacation "Clothes for
+each day" became **Clothing set**; Beach day **Beach towel** is `other`. Every group item
+can be deselected in the preview (car rental documents and the satellite messenger are
+suggestions, not requirements). The tables below are the original proposal; the
+migration is the source of truth (47 group, 51 personal items).
 
 ## How templates behave (approved rules, PRD §7.3, D12, D19, D20)
 

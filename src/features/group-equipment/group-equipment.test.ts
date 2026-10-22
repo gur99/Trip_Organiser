@@ -17,6 +17,7 @@ import {
   itemFieldErrors,
   itemPatchSchema,
   newItemSchema,
+  templateSelectionSchema,
   transferSchema,
 } from "./schemas";
 
@@ -179,6 +180,15 @@ describe("transferSchema", () => {
   });
 });
 
+describe("templateSelectionSchema (D52)", () => {
+  it("takes at least one distinct template item id", () => {
+    expect(templateSelectionSchema.safeParse([a, b]).success).toBe(true);
+    expect(templateSelectionSchema.safeParse([]).success).toBe(false);
+    expect(templateSelectionSchema.safeParse([a, a]).success).toBe(false);
+    expect(templateSelectionSchema.safeParse(["x"]).success).toBe(false);
+  });
+});
+
 describe("categories", () => {
   it("map to exactly one database column", () => {
     expect(categoryColumns({ kind: "builtin", key: "tools" })).toEqual({
@@ -222,6 +232,7 @@ describe("equipmentWriteError", () => {
       ["P0002", "template_not_found", "templateNotFound"],
       ["22023", "invalid_changes", "invalid"],
       ["22023", "invalid_transfer", "invalid"],
+      ["22023", "invalid_selection", "invalid"],
     ];
     for (const [code, message, errorKey] of cases) {
       expect(equipmentWriteError({ code, message })).toEqual({ errorKey });

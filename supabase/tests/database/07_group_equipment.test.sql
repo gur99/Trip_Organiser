@@ -10,7 +10,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 
-select plan(158);
+select plan(167);
 
 -- Fixtures -------------------------------------------------------------------
 insert into auth.users (instance_id, id, aud, role, email, raw_user_meta_data, created_at, updated_at)
@@ -59,14 +59,16 @@ insert into public.group_allocations (trip_id, item_id, user_id, quantity) value
 insert into public.tasks (trip_id, title, assignee_id) values
   ('7a000000-0000-4000-8000-00000000000a', 'Pack the first-aid kit', '22222222-2222-2222-2222-222222222222');
 
-insert into public.equipment_template_items (template_id, kind, name, category, default_quantity, position)
-select t.id, v.kind::public.equipment_kind, v.name, v.category::public.equipment_category, v.qty, v.pos
-  from public.equipment_templates t,
-       (values ('group', 'Tent', 'shelter', 2, 1),
-               ('group', 'Camp stove', 'cooking', 1, 2),
-               ('group', 'Water filter', 'food_water', 1, 3),
-               ('personal', 'Sleeping bag', 'sleeping', 1, 4)) as v(kind, name, category, qty, pos)
- where t.slug = 'camping';
+-- A fixture template (the approved five are seeded by the migrations).
+insert into public.equipment_templates (id, slug, position)
+values ('f0000000-0000-4000-8000-000000000001', 'pgtap_fixture', 1000);
+insert into public.equipment_template_items (id, template_id, kind, name, category, default_quantity, position)
+values
+  ('f1000000-0000-4000-8000-000000000001', 'f0000000-0000-4000-8000-000000000001', 'group', 'Tent', 'shelter', 2, 1),
+  ('f1000000-0000-4000-8000-000000000002', 'f0000000-0000-4000-8000-000000000001', 'group', 'Camp stove', 'cooking', 1, 2),
+  ('f1000000-0000-4000-8000-000000000003', 'f0000000-0000-4000-8000-000000000001', 'group', 'Water filter', 'food_water', 1, 3),
+  ('f1000000-0000-4000-8000-000000000004', 'f0000000-0000-4000-8000-000000000001', 'group', 'Folding table', 'other', 1, 4),
+  ('f1000000-0000-4000-8000-000000000005', 'f0000000-0000-4000-8000-000000000001', 'personal', 'Sleeping bag', 'sleeping', 1, 5);
 
 -- Acts as a user with a live session (the session id is in the token, as Auth issues it).
 create function pg_temp.act_as(user_id uuid, sid uuid default gen_random_uuid()) returns void
@@ -160,7 +162,7 @@ select ok(not has_function_privilege('anon', 'public.set_allocations(uuid, jsonb
   'anonymous visitors cannot call set_allocations');
 select ok(not has_function_privilege('anon', 'public.transfer_allocation(uuid, uuid, uuid, integer)', 'EXECUTE'),
   'anonymous visitors cannot call transfer_allocation');
-select ok(not has_function_privilege('anon', 'public.apply_template(uuid, uuid, boolean, boolean)', 'EXECUTE'),
+select ok(not has_function_privilege('anon', 'public.apply_template(uuid, uuid, boolean, boolean, uuid[])', 'EXECUTE'),
   'anonymous visitors cannot call apply_template');
 select ok(not has_function_privilege('authenticated', 'private.apply_allocation_changes(uuid, jsonb)', 'EXECUTE'),
   'clients cannot call the allocation helper directly');
@@ -446,7 +448,7 @@ select throws_ok($$ select public.transfer_allocation('e1000000-0000-4000-8000-0
                      '22222222-2222-2222-2222-222222222222', '55555555-5555-5555-5555-555555555555', 1) $$,
   'P0002', 'item_not_found', 'a non-member cannot transfer');
 select throws_ok($$ select * from public.apply_template('7a000000-0000-4000-8000-00000000000a',
-                     (select id from public.equipment_templates where slug = 'camping'), true, false) $$,
+                     'f0000000-0000-4000-8000-000000000001', true, false) $$,
   'P0002', 'trip_not_found', 'a non-member cannot apply a template');
 reset role;
 
@@ -516,14 +518,70 @@ select is(pg_temp.equipment_version('7b000000-0000-4000-8000-00000000000b'), 3::
 
 -- Templates ---------------------------------------------------------------------------
 select pg_temp.act_as('22222222-2222-2222-2222-222222222222');
-select results_eq($$ select slug from public.equipment_templates order by position $$,
+select results_eq($$ select slug from public.equipment_templates where slug <> 'pgtap_fixture' order by position $$,
   $$ values ('camping'), ('day_hike'), ('long_hike'), ('international_vacation'), ('beach') $$,
   'participants read the five approved templates');
 select results_eq(
+  $$ select t.slug, ti.kind::text, count(*)::int from public.equipment_templates t
+       join public.equipment_template_items ti on ti.template_id = t.id
+      where t.slug <> 'pgtap_fixture' group by t.slug, t.position, ti.kind order by t.position, ti.kind $$,
+  $$ values ('camping', 'group', 16), ('camping', 'personal', 11),
+            ('day_hike', 'group', 5), ('day_hike', 'personal', 8),
+            ('long_hike', 'group', 12), ('long_hike', 'personal', 13),
+            ('international_vacation', 'group', 5), ('international_vacation', 'personal', 11),
+            ('beach', 'group', 9), ('beach', 'personal', 8) $$,
+  'the approved templates hold 47 group and 51 personal items');
+select results_eq(
+  $$ select t.slug, ti.name, ti.category::text, ti.default_quantity from public.equipment_template_items ti
+       join public.equipment_templates t on t.id = ti.template_id
+      where (t.slug, ti.name) in (('camping', 'Dish soap'), ('camping', 'Sponge'), ('camping', 'Trash bag roll'),
+                                  ('long_hike', 'Trowel'), ('international_vacation', 'Clothing set'),
+                                  ('beach', 'Beach towel'))
+      order by t.position, ti.position $$,
+  $$ values ('camping', 'Dish soap', 'cooking', 1), ('camping', 'Sponge', 'cooking', 1),
+            ('camping', 'Trash bag roll', 'other', 1), ('long_hike', 'Trowel', 'tools', 1),
+            ('international_vacation', 'Clothing set', 'clothing', 1), ('beach', 'Beach towel', 'other', 1) $$,
+  'the owner''s refinements are seeded (split, renamed and recategorized items)');
+select is_empty(
+  $$ select t.slug, lower(ti.name) from public.equipment_template_items ti
+       join public.equipment_templates t on t.id = ti.template_id
+      group by t.slug, lower(ti.name) having count(*) > 1 $$,
+  'no template lists the same name twice');
+select is_empty(
+  $$ select ti.name from public.equipment_template_items ti
+      where ti.name in ('Dish soap and sponge', 'Clothes for each day') $$,
+  'replaced names are gone');
+
+-- Item selection (D52): only the group items the user kept are added.
+select results_eq(
   $$ select added, skipped from public.apply_template('7a000000-0000-4000-8000-00000000000a',
-       (select id from public.equipment_templates where slug = 'camping'), true, false) $$,
-  $$ values (1, 2) $$,
-  'applying a template adds its group items and skips names the list already has (any case)');
+       'f0000000-0000-4000-8000-000000000001', true, false,
+       array['f1000000-0000-4000-8000-000000000001', 'f1000000-0000-4000-8000-000000000004']::uuid[]) $$,
+  $$ values (1, 1) $$,
+  'a selection adds only the kept items (Folding table), still skipping Tent');
+select is_empty($$ select id from public.group_items where name in ('Camp stove', 'Water filter')
+                    and trip_id = '7a000000-0000-4000-8000-00000000000a' and created_by is not null $$,
+  'deselected items are not added');
+select results_eq(
+  $$ select added, skipped from public.apply_template('7a000000-0000-4000-8000-00000000000a',
+       'f0000000-0000-4000-8000-000000000001', true, false, '{}'::uuid[]) $$,
+  $$ values (0, 0) $$,
+  'an empty selection adds nothing');
+select throws_ok($$ select * from public.apply_template('7a000000-0000-4000-8000-00000000000a',
+                     'f0000000-0000-4000-8000-000000000001', true, false,
+                     array['f1000000-0000-4000-8000-000000000005']::uuid[]) $$,
+  '22023', 'invalid_selection', 'a personal item cannot be selected in M5');
+select throws_ok($$ select * from public.apply_template('7a000000-0000-4000-8000-00000000000a',
+                     'f0000000-0000-4000-8000-000000000001', true, false,
+                     array[(select ti.id from public.equipment_template_items ti
+                             join public.equipment_templates t on t.id = ti.template_id
+                            where t.slug = 'beach' and ti.kind = 'group' limit 1)]) $$,
+  '22023', 'invalid_selection', 'another template''s item cannot be selected');
+select results_eq(
+  $$ select added, skipped from public.apply_template('7a000000-0000-4000-8000-00000000000a',
+       'f0000000-0000-4000-8000-000000000001', true, false) $$,
+  $$ values (1, 3) $$,
+  'without a selection, every group item is added and names the list already has are skipped (any case)');
 select is((select (category, quantity_required, created_by)::text from public.group_items
             where trip_id = '7a000000-0000-4000-8000-00000000000a' and name = 'Water filter'),
   '(food_water,1,22222222-2222-2222-2222-222222222222)', 'template items keep their English name, category and quantity');
@@ -531,16 +589,16 @@ select is_empty($$ select id from public.group_items where name = 'Sleeping bag'
   'personal template items never reach the shared list');
 select results_eq(
   $$ select added, skipped from public.apply_template('7a000000-0000-4000-8000-00000000000a',
-       (select id from public.equipment_templates where slug = 'camping'), true, false) $$,
-  $$ values (0, 3) $$,
+       'f0000000-0000-4000-8000-000000000001', true, false) $$,
+  $$ values (0, 4) $$,
   'applying the same template again adds nothing');
 select results_eq(
   $$ select added, skipped from public.apply_template('7a000000-0000-4000-8000-00000000000a',
-       (select id from public.equipment_templates where slug = 'camping'), false, false) $$,
+       'f0000000-0000-4000-8000-000000000001', false, false) $$,
   $$ values (0, 0) $$,
   'excluding the group section adds nothing');
 select throws_ok($$ select * from public.apply_template('7a000000-0000-4000-8000-00000000000a',
-                     (select id from public.equipment_templates where slug = 'camping'), true, true) $$,
+                     'f0000000-0000-4000-8000-000000000001', true, true) $$,
   '0A000', 'not_supported', 'personal template items are refused until M6');
 select throws_ok($$ select * from public.apply_template('7a000000-0000-4000-8000-00000000000a',
                      gen_random_uuid(), true, false) $$,
@@ -576,7 +634,7 @@ select lives_ok($$ select public.leave_trip('7a000000-0000-4000-8000-00000000000
 reset role;
 select is_empty($$ select id from public.group_allocations where user_id = '55555555-5555-5555-5555-555555555555' $$,
   'leaving deletes the leaver''s allocations');
-select is((select count(*)::int from public.group_items where trip_id = '7a000000-0000-4000-8000-00000000000a'), 7,
+select is((select count(*)::int from public.group_items where trip_id = '7a000000-0000-4000-8000-00000000000a'), 8,
   'the items themselves stay in the trip');
 
 -- Permanent deletion: no equipment writes once it has started; the cascade removes all --
@@ -598,7 +656,7 @@ select throws_ok($$ select public.set_allocation('e4000000-0000-4000-8000-000000
                                                  '22222222-2222-2222-2222-222222222222', 2, 1) $$,
   '55000', 'trip_deletion_in_progress', 'no quantity changes once deletion has started');
 select throws_ok($$ select * from public.apply_template('7d000000-0000-4000-8000-00000000000d',
-                     (select id from public.equipment_templates where slug = 'camping'), true, false) $$,
+                     'f0000000-0000-4000-8000-000000000001', true, false) $$,
   '55000', 'trip_deletion_in_progress', 'no templates can be applied once deletion has started');
 reset role;
 select throws_ok($$ update public.group_allocations set status = 'packed'

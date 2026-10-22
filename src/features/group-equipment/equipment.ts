@@ -37,6 +37,7 @@ export interface GroupItem extends ItemLike {
 }
 
 export interface TemplateItem {
+  id: string;
   name: string;
   category: EquipmentCategory;
   defaultQuantity: number;
@@ -118,7 +119,7 @@ export async function fetchTemplates(
   const { data, error } = await supabase
     .from("equipment_templates")
     .select(
-      "id, slug, position, items:equipment_template_items(kind, name, category, default_quantity, position)",
+      "id, slug, position, items:equipment_template_items(id, kind, name, category, default_quantity, position)",
     )
     .order("position");
   if (error) throw error;
@@ -128,6 +129,7 @@ export async function fetchTemplates(
       items
         .filter((item) => item.kind === kind)
         .map((item) => ({
+          id: item.id,
           name: item.name,
           category: item.category,
           defaultQuantity: item.default_quantity,

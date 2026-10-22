@@ -165,6 +165,15 @@ export const transferSchema = z
 
 export type TransferInput = z.input<typeof transferSchema>;
 
+/** The template's group items the user kept in the preview (D52); at least one. */
+export const templateSelectionSchema = z
+  .array(z.uuid({ error: "changesInvalid" }), { error: "changesInvalid" })
+  .min(1, { error: "changesInvalid" })
+  .max(200, { error: "changesInvalid" })
+  .refine((ids) => new Set(ids).size === ids.length, {
+    error: "changesInvalid",
+  });
+
 /** Field → validation key, from a Zod error (the first issue per field wins). */
 export function itemFieldErrors(
   error: z.ZodError,

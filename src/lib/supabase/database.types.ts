@@ -520,6 +520,7 @@ export type Database = {
       };
       apply_template: {
         Args: {
+          p_group_item_ids?: string[];
           p_include_group: boolean;
           p_include_personal: boolean;
           p_template_id: string;
