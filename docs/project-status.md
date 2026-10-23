@@ -3,18 +3,16 @@
 **This is the authoritative development status.** Update it at the end of every milestone,
 following the completion protocol in [milestones/README.md](milestones/README.md).
 
-Last updated: 2026-10-23, after M5 was merged (PR #8).
+Last updated: 2026-10-23, after M5 (PR #8) and the Next.js 16.4.2 security patch (PR #9) were merged.
 
 ## 1. Current milestone
 
-**None in progress.** M5 (Group equipment) is complete. Next, in this order:
+**None in progress.** M5 (Group equipment) is complete, and the Next.js security patch
+(16.4.0 → 16.4.2, PR #9 → merge commit `b33739f`) is merged. Next:
 
-1. **Next.js security patch** (16.4.0 → 16.4.2, critical advisory): branch
-   `fix/next-security-patch`, a separate PR into `main`; it must not be merged without the
-   owner's approval, and no known-vulnerable version may be deployed publicly.
-2. **M6: Personal equipment** ([spec and M5 handoff](milestones/M06-personal-equipment.md)),
-   in a new session after the patch. A new session must read `CLAUDE.md`, this file and
-   the spec, propose implementation steps and **wait for approval**.
+- **M6: Personal equipment** ([spec and M5 handoff](milestones/M06-personal-equipment.md)),
+  in a new session. A new session must read `CLAUDE.md`, this file and the spec, propose
+  implementation steps and **wait for approval**.
 
 M7 (Places and map) may still run in parallel with M6.
 
@@ -131,7 +129,7 @@ See [architecture.md](architecture.md). Key entry points:
 ## 7. Known bugs and limitations
 
 - **No known open bugs.**
-- **Next.js security patch:** 16.4.0 had three advisories (critical: image optimizer
+- **Next.js security patch (merged, PR #9 → `b33739f`):** 16.4.0 had three advisories (critical: image optimizer
   RCE with SVGs, GHSA-2464-fhr4-w9xw; critical: `use cache` RCE with typed arrays,
   GHSA-673q-mjm6-r5xr; high: Server Actions DoS, GHSA-p3m5-59mp-jv5r; fixed in 16.4.1).
   `next` and `eslint-config-next` are now **16.4.2** (the 16.4.1 fixes plus Turbopack
@@ -176,8 +174,10 @@ See [architecture.md](architecture.md). Key entry points:
 ## 9. Repository and branch state
 
 - Repository: <https://github.com/gur99/Trip_Organiser> (private). The default branch is `main`.
-- `main` = `092fd3b` (M5 merge, PR #8) plus this documentation commit. CI was green on
-  all 3 jobs for the PR head `871ac9b` before the merge. M4's intermediate commits `a11b98d`
+- `main` = `b33739f` (Next.js 16.4.2 security patch, PR #9, on top of the M5 merge
+  `092fd3b`, PR #8, and its documentation commit `84e6754`) plus this documentation
+  commit. CI was green on all 3 jobs for both PR heads (`871ac9b`, `2a1d7a6`) and for
+  `84e6754` before the patch merge. M4's intermediate commits `a11b98d`
   and `41cdf66` do not build on their own (a staged file move landed early); every other
   commit builds, and history was not rewritten (owner decision).
 - `references/` holds the owner's design reference images (including
@@ -188,18 +188,17 @@ See [architecture.md](architecture.md). Key entry points:
   screenshots.
 - Merged branches kept on GitHub: `feature/authentication`, `docs/milestone-workflow`,
   `feature/trips-core`, `docs/design-guidelines`, `feature/design-refresh`,
-  `feature/membership-invitations`, `feature/tasks`, `feature/group-equipment`. Delete
-  them only with approval.
+  `feature/membership-invitations`, `feature/tasks`, `feature/group-equipment`,
+  `fix/next-security-patch`. Delete them only with approval.
 - Local development: Docker plus `npm run db:start`, then `npm run env:local`, then
   `npm run dev`. Full instructions are in `README.md`. In an older shell session Docker may
   need `sg docker -c "…"` (for example `npm run db:types` and `npm run db:test`).
 
 ## 10. Next milestone and dependencies
 
-1. **Next.js security patch** first (see §1 and §7): `next` and `eslint-config-next`
-   16.4.0 → 16.4.2, nothing else; full quality gates; separate PR; owner approval before
-   merging.
-2. **M6: Personal equipment** next, in its own session after the patch; the
+1. **Next.js security patch:** done (PR #9 → `b33739f`; `next` and `eslint-config-next`
+   16.4.2).
+2. **M6: Personal equipment** next, in its own session; the
    [handoff from M5](milestones/M06-personal-equipment.md#handoff-from-m5) lists what is
    already built for it. M7 places and map may run in parallel; M8 route follows M7;
    then M9 overview and M10 hardening. See the [milestone index](milestones/README.md).

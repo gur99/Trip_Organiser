@@ -320,6 +320,9 @@ These are approved designs. They are not built yet.
 
 ## Deployment checklist (hosted Supabase and Vercel)
 
+- [ ] Deploy only a patched Next.js: **16.4.2 or later** (16.0.0–16.4.0 are affected by
+      GHSA-2464-fhr4-w9xw, GHSA-673q-mjm6-r5xr and GHSA-p3m5-59mp-jv5r; patched in PR #9).
+      Check `npm audit --omit=dev` before every release.
 - [ ] Apply all migrations. Confirm that `auto_expose_new_tables` is off, or that the
       foundation migration's revokes are in effect.
 - [ ] Set the Auth JWT expiry to 900 s. Require email confirmation. Set the minimum password
