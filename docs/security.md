@@ -179,6 +179,39 @@ enforce anything. [`00_foundation.test.sql`]
   (`tests/integration/group-equipment.test.ts`) and E2E (`e2e/group-equipment.spec.ts`);
   each protection was disabled once to show its test fails.
 
+## Personal equipment (M6) [database built; UI planned]
+
+- **Owner of the row only (D16).** Every policy on `personal_items` is
+  `user_id = (select private.current_user_id())`, so the Trip Owner, other Editors,
+  outsiders and revoked sessions read nothing and their updates and deletes affect
+  0 rows (no error, so nothing reveals that a row exists). Inserts also require
+  membership of the trip. A pgTAP guard checks that all four policies start with
+  that condition and apply to signed-in users only.
+- **Ownership cannot be forged or moved.** `user_id` comes from the column default
+  (`current_user_id()`); clients have no INSERT or UPDATE grant on `user_id` or
+  `trip_id`, the insert policy refuses another user's id even if that grant were
+  ever widened (tested), and `guard_row_update` makes both columns immutable even
+  for privileged code.
+- **No data outlives membership (D21).** The composite FK `(trip_id, user_id)` →
+  `trip_members` cascades: leaving, removal and trip deletion delete the user's items
+  in the same transaction. Ownership transfer grants no access to anyone's list.
+- **Nothing reads another user's list.** No view or helper touches the table; a pgTAP
+  guard fails if any function other than `apply_template` mentions it.
+  `apply_template` (SECURITY DEFINER) inserts only with `user_id = caller` and
+  compares names only with the caller's own list, so its added/skipped counts reveal
+  nothing about other users (tested both ways).
+- **Never published and never signalled (D17, D41, D53).** Not in any publication and
+  no change-signal trigger, so no Realtime payload, no `postgres_changes` event and no
+  `trip_signals` counter moves when someone edits their private list (integration
+  test with the Trip Owner and the item's owner both listening).
+- **No writes during permanent deletion (D47 pattern):** the shared guard refuses
+  writes once deletion has started, and updates and deletes match nothing then.
+- Proven with pgTAP (`08_personal_equipment.test.sql`) and integration
+  (`tests/integration/personal-equipment.test.ts`): REST, RPC and Realtime with real
+  tokens, including a sweep of every trip table the Trip Owner can read. Each
+  protection was disabled once to show its test fails. The E2E privacy sweep of
+  screens and network payloads follows with the UI.
+
 ## Sessions and immediate global sign-out
 
 Supabase access tokens are signed JWTs. Revoking a session deletes it (and its
@@ -313,7 +346,7 @@ These are approved designs. They are not built yet.
 | M3           | Built (see "Membership and invitations").                                                                                                                                                                                                                            |
 | M4           | Built (see "Tasks").                                                                                                                                                                                                                                                 |
 | M5           | Built (see "Group equipment").                                                                                                                                                                                                                                       |
-| M6           | `personal_items`: every policy is `user_id = current_user_id()`. No RPC or view reads it. It is never published to Realtime. Deletion counts never include other users' items.                                                                                       |
+| M6           | Database built (see "Personal equipment"). Planned with the UI: deletion and leave dialogs count only the current user's own items; the E2E screen and network-payload sweep.                                                                                        |
 | M7           | The MapTiler key is restricted to the app's origin.                                                                                                                                                                                                                  |
 | M10          | CSP and security headers. CAPTCHA (or client-IP forwarding) for Auth. Account deletion through one `server-only` service-role module. An orphan-file sweep. Per-trip row caps. Sentry with PII scrubbing.                                                            |
 | B1 (backlog) | Task email reminders (not scheduled, D48): recipients resolved from active membership at delivery time; one email per recipient (no shared address lists); elevated access confined to one server-only module or private function; no task data in logs or Realtime. |

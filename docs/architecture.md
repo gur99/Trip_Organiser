@@ -176,15 +176,15 @@ session is active. **Never use `getSession()` for authorization.**
 | `public.equipment_templates` / `equipment_template_items` [M5]                                                  | Five seeded templates (slug, position) and their English items, each `group` or `personal` (D20, D52; 47 group, 51 personal). Signed-in users read; nobody writes                                                                                                                                                                                                                                                                                                                                                         |
 | Equipment RPCs [M5]                                                                                             | `set_allocation`, `set_allocations` (atomic batch, D50), `transfer_allocation`, `apply_template(trip, template, include_group, include_personal, group_item_ids)` (group items only until M6). Lock order in §6.4                                                                                                                                                                                                                                                                                                         |
 | `trip_signals.equipment_version` [M5]                                                                           | Bumped by every item and allocation change. **All `*_bump_signal` triggers are deferred constraint triggers (D51)**: the bump runs at commit, so `trip_signals` is always the last lock                                                                                                                                                                                                                                                                                                                                   |
+| `public.personal_items` [M6]                                                                                    | trip_id, user_id (default `current_user_id()`, immutable), name (1–200, trimmed, NFC), built-in category or custom label (D19), quantity 1–9999, status `not_ready`/`ready`/`packed` (D53), notes ≤ 2000, version. Every policy `user_id = (select current_user_id())`; insert also needs membership; FK (trip_id, user_id) → trip_members CASCADE; deletion guard; **never published, no signal trigger** (D17, D53)                                                                                                     |
 
-### 6.3 Planned schema [planned M6–M8]
+### 6.3 Planned schema [planned M7–M8]
 
-| Table                 | Key columns                                                                             | Notes                                                                                                                       |
-| --------------------- | --------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
-| `trips` (M7 addition) | destination_lat, destination_lng (nullable, set together)                               | Added with destination search in M7                                                                                         |
-| `personal_items`      | trip_id, user_id, name, category? / custom_category?, quantity, status, notes?, version | Policies: `user_id = current_user_id()` only; FK (trip_id, user_id) → trip_members CASCADE; **never published to Realtime** |
-| `places`              | name, category, custom label?, lat, lng, address?, notes?, source, external_id?         | Range checks                                                                                                                |
-| `route_stops`         | place_id, day_date? (null = unscheduled), position, start_time?, notes?                 | FK (place_id, trip_id) → places CASCADE                                                                                     |
+| Table                 | Key columns                                                                     | Notes                                   |
+| --------------------- | ------------------------------------------------------------------------------- | --------------------------------------- |
+| `trips` (M7 addition) | destination_lat, destination_lng (nullable, set together)                       | Added with destination search in M7     |
+| `places`              | name, category, custom label?, lat, lng, address?, notes?, source, external_id? | Range checks                            |
+| `route_stops`         | place_id, day_date? (null = unscheduled), position, start_time?, notes?         | FK (place_id, trip_id) → places CASCADE |
 
 **Common rules:**
 
@@ -201,17 +201,17 @@ session is active. **Never use `getSession()` for authorization.**
 
 **Planned RPCs** (all SECURITY DEFINER; check the caller via `current_user_id()`):
 
-| RPC                                                                                                            | Purpose                                          |
-| -------------------------------------------------------------------------------------------------------------- | ------------------------------------------------ |
-| `create_trip` [built M2]                                                                                       | Trip plus owner membership, atomically           |
-| `create_invite` / `accept_invite` [built M3]                                                                   | Invite links; accepting creates an Editor        |
-| `remove_member` / `transfer_ownership` / `leave_trip` [built M3]                                               | Membership changes                               |
-| `begin_trip_deletion` / `delete_trip(trip_id, confirm_name)` [built M2]                                        | Permanent delete (§6.5)                          |
-| `apply_template(trip_id, template_id, include_group, include_personal, group_item_ids)` [built M5, group part] | Personal items go to the caller only (M6)        |
-| `set_allocation(item_id, user_id, quantity, expected_quantity)` [built M5]                                     | Create / change / remove one allocation          |
-| `set_allocations(item_id, changes)` [built M5]                                                                 | One Save of several shares, all or nothing (D50) |
-| `transfer_allocation(item_id, from, to, quantity)` [built M5]                                                  | Atomic move between participants                 |
-| `reorder_stops(trip_id, day_date, ordered_ids[])`                                                              | One-statement reorder                            |
+| RPC                                                                                                                                     | Purpose                                                                 |
+| --------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------- |
+| `create_trip` [built M2]                                                                                                                | Trip plus owner membership, atomically                                  |
+| `create_invite` / `accept_invite` [built M3]                                                                                            | Invite links; accepting creates an Editor                               |
+| `remove_member` / `transfer_ownership` / `leave_trip` [built M3]                                                                        | Membership changes                                                      |
+| `begin_trip_deletion` / `delete_trip(trip_id, confirm_name)` [built M2]                                                                 | Permanent delete (§6.5)                                                 |
+| `apply_template(trip_id, template_id, include_group, include_personal, group_item_ids, personal_item_ids)` [built M5, personal part M6] | Group items to the shared list; personal items to the caller only (D54) |
+| `set_allocation(item_id, user_id, quantity, expected_quantity)` [built M5]                                                              | Create / change / remove one allocation                                 |
+| `set_allocations(item_id, changes)` [built M5]                                                                                          | One Save of several shares, all or nothing (D50)                        |
+| `transfer_allocation(item_id, from, to, quantity)` [built M5]                                                                           | Atomic move between participants                                        |
+| `reorder_stops(trip_id, day_date, ordered_ids[])`                                                                                       | One-statement reorder                                                   |
 
 ### 6.4 Group equipment concurrency [built M5, D18, D51]
 

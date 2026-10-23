@@ -7,12 +7,11 @@ Last updated: 2026-10-23, after M5 (PR #8) and the Next.js 16.4.2 security patch
 
 ## 1. Current milestone
 
-**None in progress.** M5 (Group equipment) is complete, and the Next.js security patch
-(16.4.0 → 16.4.2, PR #9 → merge commit `b33739f`) is merged. Next:
-
-- **M6: Personal equipment** ([spec and M5 handoff](milestones/M06-personal-equipment.md)),
-  in a new session. A new session must read `CLAUDE.md`, this file and the spec, propose
-  implementation steps and **wait for approval**.
+**M6: Personal equipment — 🚧 in progress** on `feature/personal-equipment`
+([spec and M5 handoff](milestones/M06-personal-equipment.md)). The plan was approved on
+2026-10-23 (owner answers Q1–Q4 are recorded in the spec). Phase 1 (database, RLS,
+privacy tests) is at Checkpoint 1, awaiting the owner's review; Phases 2–4 (server,
+UI, E2E and docs) have not started. Baseline: CI green on `main` = `5dc1eca`.
 
 M7 (Places and map) may still run in parallel with M6.
 
@@ -51,8 +50,8 @@ M7 (Places and map) may still run in parallel with M6.
   - Create a trip: name, optional destination/description/type (custom label), dates
     (any length, soft warning above 365 days), device-prefilled time zone, optional cover.
   - Workspace `/trips/[id]` behind a membership guard (same 404 for every unavailable
-    trip), with scrollable section tabs. Equipment, Map and Tasks are placeholders for
-    later milestones.
+    trip), with scrollable section tabs. Tasks (M4) and Equipment (M5) are built; Map is
+    still a placeholder (M7).
   - Owner-only settings: version-checked edits with conflict handling, cover replace and
     remove, and permanent deletion by typing the name (files first, retry-safe, race-free
     with uploads). Editors see details read-only.

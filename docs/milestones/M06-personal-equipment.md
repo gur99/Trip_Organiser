@@ -1,6 +1,6 @@
 # M6 — Personal equipment
 
-**Status:** 📋 Planned
+**Status:** 🚧 In progress (plan approved 2026-10-23; Phase 1 at Checkpoint 1)
 **Depends on:** M5 (templates, categories)
 
 ## Before implementation
@@ -36,6 +36,27 @@ including the Trip Owner.
   cascades and `apply_template`, which writes only the caller's own list.
 - **Deletion dialog counts:** the trip-deletion dialog counts only the Owner's own personal
   items.
+
+### Approved plan decisions (owner, 2026-10-23)
+
+- **Q1 Status:** personal items reuse `not_ready` / `ready` / `packed`
+  (`public.allocation_status`), with the same behavior and terms as M5.
+- **Q2 Default tab:** the Equipment section opens on **Group**; **Mine** is the second
+  tab (`?tab=mine`).
+- **Q3 Templates:** opened from the Group tab, the Personal section starts **off**;
+  opened from the Mine tab's empty state, the Group section starts off. Personal items
+  only ever go to the caller's own list.
+- **Q4 Counts:** the trip-deletion dialog may show group item counts and the current
+  user's own personal item count, and says that other participants' private lists are
+  deleted too, without counts. The leave dialog says the leaver's personal items are
+  deleted and their group shares become unassigned. The remove dialog never shows
+  personal contents or counts.
+- **E2E marker:** the privacy E2E uses a unique name such as `Passport 7f3a…` rather than
+  plain "Passport", which is a seeded personal template item that every member's
+  template preview legitimately contains.
+- **`apply_template`** gains `p_personal_item_ids` (null = all, ids must be this
+  template's personal items) and returns `added` / `skipped` (group, unchanged) plus
+  `personal_added` / `personal_skipped`.
 
 ### Acceptance criteria
 
