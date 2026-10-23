@@ -9,9 +9,9 @@ Last updated: 2026-10-23, after M5 was merged (PR #8).
 
 **None in progress.** M5 (Group equipment) is complete. Next, in this order:
 
-1. **Next.js security patch** (16.4.0 → 16.4.2, critical advisory): a separate PR into
-   `main`; it must not be merged without the owner's approval, and no known-vulnerable
-   version may be deployed publicly.
+1. **Next.js security patch** (16.4.0 → 16.4.2, critical advisory): branch
+   `fix/next-security-patch`, a separate PR into `main`; it must not be merged without the
+   owner's approval, and no known-vulnerable version may be deployed publicly.
 2. **M6: Personal equipment** ([spec and M5 handoff](milestones/M06-personal-equipment.md)),
    in a new session after the patch. A new session must read `CLAUDE.md`, this file and
    the spec, propose implementation steps and **wait for approval**.
@@ -131,11 +131,11 @@ See [architecture.md](architecture.md). Key entry points:
 ## 7. Known bugs and limitations
 
 - **No known open bugs.**
-- **Next.js 16.4.0 has a critical production advisory** (`npm audit --omit=dev`: image
-  optimizer RCE with SVGs, Server Actions DoS, `use cache` RCE; fixed in 16.4.2). Found
-  during M5; a separate `fix/` PR into `main` is proposed and needs the owner's approval.
-  Local `next build` runs also stop once with an agent-directed upgrade reminder; a
-  retry builds normally.
+- **Next.js security patch:** 16.4.0 had three advisories (critical: image optimizer
+  RCE with SVGs, GHSA-2464-fhr4-w9xw; critical: `use cache` RCE with typed arrays,
+  GHSA-673q-mjm6-r5xr; high: Server Actions DoS, GHSA-p3m5-59mp-jv5r; fixed in 16.4.1).
+  `next` and `eslint-config-next` are now **16.4.2** (the 16.4.1 fixes plus Turbopack
+  reliability backports); production dependencies report 0 vulnerabilities.
 - **Security limitations** (details in [security.md](security.md)):
   - Already-joined Realtime broadcast channels keep receiving for up to 15 minutes after
     revocation.
@@ -153,8 +153,7 @@ See [architecture.md](architecture.md). Key entry points:
     Storage writing object rows through Postgres.
 - **A started trip deletion cannot be cancelled**, only retried (by design, D34).
 - **npm audit:** the 9 "high" `braces` findings in dev-only tools remain (no upstream fix).
-  Production dependencies: 1 critical (Next.js 16.4.0, see above; fixed by 16.4.2).
-  Re-check in M10.
+  Production dependencies report 0 (after the Next.js 16.4.2 patch). Re-check in M10.
 - **Hebrew copy** needs review by a native speaker (planned for M10).
 - **Text over photos:** axe cannot measure it; the contrast is guaranteed by the scrim
   and frosted-surface math (see `globals.css`).
