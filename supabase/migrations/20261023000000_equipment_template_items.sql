@@ -200,7 +200,7 @@ select t.id, v.kind::public.equipment_kind, v.name, v.category::public.equipment
     ('beach', 'group', 'Water container', 'food_water', 1, 5),
     ('beach', 'group', 'Bluetooth speaker', 'electronics', 1, 6),
     ('beach', 'group', 'Beach games', 'other', 1, 7),
-    ('beach', 'group', 'Trash bags', 'other', 1, 8),
+    ('beach', 'group', 'Trash bag roll', 'other', 1, 8),
     ('beach', 'group', 'First-aid kit', 'safety_first_aid', 1, 9),
     ('beach', 'personal', 'Swimsuit', 'clothing', 1, 10),
     ('beach', 'personal', 'Flip-flops', 'clothing', 1, 11),

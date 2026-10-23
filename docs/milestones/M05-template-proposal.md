@@ -3,7 +3,8 @@
 **Status:** **approved** by the owner on 2026-10-23 with refinements (D52), and seeded by
 `supabase/migrations/20261023000000_equipment_template_items.sql`. Refinements: Camping
 "Dish soap and sponge" became **Dish soap** and **Sponge** (1 each) and "Trash bags" became
-**Trash bag roll**; Longer hike **Trowel** is `tools`; International vacation "Clothes for
+**Trash bag roll** (Beach day uses the same name, Checkpoint 3, so applying both
+templates never adds it twice); Longer hike **Trowel** is `tools`; International vacation "Clothes for
 each day" became **Clothing set**; Beach day **Beach towel** is `other`. Every group item
 can be deselected in the preview (car rental documents and the satellite messenger are
 suggestions, not requirements). The tables below are the original proposal; the

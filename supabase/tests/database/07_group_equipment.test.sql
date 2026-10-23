@@ -535,12 +535,14 @@ select results_eq(
   $$ select t.slug, ti.name, ti.category::text, ti.default_quantity from public.equipment_template_items ti
        join public.equipment_templates t on t.id = ti.template_id
       where (t.slug, ti.name) in (('camping', 'Dish soap'), ('camping', 'Sponge'), ('camping', 'Trash bag roll'),
+                                  ('beach', 'Trash bag roll'),
                                   ('long_hike', 'Trowel'), ('international_vacation', 'Clothing set'),
                                   ('beach', 'Beach towel'))
       order by t.position, ti.position $$,
   $$ values ('camping', 'Dish soap', 'cooking', 1), ('camping', 'Sponge', 'cooking', 1),
             ('camping', 'Trash bag roll', 'other', 1), ('long_hike', 'Trowel', 'tools', 1),
-            ('international_vacation', 'Clothing set', 'clothing', 1), ('beach', 'Beach towel', 'other', 1) $$,
+            ('international_vacation', 'Clothing set', 'clothing', 1), ('beach', 'Trash bag roll', 'other', 1),
+            ('beach', 'Beach towel', 'other', 1) $$,
   'the owner''s refinements are seeded (split, renamed and recategorized items)');
 select is_empty(
   $$ select t.slug, lower(ti.name) from public.equipment_template_items ti
@@ -549,7 +551,7 @@ select is_empty(
   'no template lists the same name twice');
 select is_empty(
   $$ select ti.name from public.equipment_template_items ti
-      where ti.name in ('Dish soap and sponge', 'Clothes for each day') $$,
+      where ti.name in ('Dish soap and sponge', 'Clothes for each day', 'Trash bags') $$,
   'replaced names are gone');
 
 -- Item selection (D52): only the group items the user kept are added.

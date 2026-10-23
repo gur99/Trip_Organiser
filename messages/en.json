@@ -571,7 +571,7 @@
       "label": "Show",
       "all": "All",
       "unassigned": "Unassigned",
-      "not_packed": "Not packed"
+      "not_packed": "Not fully packed"
     },
     "quickAdd": {
       "label": "New item",

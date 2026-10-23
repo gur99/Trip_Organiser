@@ -1,6 +1,6 @@
 # Trip Organizer — Product Requirements (approved)
 
-**Status:** current source of truth for product behavior. Last updated after M2 (2026-10-14).
+**Status:** current source of truth for product behavior. Last updated in M5 (2026-10-23).
 **Origin:** based on the original brief v1.2 ([archive/PRD-v1.2-original.md](archive/PRD-v1.2-original.md)),
 plus every decision approved since. Where the two differ, **this document wins**.
 Decision IDs (D#) refer to [decisions.md](decisions.md).
@@ -122,7 +122,7 @@ privacy enforced by the backend.
   assignments are deleted, so those quantities become unassigned. Their tasks become
   unassigned, and their personal items for that trip are deleted.
 
-## 7. Equipment — planned (M5 group, M6 personal)
+## 7. Equipment — group implemented in M5; personal planned (M6)
 
 Two distinct kinds (D16), managed in clearly separated areas.
 
@@ -156,17 +156,28 @@ Two distinct kinds (D16), managed in clearly separated areas.
   visible to every participant and never looks complete while anything is unassigned or
   unpacked.
 - **Increasing a Ready/Packed assignment resets its status** to Not ready, and the user is
-  told so.
+  told so before saving (naming the person and item) and after.
+- **Filters (owner, M5 Checkpoint 3):** **All** (the default; everything, including fully
+  packed items), **Not fully packed** (any item with at least one required unit not
+  packed: some units unassigned, none assigned, or assigned but not all Packed) and
+  **Unassigned** (at least one required unit has nobody). Counts are exact; an empty
+  Not fully packed view is a success message and never hides items from All.
+- **Saving assignments is all or nothing (D50):** several people's shares change in one
+  Save; a share someone changed meanwhile is refused and the user's changes are kept.
 
 ### 7.3 Categories and templates
 
 - **Categories:** built-in localized categories, or a custom label stored on the item, which
   is user content (D19).
-- **Starter templates** (camping, day hike, longer hike, international vacation, beach):
+- **Starter templates** (camping, day hike, longer hike, international vacation, beach;
+  contents approved in M5, D52):
   - Item names are in English and each item is tagged group or personal (D20).
   - A preview always separates "Group equipment (shared with everyone)" from "Your personal
     checklist (only you)", with an include toggle for each.
   - Personal items are only ever added to the list of the person applying the template.
+  - Quantities are fixed defaults for about four people, editable afterwards; applying
+    assigns nobody. Every group item can be deselected in the preview, and names the list
+    already has are skipped (case-insensitive).
 
 ## 8. Places, route and itinerary — planned (M7 places, M8 route)
 
@@ -227,9 +238,10 @@ Two distinct kinds (D16), managed in clearly separated areas.
   to its owner.
 - Per-user preferences, such as language, are kept separate from shared trip data.
 - Simultaneous edits never silently overwrite data: version checks protect free-text edits,
-  and locking protects quantities. **Exception, tasks (D46):** each save sends only the
-  fields it changed, so edits to different fields are all kept, and the same field
-  resolves to the last saved value without a conflict dialog.
+  and locking protects quantities. **Exceptions, tasks (D46) and group items (D49):** each
+  save sends only the fields it changed, so edits to different fields are all kept, and
+  the same field resolves to the last saved value without a conflict dialog; a group
+  item's required quantity is saved only if it is still the value the user saw.
 - See [security.md](security.md) for the security model and known limitations.
 
 ## 13. MVP scope

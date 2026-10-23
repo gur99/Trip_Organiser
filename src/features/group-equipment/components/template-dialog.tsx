@@ -17,12 +17,15 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { IconSquare } from "@/components/ui/icon-square";
+import { cn } from "@/lib/utils";
 
 import { applyTemplate } from "../actions";
 import { categoryStyle } from "../category-style";
 import type { EquipmentTemplate } from "../equipment";
 import type { EquipmentErrorKey } from "../errors";
+import { useFocusAboveActions } from "../use-focus-above-actions";
 import { useRefreshEquipment } from "../use-equipment-mutations";
+import { SHEET_SCROLL, STICKY_FOOTER } from "./item-sheet";
 
 /** The same comparison apply_template uses (trimmed, NFC, case-insensitive). */
 const nameKey = (name: string) => name.normalize("NFC").trim().toLowerCase();
@@ -48,6 +51,7 @@ export function TemplateDialog({
 }) {
   const t = useTranslations("equipment");
   const refresh = useRefreshEquipment(tripId);
+  const keepFocusVisible = useFocusAboveActions<HTMLDivElement>();
   const [templateId, setTemplateId] = useState<string | null>(null);
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const [pending, setPending] = useState(false);
@@ -135,8 +139,20 @@ export function TemplateDialog({
         onOpenChange(next);
       }}
     >
-      <DialogContent>
-        <div className="flex flex-col gap-4">
+      <DialogContent className={SHEET_SCROLL}>
+        <div ref={keepFocusVisible} className="flex flex-col gap-4">
+          {template ? (
+            <Button
+              type="button"
+              variant="ghost"
+              className="-ms-3 -mb-2 self-start"
+              onClick={reset}
+              disabled={pending}
+            >
+              <ChevronLeft aria-hidden className="rtl:-scale-x-100" />
+              {t("templateDialog.back")}
+            </Button>
+          ) : null}
           <DialogHeader>
             <DialogTitle>
               {template
@@ -280,49 +296,34 @@ export function TemplateDialog({
             <FormAlert variant="error">{t(`errors.${errorKey}`)}</FormAlert>
           ) : null}
 
-          <DialogFooter className="flex-col-reverse gap-2 sm:flex-row sm:justify-between">
+          <DialogFooter className={cn(STICKY_FOOTER, "gap-2 sm:justify-end")}>
+            <Button
+              type="button"
+              variant="outline"
+              disabled={pending}
+              onClick={() => {
+                reset();
+                onOpenChange(false);
+              }}
+            >
+              {t("templateDialog.cancel")}
+            </Button>
             {template ? (
               <Button
                 type="button"
-                variant="ghost"
-                onClick={reset}
-                disabled={pending}
+                onClick={apply}
+                disabled={pending || chosen.length === 0}
               >
-                <ChevronLeft aria-hidden className="rtl:-scale-x-100" />
-                {t("templateDialog.back")}
+                {pending ? (
+                  <>
+                    <LoaderCircle aria-hidden className="animate-spin" />
+                    {t("templateDialog.applying")}
+                  </>
+                ) : (
+                  t("templateDialog.apply", { count: chosen.length })
+                )}
               </Button>
-            ) : (
-              <span />
-            )}
-            <div className="flex flex-col-reverse gap-2 sm:flex-row">
-              <Button
-                type="button"
-                variant="outline"
-                disabled={pending}
-                onClick={() => {
-                  reset();
-                  onOpenChange(false);
-                }}
-              >
-                {t("templateDialog.cancel")}
-              </Button>
-              {template ? (
-                <Button
-                  type="button"
-                  onClick={apply}
-                  disabled={pending || chosen.length === 0}
-                >
-                  {pending ? (
-                    <>
-                      <LoaderCircle aria-hidden className="animate-spin" />
-                      {t("templateDialog.applying")}
-                    </>
-                  ) : (
-                    t("templateDialog.apply", { count: chosen.length })
-                  )}
-                </Button>
-              ) : null}
-            </div>
+            ) : null}
           </DialogFooter>
         </div>
       </DialogContent>

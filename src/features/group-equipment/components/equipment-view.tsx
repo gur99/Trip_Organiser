@@ -3,7 +3,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { Backpack, CircleCheckBig, LayoutTemplate, Users } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { useId, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 
 import { Button } from "@/components/ui/button";
 import { SectionCard } from "@/components/ui/card";
@@ -113,6 +113,7 @@ export function EquipmentView({
   const [openItemId, setOpenItemId] = useState<string | null>(null);
   const [templatesOpen, setTemplatesOpen] = useState(false);
   const keepFocus = useFocusKeeper();
+  const chips = useRef<HTMLDivElement>(null);
   const progressId = useId();
   const heading = () => document.getElementById("equipment-title");
 
@@ -139,6 +140,15 @@ export function EquipmentView({
   const openItem = openItemId
     ? items.find((item) => item.id === openItemId)
     : undefined;
+
+  // On phones the chips scroll sideways: keep the chosen one in view (also when the
+  // page opens with a filter from the URL). "nearest" scrolls only as far as
+  // needed, in either direction (RTL too), and leaves the page itself alone.
+  useEffect(() => {
+    chips.current
+      ?.querySelector<HTMLElement>('[aria-pressed="true"]')
+      ?.scrollIntoView({ block: "nearest", inline: "nearest" });
+  }, [filter]);
 
   function chooseFilter(next: EquipmentFilter) {
     setFilter(next);
@@ -217,6 +227,7 @@ export function EquipmentView({
 
         {items.length > 0 ? (
           <div
+            ref={chips}
             role="group"
             aria-label={t("filters.label")}
             className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1"

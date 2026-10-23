@@ -211,6 +211,39 @@ describe("properties over 5,000 random items", () => {
   });
 });
 
+describe("the Not fully packed filter (owner examples, Checkpoint 3)", () => {
+  const tent = (allocations: ReturnType<typeof share>[]) => ({
+    quantityRequired: 4,
+    allocations,
+  });
+  const notFullyPacked = (item: ItemLike) => matchesFilter(item, "not_packed");
+
+  it("excludes an item only when every required unit is assigned and packed", () => {
+    expect(notFullyPacked(tent([share("a", 4, "packed")]))).toBe(false);
+    expect(
+      notFullyPacked(tent([share("a", 2, "packed"), share("b", 2, "packed")])),
+    ).toBe(false);
+  });
+
+  it("includes 3 of 4 packed, all assigned but Ready, some or no units assigned", () => {
+    expect(
+      notFullyPacked(tent([share("a", 3, "packed"), share("b", 1, "ready")])),
+    ).toBe(true);
+    expect(notFullyPacked(tent([share("a", 4, "ready")]))).toBe(true);
+    expect(notFullyPacked(tent([share("a", 3, "packed")]))).toBe(true);
+    expect(notFullyPacked(tent([]))).toBe(true);
+  });
+
+  it("All always shows everything; Unassigned needs at least one unassigned unit", () => {
+    const packed = tent([share("a", 4, "packed")]);
+    expect(matchesFilter(packed, "all")).toBe(true);
+    expect(matchesFilter(packed, "unassigned")).toBe(false);
+    expect(matchesFilter(tent([share("a", 3, "packed")]), "unassigned")).toBe(
+      true,
+    );
+  });
+});
+
 describe("nextStatus", () => {
   it("cycles Not ready → Ready → Packed → Not ready", () => {
     expect(nextStatus("not_ready")).toBe("ready");

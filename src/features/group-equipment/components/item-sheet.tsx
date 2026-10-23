@@ -91,7 +91,22 @@ import {
   useSetAllocationStatus,
   useUpdateCachedItem,
 } from "../use-equipment-mutations";
+import { useFocusAboveActions } from "../use-focus-above-actions";
 import { ItemStatePill } from "./item-row";
+
+/**
+ * Sheet actions stay in view while a long sheet scrolls (many participants, or a
+ * phone with the keyboard open): one compact, opaque row pinned to the bottom of the
+ * sheet's scroll area. Sticky offsets count from inside the sheet's padding, so a
+ * negative inset equal to that padding pins it flush and nothing peeks out below.
+ * The sheet's scroll padding (SHEET_SCROLL) keeps a focused field above it. On the
+ * narrowest phones the two buttons share the row and their labels may wrap.
+ */
+export const STICKY_FOOTER =
+  "sticky -bottom-[calc(1.25rem+env(safe-area-inset-bottom))] z-10 -mx-5 -mb-[calc(1.25rem+env(safe-area-inset-bottom))] flex-row border-t bg-popover px-5 pt-3 pb-[calc(1.25rem+env(safe-area-inset-bottom))] sm:-bottom-6 sm:-mx-6 sm:-mb-6 sm:px-6 sm:pb-6 [&>button]:h-auto [&>button]:min-h-11 [&>button]:min-w-0 [&>button]:flex-1 [&>button]:py-2 [&>button]:whitespace-normal sm:[&>button]:flex-none";
+
+/** Scrolling to a focused field leaves room for the sticky actions. */
+export const SHEET_SCROLL = "scroll-pb-32";
 
 const STATUS_TONES = {
   not_ready: "neutral",
@@ -133,6 +148,7 @@ export function ItemSheet({
   const [confirmDelete, setConfirmDelete] = useState(false);
   const deleteButton = useRef<HTMLButtonElement>(null);
   const updateCached = useUpdateCachedItem(tripId);
+  const keepFocusVisible = useFocusAboveActions<HTMLDivElement>();
   if (!item) return null;
   const deleted = latest === undefined;
   const prepared = item.allocations.some((s) => s.status !== "not_ready");
@@ -144,8 +160,8 @@ export function ItemSheet({
         if (!open && !busy) onClose();
       }}
     >
-      <DialogContent>
-        <div className="flex flex-col gap-4">
+      <DialogContent className={SHEET_SCROLL}>
+        <div ref={keepFocusVisible} className="flex flex-col gap-4">
           <DialogHeader className="flex items-start justify-between gap-2">
             <div className="flex min-w-0 flex-col gap-1.5">
               <DialogTitle className="[overflow-wrap:anywhere]">
@@ -192,7 +208,7 @@ export function ItemSheet({
               myUserId={myUserId}
               onBusy={setBusy}
               onEditDetails={() => setMode("details")}
-              footerStart={
+              deleteAction={
                 <Button
                   ref={deleteButton}
                   type="button"
@@ -277,7 +293,7 @@ function SharesEditor({
   myUserId,
   onBusy,
   onEditDetails,
-  footerStart,
+  deleteAction,
 }: {
   tripId: string;
   item: GroupItem;
@@ -286,7 +302,8 @@ function SharesEditor({
   myUserId: string;
   onBusy: (busy: boolean) => void;
   onEditDetails: () => void;
-  footerStart: React.ReactNode;
+  /** Destructive, so last in the content rather than in the sticky actions. */
+  deleteAction: React.ReactNode;
 }) {
   const t = useTranslations("equipment");
   const queryClient = useQueryClient();
@@ -690,33 +707,32 @@ function SharesEditor({
         <FormAlert variant="error">{t(`errors.${errorKey}`)}</FormAlert>
       ) : null}
 
-      <DialogFooter className="flex-col-reverse gap-2 sm:flex-row sm:items-center sm:justify-between">
-        {footerStart}
-        <div className="flex flex-col-reverse gap-2 sm:flex-row">
-          {dirty ? (
-            <Button
-              type="button"
-              variant="outline"
-              disabled={pending}
-              onClick={() => {
-                setDraft(base);
-                setErrorKey(undefined);
-              }}
-            >
-              {t("sheet.discard")}
-            </Button>
-          ) : null}
-          <Button type="submit" disabled={!dirty || disabled}>
-            {pending ? (
-              <>
-                <LoaderCircle aria-hidden className="animate-spin" />
-                {t("sheet.saving")}
-              </>
-            ) : (
-              t("sheet.save")
-            )}
+      <div className="flex justify-start">{deleteAction}</div>
+
+      <DialogFooter className={cn(STICKY_FOOTER, "gap-2 sm:justify-end")}>
+        {dirty ? (
+          <Button
+            type="button"
+            variant="outline"
+            disabled={pending}
+            onClick={() => {
+              setDraft(base);
+              setErrorKey(undefined);
+            }}
+          >
+            {t("sheet.discard")}
           </Button>
-        </div>
+        ) : null}
+        <Button type="submit" disabled={!dirty || disabled}>
+          {pending ? (
+            <>
+              <LoaderCircle aria-hidden className="animate-spin" />
+              {t("sheet.saving")}
+            </>
+          ) : (
+            t("sheet.save")
+          )}
+        </Button>
       </DialogFooter>
 
       {moving ? (
@@ -1149,7 +1165,7 @@ function DetailsEditor({
             : t(`errors.${errorKey}`)}
         </FormAlert>
       ) : null}
-      <DialogFooter className="flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+      <DialogFooter className={cn(STICKY_FOOTER, "gap-2 sm:justify-end")}>
         <Button
           type="button"
           variant="outline"

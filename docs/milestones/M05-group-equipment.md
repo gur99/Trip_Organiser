@@ -1,6 +1,6 @@
 # M5 — Group equipment
 
-**Status:** 🚧 In progress (branch `feature/group-equipment`)
+**Status:** 🚧 In progress: final checkpoint, waiting for approval (branch `feature/group-equipment`, PR #8)
 **Depends on:** M4
 
 ## Before implementation
@@ -101,4 +101,131 @@ among participants, and readiness is never misleading.
 
 ## After implementation
 
-_Not started._
+**State at the final checkpoint (2026-10-23):** built and verified on
+`feature/group-equipment` (PR #8), **not merged**; waiting for the owner's final approval.
+
+### What was implemented
+
+- **Database** (`20261022000000_group_equipment.sql`, `20261023000000_equipment_template_items.sql`):
+  `group_items`, `group_allocations` (status `not_ready`/`ready`/`packed`, `version`
+  moving only with the quantity), seeded `equipment_templates` / `equipment_template_items`
+  (five templates, 47 group and 51 personal items with the owner's refinements),
+  `trip_signals.equipment_version`. RLS for members only, column grants (allocations:
+  `status` only), composite keys to the trip's items and participants, safety-net and
+  required-quantity triggers, deletion guards, `private.trip_accepts_writes`.
+- **RPCs:** `set_allocation`, `set_allocations` (atomic batch, D50), `transfer_allocation`,
+  `apply_template(…, group_item_ids)` (D52; personal items refused until M6), all on one
+  lock order (D51).
+- **Deferred change signals (D51):** every `*_bump_signal` trigger (trips, members, tasks,
+  equipment) runs at commit.
+- **Domain:** `group-progress.ts` (item states, unit-based progress, filters, status
+  cycle), `allocation-draft.ts` (draft, caps, changes, reset warnings, quick actions),
+  `equipment-categories.ts` (shared with M6).
+- **Server:** `features/group-equipment` actions (items with per-field saves and a
+  compare-and-set required quantity, D49; version-checked status; the atomic Save; quick
+  actions; transfers; templates), schemas, error mapping, RLS reads; live updates through
+  `tripKeys.equipment`.
+- **Equipment screen:** progress in units, filters **All / Not fully packed / Unassigned**
+  (exact counts, kept in `?filter=`, the chosen chip kept in view), quick add, items
+  grouped by category (six-hue palette), item sheet (Needed / Assigned / Left, steppers as
+  one draft, named status-reset warning before Save, status buttons, I'll bring the rest,
+  give the rest to…, move N to…, remove, details, delete), template dialog (per-item
+  selection, already-listed items skipped, personal part hidden), empty states, English
+  and Hebrew.
+- **Mobile:** sheet actions in one compact sticky row; a focused field is kept above it on
+  focus, on resize and when the sheet resizes (keyboard), verified at 375 × 812 and
+  320 × 420.
+
+### Important architectural decisions
+
+- **D49** per-field item edits + compare-and-set required quantity; **D50** one atomic
+  Save; **D51** deferred change signals and the lock order (refines D18); **D52** approved
+  templates and per-item selection.
+- D51's first rationale (removal cascades deadlocking) was corrected during Phase 1: RI
+  cascades queue their AFTER triggers until the end of the outer statement. The real
+  hazard (a multi-statement transaction that bumps and then waits for a row) is
+  reproduced in the integration suite.
+
+### Deviations from the spec
+
+- Personal equipment, the Mine tab and the personal half of templates stay in M6 (owner
+  decision); the template preview hides the personal section.
+- "Concurrency, part 1" uses the two-connection Vitest pattern, not pgTAP + dblink
+  (fixtures are uncommitted inside pgTAP).
+- An extra RPC, `set_allocations` (D50), and an extra `apply_template` parameter (D52).
+- The filter "Not packed" is labelled **Not fully packed** (owner, Checkpoint 3).
+- Templates store a `slug` (the title key is derived) instead of a `title_key` column.
+
+### Files and modules changed
+
+- Database: the two migrations above; `07_group_equipment.test.sql`; `05`/`06` run
+  counter checks with `set constraints all immediate` and extend the publication guard.
+- Domain: `src/domain/{group-progress,allocation-draft,equipment-categories}.ts` (+ tests),
+  `trip-signals.ts`.
+- Feature: `src/features/group-equipment/` (actions, schemas, errors, equipment, queries,
+  category-style, use-equipment-mutations, use-focus-above-actions, components).
+- Shared UI: `components/ui/{progress-bar,quantity-stepper}.tsx`, `IconSquare` category
+  tones, `Checkbox` mixed state, category tokens in `globals.css`.
+- Membership: `participants.ts` (`tripKeys.equipment`, `equipment_version`),
+  `trip-live-updates.tsx`.
+- Route: `src/app/(app)/trips/[tripId]/equipment/page.tsx`; messages (`equipment`).
+- Tests: `tests/integration/group-equipment.test.ts`, `e2e/group-equipment.spec.ts`,
+  `e2e/support/equipment.ts`; payload-key lists in `tasks`/`membership` integration;
+  `e2e/support/a11y.ts` (scans with reduced motion).
+- Docs: decisions D49–D52, PRD §7/§12, architecture, security, this record, the template
+  proposal, project status.
+
+### Tests executed and results
+
+| Suite                      | Result                                                                                                                                                                                                                                 |
+| -------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `npm run check`            | lint, types, format, i18n parity, logical CSS; **298** unit tests (48 new: progress properties over 5,000 random items, the owner's filter examples, draft maths, schemas, error mapping, message coverage, signals)                   |
+| `npm run db:test`          | **573** pgTAP (167 new in `07_group_equipment.test.sql`)                                                                                                                                                                               |
+| `npm run test:integration` | **85** (23 new: real tokens, atomic Save through the API, deterministic races, deadlock reproductions with and without deferred bumps, Realtime payloads, rollback consistency, template races, a 200-operation five-client soak test) |
+| `npm run test:e2e`         | **285 passed** (40 new in `e2e/group-equipment.spec.ts`, en/he × phone/desktop), 11 skipped by design, 0 failed                                                                                                                        |
+| `npm run build`            | passes                                                                                                                                                                                                                                 |
+
+The E2E spec covers: journey A (2 + 1 + 1 in one Save, live in a second browser, steppers
+capped so over-allocation is impossible); journey B (I'll bring the rest, status moving
+live, the tent example, the named reset warning before Save and the toast after); the
+filters with exact counts and the empty Not fully packed success view; templates
+(deselect, skip already listed, English names in Hebrew, personal hidden); a removed
+participant's share becoming unassigned live; a stale Save refused with the draft kept;
+a long sheet at 375 × 812 and 320 × 420 with the keyboard simulated; long mixed-direction
+names at 320 px; keyboard-only assignment with focus return; details and delete; axe on
+every state.
+
+Teeth: each database protection was disabled once and its pgTAP or integration test
+failed (RLS, grants, the safety net, the required-quantity guard, the deletion guards,
+`trip_accepts_writes`, the row guard, the item lock, the membership and share locks, the
+deferral). Client teeth: touched rows adopting the newer base made the stale-Save test
+fail; a wrong Not fully packed rule failed the unit tests; the keyboard test failed before
+the focus hook and with a resize-only version of it.
+
+### Known issues
+
+- **Next.js 16.4.0 has a critical production advisory** (fixed in 16.4.2). It is outside
+  M5; a separate `fix/` PR into `main` was proposed and awaits the owner.
+- No per-trip item cap before M10 (as for tasks).
+- On 320–375 px phones, long participant names wrap beside the steppers in the item
+  sheet.
+- Hebrew copy still needs a native-speaker review (M10).
+
+### Git commits and pull requests
+
+- Branch `feature/group-equipment`, draft PR #8 (not merged).
+- Commits: `10bdea9` database, `ec484d6` E2E toast-fade fix, `717008a` D49–D51,
+  `a99f87d` domain/server/signals, `ca4330d`/`b190e78`/`5eca49a` template proposal,
+  `f02fb42` seed + selection (D52), `e1d5549` Equipment screen, and the final-checkpoint
+  commit (filters, mobile actions, E2E, docs).
+
+### Completion status
+
+Implemented and verified locally; CI to be confirmed on the final head; **not merged**.
+Waiting for the owner's final approval (completion protocol steps 6–8 follow).
+
+### Remaining work
+
+- After approval: merge with a merge commit, confirm `main`, write the handoff.
+- M6 (personal equipment) turns on the template preview's personal section and the
+  personal part of `apply_template`.
