@@ -37,6 +37,7 @@ export const tripKeys = {
   participants: (tripId: string) => ["trip", tripId, "participants"] as const,
   invites: (tripId: string) => ["trip", tripId, "invites"] as const,
   tasks: (tripId: string) => ["trip", tripId, "tasks"] as const,
+  equipment: (tripId: string) => ["trip", tripId, "equipment"] as const,
 };
 
 const SIGNED_URL_SECONDS = 10 * 60;
@@ -48,7 +49,9 @@ export async function fetchTripSignal(
 ): Promise<TripSignal | null> {
   const { data, error } = await supabase
     .from("trip_signals")
-    .select("details_version, members_version, tasks_version")
+    .select(
+      "details_version, members_version, tasks_version, equipment_version",
+    )
     .eq("trip_id", tripId)
     .maybeSingle();
   if (error) throw error;
@@ -57,6 +60,7 @@ export async function fetchTripSignal(
         detailsVersion: data.details_version,
         membersVersion: data.members_version,
         tasksVersion: data.tasks_version,
+        equipmentVersion: data.equipment_version,
       }
     : null;
 }

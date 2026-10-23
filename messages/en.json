@@ -158,7 +158,6 @@
     },
     "placeholder": {
       "title": "Coming soon",
-      "equipment": "Shared group equipment and your private checklist will live here.",
       "map": "Saved places and the planned route will live here."
     },
     "notFound": {
@@ -555,6 +554,202 @@
       "assigneeNotParticipant": "That person is no longer part of this trip. Choose someone else.",
       "deletionInProgress": "This trip is being deleted, so tasks can't be changed.",
       "invalid": "Please check the highlighted fields."
+    }
+  },
+  "equipment": {
+    "title": "Group equipment",
+    "summary": "{count, plural, =0 {Shared by everyone on the trip} one {# shared item} other {# shared items}}",
+    "progress": {
+      "label": "{packed} of {required} packed",
+      "allPacked": "All {count} packed",
+      "none": "Nothing to pack yet",
+      "ready": "{count} ready",
+      "notReady": "{count} not ready",
+      "unassigned": "{count} unassigned"
+    },
+    "filters": {
+      "label": "Show",
+      "all": "All",
+      "unassigned": "Unassigned",
+      "not_packed": "Not fully packed"
+    },
+    "quickAdd": {
+      "label": "New item",
+      "placeholder": "Add an item, for example Tent",
+      "quantity": "How many the group needs",
+      "decrease": "Fewer",
+      "increase": "More",
+      "submit": "Add",
+      "adding": "Adding…"
+    },
+    "row": {
+      "required": "Needs {count}",
+      "nobody": "Nobody is bringing it yet",
+      "you": "You",
+      "formerParticipant": "Someone who left the trip"
+    },
+    "sheet": {
+      "description": "Who brings how many, and how ready it is.",
+      "close": "Close",
+      "required": "Needed",
+      "assigned": "Assigned",
+      "remaining": "Left",
+      "bar": "{assigned} of {required} assigned",
+      "bringRest": "I'll bring the rest ({count})",
+      "editDetails": "Edit details",
+      "quickActionsBlocked": "Save or undo your changes to use the quick actions.",
+      "sharesTitle": "Who brings it",
+      "you": "{name} (you)",
+      "shareLabel": "{name}'s share of {item}",
+      "decrease": "Decrease {name}'s share of {item}",
+      "increase": "Increase {name}'s share of {item}",
+      "actions": "More actions for {name}",
+      "assignRest": "Give the remaining {count} to {name}",
+      "move": "Move to someone else…",
+      "remove": "Remove this share",
+      "statusButton": "{name}'s {item}: {status}. Mark as {next}",
+      "statusNext": "Tap for {next}",
+      "changedTo": "Someone just changed this share to {count}.",
+      "resetWarning": "Saving resets <bdi>{name}</bdi>'s <bdi>{item}</bdi> ({count}, {status}) to Not ready.",
+      "discard": "Undo changes",
+      "save": "Save assignments",
+      "saving": "Saving…",
+      "delete": "Delete item",
+      "deletedElsewhere": "Someone deleted this item. Nothing here can be saved any more.",
+      "resetWarningMine": "Saving resets your <bdi>{item}</bdi> ({count}, {status}) to Not ready."
+    },
+    "details": {
+      "description": "Everyone on the trip sees these details.",
+      "name": "Name",
+      "category": "Category",
+      "custom": "Custom category…",
+      "customLabel": "Custom category",
+      "quantity": "How many the group needs",
+      "quantityHint": "At least the {assigned} already assigned. You can change it any time.",
+      "notes": "Notes",
+      "notesHint": "Optional.",
+      "save": "Save",
+      "saving": "Saving…",
+      "cancel": "Back"
+    },
+    "move": {
+      "title": "Move part of <bdi>{name}</bdi>'s <bdi>{item}</bdi>",
+      "description": "The total stays the same.",
+      "to": "Move to",
+      "quantity": "How many",
+      "confirm": "Move",
+      "pending": "Moving…",
+      "cancel": "Cancel"
+    },
+    "removeDialog": {
+      "title": "Remove <bdi>{name}</bdi>'s share?",
+      "body": "Their {count} of <bdi>{item}</bdi> ({status}) become unassigned.",
+      "confirm": "Remove",
+      "pending": "Removing…",
+      "cancel": "Cancel"
+    },
+    "deleteDialog": {
+      "title": "Delete <bdi>{name}</bdi>?",
+      "body": "The item and everyone's shares of it are deleted for the whole group.",
+      "prepared": "Some of it is already marked Ready or Packed.",
+      "confirm": "Delete",
+      "pending": "Deleting…",
+      "cancel": "Cancel"
+    },
+    "templateDialog": {
+      "open": "Start from a template",
+      "title": "Start from a template",
+      "description": "Pick a template to see its shared items. Nothing is assigned, and every quantity can be changed later.",
+      "previewDescription": "Untick anything the group doesn't need. Quantities are suggestions for about four people.",
+      "itemCount": "{count, plural, one {# shared item} other {# shared items}}",
+      "groupTitle": "Group equipment (shared with everyone)",
+      "groupHint": "Everyone on the trip sees these items.",
+      "includeGroup": "Include group equipment ({count} of {total})",
+      "itemMeta": "{category} · needs {count}",
+      "already": "Already on the list",
+      "suggestions": "Items already on the list are skipped.",
+      "apply": "{count, plural, =0 {Add items} one {Add # item} other {Add # items}}",
+      "applying": "Adding…",
+      "back": "All templates",
+      "cancel": "Cancel"
+    },
+    "toast": {
+      "added": "Item added",
+      "saved": "Saved",
+      "deleted": "Item deleted",
+      "assigned": "Assignments saved",
+      "moved": "Moved",
+      "statusReset": "<bdi>{name}</bdi>'s <bdi>{item}</bdi> is Not ready again",
+      "templateApplied": "{added, plural, =0 {No new items} one {# item added} other {# items added}}{skipped, plural, =0 {} one { (# already on the list)} other { (# already on the list)}}",
+      "statusResetMine": "Your <bdi>{item}</bdi> is Not ready again"
+    },
+    "empty": {
+      "title": "No group equipment yet",
+      "body": "Add what the group needs, or start from a template. Nothing is assigned until someone takes it.",
+      "unassignedTitle": "Everything has someone",
+      "unassignedBody": "Every unit of every item is assigned.",
+      "notPackedTitle": "Everything is packed",
+      "notPackedBody": "Every unit of every item is packed."
+    },
+    "categories": {
+      "shelter": "Shelter",
+      "sleeping": "Sleeping",
+      "cooking": "Cooking",
+      "food_water": "Food and water",
+      "clothing": "Clothing",
+      "navigation": "Navigation",
+      "safety_first_aid": "Safety and first aid",
+      "tools": "Tools",
+      "electronics": "Electronics",
+      "documents": "Documents",
+      "toiletries": "Toiletries",
+      "other": "Other",
+      "none": "No category"
+    },
+    "status": {
+      "not_ready": "Not ready",
+      "ready": "Ready",
+      "packed": "Packed"
+    },
+    "state": {
+      "unassigned": "Unassigned",
+      "partial": "{count, plural, one {# unassigned} other {# unassigned}}",
+      "not_ready": "Not ready",
+      "ready": "Ready",
+      "packed": "Packed"
+    },
+    "templates": {
+      "camping": "Camping",
+      "day_hike": "Day hike",
+      "long_hike": "Longer hike",
+      "international_vacation": "International vacation",
+      "beach": "Beach day"
+    },
+    "validation": {
+      "nameRequired": "Enter a name for the item.",
+      "nameTooLong": "Use at most 200 characters.",
+      "customCategoryRequired": "Enter a category name.",
+      "customCategoryTooLong": "Use at most 40 characters.",
+      "categoryInvalid": "Choose a category from the list.",
+      "notesTooLong": "Use at most 2,000 characters.",
+      "quantityInvalid": "Enter a whole number from 1 to 9,999.",
+      "statusInvalid": "Choose Not ready, Ready or Packed.",
+      "changesInvalid": "These assignments can't be saved. Review them and try again."
+    },
+    "errors": {
+      "unexpected": "Something went wrong. Please try again.",
+      "tripNotFound": "This trip isn't available to you anymore.",
+      "itemNotFound": "This item no longer exists. Someone may have deleted it.",
+      "deletionInProgress": "This trip is being deleted, so equipment can't be changed.",
+      "invalid": "Please check the highlighted fields.",
+      "exceedsRemaining": "That's more than the item still needs. Someone may have just taken some.",
+      "allocationChanged": "Someone changed these assignments a moment ago. Review the latest numbers and save again.",
+      "requiredBelowAssigned": "More units are already assigned. Reduce the assignments first.",
+      "quantityChanged": "Someone changed the required quantity a moment ago. Review it and save again.",
+      "insufficientSource": "They don't have that many to move anymore.",
+      "notAParticipant": "That person is no longer part of this trip.",
+      "templateNotFound": "This template isn't available.",
+      "tryAgain": "That didn't go through because of a simultaneous change. Please try again."
     }
   }
 }

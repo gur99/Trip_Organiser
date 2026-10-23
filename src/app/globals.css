@@ -50,6 +50,12 @@
   --color-warning: var(--warning);
   --color-warning-tint: var(--warning-tint);
   --color-destructive-tint: var(--destructive-tint);
+  --color-category-sky: var(--category-sky);
+  --color-category-sky-tint: var(--category-sky-tint);
+  --color-category-violet: var(--category-violet);
+  --color-category-violet-tint: var(--category-violet-tint);
+  --color-category-rose: var(--category-rose);
+  --color-category-rose-tint: var(--category-rose-tint);
   --color-scrim: var(--scrim);
   --shadow-soft:
     0 1px 2px rgb(16 38 61 / 0.04), 0 4px 16px rgb(16 38 61 / 0.06);
@@ -117,6 +123,15 @@
   --warning-tint: oklch(0.969 0.035 87.1);
   --destructive: oklch(0.527 0.189 24.7);
   --destructive-tint: oklch(0.957 0.018 17.5);
+  /* Equipment category hues (design-guidelines §3.2): teal, emerald and amber reuse
+     primary, success and warning; these three complete the six. Strong on tint:
+     sky 5.5:1, violet 5.8:1, rose 5.8:1. Never actions, never status. */
+  --category-sky: oklch(0.49 0.11 245);
+  --category-sky-tint: oklch(0.957 0.02 240);
+  --category-violet: oklch(0.49 0.14 295);
+  --category-violet-tint: oklch(0.957 0.022 295);
+  --category-rose: oklch(0.5 0.16 5);
+  --category-rose-tint: oklch(0.957 0.02 5);
   /* Decorative hairlines only; control outlines use --input (3:1, WCAG 1.4.11). */
   --border: oklch(0.909 0.015 80.7);
   --input: oklch(0.617 0.025 248.2);

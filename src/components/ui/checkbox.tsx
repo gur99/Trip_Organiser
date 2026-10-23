@@ -2,12 +2,12 @@
 
 import * as React from "react";
 import { cn } from "cn";
-import { Check } from "lucide-react";
+import { Check, Minus } from "lucide-react";
 import { Checkbox as CheckboxPrimitive } from "radix-ui";
 
 /**
  * A round checkbox for marking things done (tasks; later packing). The visible
- * circle is 24 px, but the control itself is a 44 px touch target. Its accessible
+ * circle is 24 px (a dash when only some are checked), but the control itself is a 44 px touch target. Its accessible
  * name must say what it checks (aria-label), not just "done". The border uses the
  * input outline (3:1, WCAG 1.4.11); checked is solid teal with a white tick.
  */
@@ -26,10 +26,14 @@ function Checkbox({
     >
       <span
         aria-hidden
-        className="flex size-6 items-center justify-center rounded-full border-2 border-input bg-card transition-colors group-hover/checkbox:border-primary group-data-[state=checked]/checkbox:border-primary group-data-[state=checked]/checkbox:bg-primary"
+        className="flex size-6 items-center justify-center rounded-full border-2 border-input bg-card transition-colors group-hover/checkbox:border-primary group-data-[state=checked]/checkbox:border-primary group-data-[state=checked]/checkbox:bg-primary group-data-[state=indeterminate]/checkbox:border-primary group-data-[state=indeterminate]/checkbox:bg-primary"
       >
         <CheckboxPrimitive.Indicator className="text-primary-foreground">
-          <Check className="size-4" strokeWidth={3} />
+          {props.checked === "indeterminate" ? (
+            <Minus className="size-4" strokeWidth={3} />
+          ) : (
+            <Check className="size-4" strokeWidth={3} />
+          )}
         </CheckboxPrimitive.Indicator>
       </span>
     </CheckboxPrimitive.Root>

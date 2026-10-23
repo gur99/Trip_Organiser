@@ -5,6 +5,8 @@
 -- assignment vs removal, writes vs deletion) are in tests/integration/tasks.test.ts.
 begin;
 create extension if not exists pgtap with schema extensions;
+-- Change signals are deferred to commit (D51); this file checks counters mid-transaction.
+set constraints all immediate;
 
 select plan(99);
 

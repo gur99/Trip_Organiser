@@ -1,6 +1,6 @@
 # Security model
 
-**Status:** implemented through M3 (2026-10-18). Sections describe what is **built and tested**
+**Status:** implemented through M5 (2026-10-23; M4 tasks, M5 group equipment). Sections describe what is **built and tested**
 unless marked _planned_. Every new milestone must keep these guarantees and add tests for its
 own tables (see the rules in [`CLAUDE.md`](../CLAUDE.md)).
 
@@ -145,6 +145,40 @@ enforce anything. [`00_foundation.test.sql`]
   (`tests/integration/tasks.test.ts`) and two-browser E2E (`e2e/tasks.spec.ts`); each
   protection was disabled once to show its test fails.
 
+## Group equipment (M5)
+
+- **Members only, Owner and Editor alike.** Every policy on `group_items` and
+  `group_allocations` uses `private.is_trip_member` (session-aware), so non-members,
+  removed members and revoked sessions read and change nothing; the RPCs answer
+  `item_not_found` / `trip_not_found` alike to non-members. Templates are readable by
+  any signed-in user and writable by nobody.
+- **Quantities only through the locking RPCs (D18).** Clients cannot insert or delete
+  allocations or change their quantity (column grant on `status` only, proven with
+  direct API writes). `set_allocation`, `set_allocations` and `transfer_allocation` are
+  SECURITY DEFINER with `search_path = ''`, check the caller with `current_user_id()`
+  first and validate every input (array size, duplicates, ranges).
+- **Invariants in the database:** Σ assigned ≤ required (RPC check under the item lock,
+  plus a safety-net trigger that holds even for privileged code); the required
+  quantity never drops below the assigned total; composite foreign keys keep every
+  share inside its trip and its participants (removal or leaving deletes their shares
+  in the same transaction).
+- **No lost updates:** stale quantities are refused (`allocation_changed`), a status
+  change is conditional on the share version, the required quantity is
+  compare-and-set (D49), and a Save is all or nothing (D50, proven through the API: a
+  refused entry leaves every share and counter unchanged).
+- **No deadlocks (D51):** one lock order everywhere and change-signal bumps deferred to
+  commit; deterministic reproductions show the old immediate bumps deadlock and the
+  new ones do not; a 200-operation, five-client soak test saw no `40P01`.
+- **No writes during permanent deletion (D47 pattern):** triggers refuse equipment
+  writes once deletion has started, and client updates and deletes match nothing then
+  (`private.trip_accepts_writes`), so they never hold a row `delete_trip` waits for.
+- **Never published (D41):** `equipment_version` on `trip_signals` signals changes;
+  payloads carry counters only (integration test checks names, notes, ids and people
+  are absent).
+- Proven with pgTAP (`07_group_equipment.test.sql`), integration
+  (`tests/integration/group-equipment.test.ts`) and E2E (`e2e/group-equipment.spec.ts`);
+  each protection was disabled once to show its test fails.
+
 ## Sessions and immediate global sign-out
 
 Supabase access tokens are signed JWTs. Revoking a session deletes it (and its
@@ -278,7 +312,7 @@ These are approved designs. They are not built yet.
 | ------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | M3           | Built (see "Membership and invitations").                                                                                                                                                                                                                            |
 | M4           | Built (see "Tasks").                                                                                                                                                                                                                                                 |
-| M5           | Group quantities change only through the locking RPCs. Clients can't insert or delete allocations; they can update `status` only. Composite foreign keys tie every assignee to the same trip's members.                                                              |
+| M5           | Built (see "Group equipment").                                                                                                                                                                                                                                       |
 | M6           | `personal_items`: every policy is `user_id = current_user_id()`. No RPC or view reads it. It is never published to Realtime. Deletion counts never include other users' items.                                                                                       |
 | M7           | The MapTiler key is restricted to the app's origin.                                                                                                                                                                                                                  |
 | M10          | CSP and security headers. CAPTCHA (or client-IP forwarding) for Auth. Account deletion through one `server-only` service-role module. An orphan-file sweep. Per-trip row caps. Sentry with PII scrubbing.                                                            |

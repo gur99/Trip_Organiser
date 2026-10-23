@@ -3,15 +3,14 @@
 **This is the authoritative development status.** Update it at the end of every milestone,
 following the completion protocol in [milestones/README.md](milestones/README.md).
 
-Last updated: 2026-10-21, after M4 was merged (PR #7).
+Last updated: 2026-10-23, at the M5 final checkpoint (PR #8, not merged).
 
 ## 1. Current milestone
 
-**None in progress.** M4 (Tasks) is complete. The next milestones are **M5: Group
-equipment** ([spec](milestones/M05-group-equipment.md)) and **M7: Places and map**
-([spec](milestones/M07-places-map.md)), which may run in parallel. A new session must read
-`CLAUDE.md`, this file and the chosen spec, propose implementation steps and **wait for
-approval**.
+**M5: Group equipment** ([spec and record](milestones/M05-group-equipment.md)) is
+**implemented and verified** on `feature/group-equipment` (draft PR #8; decisions
+D49–D52) and is at the **final checkpoint**, waiting for the owner's approval to merge.
+Until then it is not "completed" and `main` is unchanged. M7 may still run in parallel.
 
 ## 2. Completed milestones
 
@@ -70,52 +69,66 @@ approval**.
   Mine, Overdue / Open / Completed), quick add, details sheet with field-level last write
   wins (D46), optimistic completion, live updates through `tasks_version`, assignees
   limited to participants and unassigned on removal, no writes during trip deletion (D47).
-- **Not built yet:** equipment (M5/M6), maps and route (M7/M8), overview content (M9).
+- **Group equipment (M5, on PR #8, not merged yet):** shared items with a required
+  quantity split among participants, one atomic Save per item (D50), per-share status,
+  honest unit-based progress, filters All / Not fully packed / Unassigned, quick actions,
+  five approved starter templates with per-item selection (D52), live updates through
+  `equipment_version`, locking RPCs with one lock order and deferred change signals (D51).
+- **Not built yet:** personal equipment (M6), maps and route (M7/M8), overview content
+  (M9).
 
 ## 4. Architecture and important modules
 
 See [architecture.md](architecture.md). Key entry points:
 
-| Area                          | Files                                                                                                                                                                                     |
-| ----------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Identity                      | `src/lib/auth/session.ts`: `getCurrentUser` (signature only), `getCurrentProfile`, `requireActiveUser`, `requireOnboardedProfile`, `isSessionRevoked`, `endSessionIfRevoked`              |
-| Session refresh and redirects | `src/proxy.ts`, `src/lib/supabase/proxy.ts`, `src/domain/auth-routes.ts`                                                                                                                  |
-| Language                      | `src/domain/locale.ts`, `src/lib/i18n/*`, `messages/{en,he}.json`                                                                                                                         |
-| Auth                          | `src/features/auth/*`, `src/app/(auth)/*`, `src/app/auth/callback/route.ts`                                                                                                               |
-| Profile                       | `src/features/profile/*`, `src/app/(onboarding)/*`, `src/app/(app)/settings/page.tsx`                                                                                                     |
-| Trips                         | `src/domain/{calendar-date,trip-status}.ts`, `src/features/trips/*` (actions, queries, schemas, errors, cover, delete-trip, components), `src/app/(app)/{page.tsx,trips/*}`               |
-| Design system                 | `src/app/globals.css` (tokens, utilities), `src/components/ui/{card,stat-tile,status-pill,empty-state,icon-square}.tsx`, `src/components/brand/*`, `src/assets/images/` (+ `LICENSES.md`) |
-| Forms and UI                  | `src/components/forms/form-field.tsx` (`FieldShell`, `FormField`, `TextareaField`, `SelectField`), `src/components/ui/*` (incl. `alert-dialog`, `badge`, `sonner`)                        |
-| Supabase clients              | `src/lib/supabase/{client,server,isolated}.ts`; generated `database.types.ts`                                                                                                             |
-| Membership (M3)               | `src/domain/{invite,trip-signals}.ts`, `src/features/membership/*` (actions, invite-cookie, participants, components incl. `trip-live-updates`), `src/app/(auth)/invite/*`                |
-| Tasks (M4)                    | `src/domain/{task-due,field-changes}.ts`, `src/features/tasks/*` (actions, schemas, errors, queries, tasks, hooks, components), `src/app/(app)/trips/[tripId]/tasks/page.tsx`             |
-| Client data (M3)              | `src/lib/query/query-provider.tsx` (TanStack Query), `src/components/ui/{dialog,dropdown-menu}.tsx`                                                                                       |
+| Area                          | Files                                                                                                                                                                                                                         |
+| ----------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Identity                      | `src/lib/auth/session.ts`: `getCurrentUser` (signature only), `getCurrentProfile`, `requireActiveUser`, `requireOnboardedProfile`, `isSessionRevoked`, `endSessionIfRevoked`                                                  |
+| Session refresh and redirects | `src/proxy.ts`, `src/lib/supabase/proxy.ts`, `src/domain/auth-routes.ts`                                                                                                                                                      |
+| Language                      | `src/domain/locale.ts`, `src/lib/i18n/*`, `messages/{en,he}.json`                                                                                                                                                             |
+| Auth                          | `src/features/auth/*`, `src/app/(auth)/*`, `src/app/auth/callback/route.ts`                                                                                                                                                   |
+| Profile                       | `src/features/profile/*`, `src/app/(onboarding)/*`, `src/app/(app)/settings/page.tsx`                                                                                                                                         |
+| Trips                         | `src/domain/{calendar-date,trip-status}.ts`, `src/features/trips/*` (actions, queries, schemas, errors, cover, delete-trip, components), `src/app/(app)/{page.tsx,trips/*}`                                                   |
+| Design system                 | `src/app/globals.css` (tokens, utilities), `src/components/ui/{card,stat-tile,status-pill,empty-state,icon-square}.tsx`, `src/components/brand/*`, `src/assets/images/` (+ `LICENSES.md`)                                     |
+| Forms and UI                  | `src/components/forms/form-field.tsx` (`FieldShell`, `FormField`, `TextareaField`, `SelectField`), `src/components/ui/*` (incl. `alert-dialog`, `badge`, `sonner`)                                                            |
+| Supabase clients              | `src/lib/supabase/{client,server,isolated}.ts`; generated `database.types.ts`                                                                                                                                                 |
+| Membership (M3)               | `src/domain/{invite,trip-signals}.ts`, `src/features/membership/*` (actions, invite-cookie, participants, components incl. `trip-live-updates`), `src/app/(auth)/invite/*`                                                    |
+| Tasks (M4)                    | `src/domain/{task-due,field-changes}.ts`, `src/features/tasks/*` (actions, schemas, errors, queries, tasks, hooks, components), `src/app/(app)/trips/[tripId]/tasks/page.tsx`                                                 |
+| Group equipment (M5)          | `src/domain/{group-progress,allocation-draft,equipment-categories}.ts`, `src/features/group-equipment/*` (actions, schemas, errors, equipment, queries, hooks, components), `src/app/(app)/trips/[tripId]/equipment/page.tsx` |
+| Client data (M3)              | `src/lib/query/query-provider.tsx` (TanStack Query), `src/components/ui/{dialog,dropdown-menu}.tsx`                                                                                                                           |
 
 ## 5. Database migrations (applied, in order)
 
-| Migration                                     | Contents                                                                                                                                                                                                     |
-| --------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `20261012000000_foundation.sql`               | `private` schema; nothing executable or readable by API roles by default                                                                                                                                     |
-| `20261013000000_profiles.sql`                 | `locale` enum, `profiles` + RLS + signup trigger, private `avatars` bucket + policies                                                                                                                        |
-| `20261013010000_session_revocation.sql`       | `private.current_user_id()`, password-change revocation trigger, policies moved to the session-aware check, Realtime private-channel policy                                                                  |
-| `20261013020000_password_change_attempts.sql` | Per-account limiter for current-password verification                                                                                                                                                        |
-| `20261014000000_trips.sql`                    | `trip_role`/`trip_type` enums, `trips`, `trip_members`, `my_trips` view, membership helpers, `guard_row_update` trigger, `create_trip` / `begin_trip_deletion` / `delete_trip`, `trip-covers` bucket + guard |
-| `20261015000000_membership.sql`               | `trip_signals` (published), `trip_invites`, accept-failure limiter, membership RPCs, `trip_participants`, trip-channel and co-participant avatar policies                                                    |
-| `20261020000000_tasks.sql`                    | `task_status`, `tasks` + RLS, grants and index, deletion guard, completion and signal triggers, `trip_signals.tasks_version`                                                                                 |
+| Migration                                             | Contents                                                                                                                                                                                                     |
+| ----------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `20261012000000_foundation.sql`                       | `private` schema; nothing executable or readable by API roles by default                                                                                                                                     |
+| `20261013000000_profiles.sql`                         | `locale` enum, `profiles` + RLS + signup trigger, private `avatars` bucket + policies                                                                                                                        |
+| `20261013010000_session_revocation.sql`               | `private.current_user_id()`, password-change revocation trigger, policies moved to the session-aware check, Realtime private-channel policy                                                                  |
+| `20261013020000_password_change_attempts.sql`         | Per-account limiter for current-password verification                                                                                                                                                        |
+| `20261014000000_trips.sql`                            | `trip_role`/`trip_type` enums, `trips`, `trip_members`, `my_trips` view, membership helpers, `guard_row_update` trigger, `create_trip` / `begin_trip_deletion` / `delete_trip`, `trip-covers` bucket + guard |
+| `20261015000000_membership.sql`                       | `trip_signals` (published), `trip_invites`, accept-failure limiter, membership RPCs, `trip_participants`, trip-channel and co-participant avatar policies                                                    |
+| `20261020000000_tasks.sql`                            | `task_status`, `tasks` + RLS, grants and index, deletion guard, completion and signal triggers, `trip_signals.tasks_version`                                                                                 |
+| `20261022000000_group_equipment.sql` (PR #8)          | `equipment_category` / `allocation_status` / `equipment_kind`, `group_items`, `group_allocations`, templates, RLS, grants, guards, locking RPCs, `equipment_version`, all bump triggers deferred (D51)       |
+| `20261023000000_equipment_template_items.sql` (PR #8) | Approved template contents; `apply_template(…, group_item_ids)` (D52)                                                                                                                                        |
 
-## 6. Test status (CI green on PR head `f28a5e0`; identical counts locally)
+## 6. Test status (M5 branch, PR #8; `main` = M4 counts until the merge)
 
 | Suite                      | Command                    | Count                            |
 | -------------------------- | -------------------------- | -------------------------------- |
-| Static checks + unit       | `npm run check`            | 250 unit tests (17 files)        |
-| Database (pgTAP)           | `npm run db:test`          | 406 tests (7 files)              |
-| Integration                | `npm run test:integration` | 62 (5 files)                     |
-| End-to-end + accessibility | `npm run test:e2e`         | 245 passed; 11 skipped by design |
+| Static checks + unit       | `npm run check`            | 298 unit tests (20 files)        |
+| Database (pgTAP)           | `npm run db:test`          | 573 tests (8 files)              |
+| Integration                | `npm run test:integration` | 85 (6 files)                     |
+| End-to-end + accessibility | `npm run test:e2e`         | 285 passed; 11 skipped by design |
 | Build                      | `npm run build`            | passes                           |
 
 ## 7. Known bugs and limitations
 
 - **No known open bugs.**
+- **Next.js 16.4.0 has a critical production advisory** (`npm audit --omit=dev`: image
+  optimizer RCE with SVGs, Server Actions DoS, `use cache` RCE; fixed in 16.4.2). Found
+  during M5; a separate `fix/` PR into `main` is proposed and needs the owner's approval.
+  Local `next build` runs also stop once with an agent-directed upgrade reminder; a
+  retry builds normally.
 - **Security limitations** (details in [security.md](security.md)):
   - Already-joined Realtime broadcast channels keep receiving for up to 15 minutes after
     revocation.
@@ -133,7 +146,8 @@ See [architecture.md](architecture.md). Key entry points:
     Storage writing object rows through Postgres.
 - **A started trip deletion cannot be cancelled**, only retried (by design, D34).
 - **npm audit:** the 9 "high" `braces` findings in dev-only tools remain (no upstream fix).
-  Production dependencies report 0. Re-check in M10.
+  Production dependencies: 1 critical (Next.js 16.4.0, see above; fixed by 16.4.2).
+  Re-check in M10.
 - **Hebrew copy** needs review by a native speaker (planned for M10).
 - **Text over photos:** axe cannot measure it; the contrast is guaranteed by the scrim
   and frosted-surface math (see `globals.css`).
@@ -156,15 +170,17 @@ See [architecture.md](architecture.md). Key entry points:
 ## 9. Repository and branch state
 
 - Repository: <https://github.com/gur99/Trip_Organiser> (private). The default branch is `main`.
-- `main` = `a68c967` (M4 merge, PR #7) plus this documentation commit. CI was green on
-  all 3 jobs for PR head `f28a5e0` before the merge. M4's intermediate commits `a11b98d`
+- `main` = `99d8c0b` (M4 merge `a68c967`, PR #7, plus documentation commits). M5 work is
+  on `feature/group-equipment` (draft PR #8, not merged). CI was green on all 3 jobs for
+  the M4 PR head `f28a5e0` before that merge. M4's intermediate commits `a11b98d`
   and `41cdf66` do not build on their own (a staged file move landed early); every other
   commit builds, and history was not rewritten (owner decision).
 - `references/` holds the owner's design reference images (including
   `references/trip cards/`, the six AI images approved as assets by D39). It is
   git-ignored on purpose: never commit, bundle or modify those files. Bundled copies
   live in `src/assets/images/` with `LICENSES.md`.
-- `design-review/` (git-ignored) holds the local M2b, M3 and M4 review screenshots.
+- `design-review/` (git-ignored) holds the local M2b, M3, M4 and M5 (`m5-final`) review
+  screenshots.
 - Merged branches kept on GitHub: `feature/authentication`, `docs/milestone-workflow`,
   `feature/trips-core`, `docs/design-guidelines`, `feature/design-refresh`,
   `feature/membership-invitations`, `feature/tasks`. Delete them only with approval.
