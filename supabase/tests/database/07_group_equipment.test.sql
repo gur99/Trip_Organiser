@@ -162,7 +162,7 @@ select ok(not has_function_privilege('anon', 'public.set_allocations(uuid, jsonb
   'anonymous visitors cannot call set_allocations');
 select ok(not has_function_privilege('anon', 'public.transfer_allocation(uuid, uuid, uuid, integer)', 'EXECUTE'),
   'anonymous visitors cannot call transfer_allocation');
-select ok(not has_function_privilege('anon', 'public.apply_template(uuid, uuid, boolean, boolean, uuid[])', 'EXECUTE'),
+select ok(not has_function_privilege('anon', 'public.apply_template(uuid, uuid, boolean, boolean, uuid[], uuid[])', 'EXECUTE'),
   'anonymous visitors cannot call apply_template');
 select ok(not has_function_privilege('authenticated', 'private.apply_allocation_changes(uuid, jsonb)', 'EXECUTE'),
   'clients cannot call the allocation helper directly');
@@ -572,7 +572,7 @@ select results_eq(
 select throws_ok($$ select * from public.apply_template('7a000000-0000-4000-8000-00000000000a',
                      'f0000000-0000-4000-8000-000000000001', true, false,
                      array['f1000000-0000-4000-8000-000000000005']::uuid[]) $$,
-  '22023', 'invalid_selection', 'a personal item cannot be selected in M5');
+  '22023', 'invalid_selection', 'a personal item cannot be selected as a group item');
 select throws_ok($$ select * from public.apply_template('7a000000-0000-4000-8000-00000000000a',
                      'f0000000-0000-4000-8000-000000000001', true, false,
                      array[(select ti.id from public.equipment_template_items ti
@@ -599,9 +599,11 @@ select results_eq(
        'f0000000-0000-4000-8000-000000000001', false, false) $$,
   $$ values (0, 0) $$,
   'excluding the group section adds nothing');
-select throws_ok($$ select * from public.apply_template('7a000000-0000-4000-8000-00000000000a',
-                     'f0000000-0000-4000-8000-000000000001', true, true) $$,
-  '0A000', 'not_supported', 'personal template items are refused until M6');
+select results_eq(
+  $$ select added, skipped from public.apply_template('7a000000-0000-4000-8000-00000000000a',
+       'f0000000-0000-4000-8000-000000000001', true, false, null, null) $$,
+  $$ values (0, 4) $$,
+  'the M6 signature keeps the group counts (personal items: 08_personal_equipment)');
 select throws_ok($$ select * from public.apply_template('7a000000-0000-4000-8000-00000000000a',
                      gen_random_uuid(), true, false) $$,
   'P0002', 'template_not_found', 'an unknown template is refused');
