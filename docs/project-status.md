@@ -3,14 +3,20 @@
 **This is the authoritative development status.** Update it at the end of every milestone,
 following the completion protocol in [milestones/README.md](milestones/README.md).
 
-Last updated: 2026-10-23, at the M5 final checkpoint (PR #8, not merged).
+Last updated: 2026-10-23, after M5 was merged (PR #8).
 
 ## 1. Current milestone
 
-**M5: Group equipment** ([spec and record](milestones/M05-group-equipment.md)) is
-**implemented and verified** on `feature/group-equipment` (draft PR #8; decisions
-D49–D52) and is at the **final checkpoint**, waiting for the owner's approval to merge.
-Until then it is not "completed" and `main` is unchanged. M7 may still run in parallel.
+**None in progress.** M5 (Group equipment) is complete. Next, in this order:
+
+1. **Next.js security patch** (16.4.0 → 16.4.2, critical advisory): a separate PR into
+   `main`; it must not be merged without the owner's approval, and no known-vulnerable
+   version may be deployed publicly.
+2. **M6: Personal equipment** ([spec and M5 handoff](milestones/M06-personal-equipment.md)),
+   in a new session after the patch. A new session must read `CLAUDE.md`, this file and
+   the spec, propose implementation steps and **wait for approval**.
+
+M7 (Places and map) may still run in parallel with M6.
 
 ## 2. Completed milestones
 
@@ -22,6 +28,7 @@ Until then it is not "completed" and `main` is unchanged. M7 may still run in pa
 | M2b | Design Refresh ("Sunlit coast", D38–D40)                                 | PR #5 → merge commit `c55966a`          | [M02b-design-refresh.md](milestones/M02b-design-refresh.md)               |
 | M3  | Membership, invitations, realtime infrastructure (D41–D44)               | PR #6 → merge commit `d95d059`          | [M03-membership-invitations.md](milestones/M03-membership-invitations.md) |
 | M4  | Tasks (D45–D47)                                                          | PR #7 → merge commit `a68c967`          | [M04-tasks.md](milestones/M04-tasks.md)                                   |
+| M5  | Group equipment (D49–D52)                                                | PR #8 → merge commit `092fd3b`          | [M05-group-equipment.md](milestones/M05-group-equipment.md)               |
 
 ## 3. Implemented features
 
@@ -69,7 +76,7 @@ Until then it is not "completed" and `main` is unchanged. M7 may still run in pa
   Mine, Overdue / Open / Completed), quick add, details sheet with field-level last write
   wins (D46), optimistic completion, live updates through `tasks_version`, assignees
   limited to participants and unassigned on removal, no writes during trip deletion (D47).
-- **Group equipment (M5, on PR #8, not merged yet):** shared items with a required
+- **Group equipment (M5):** shared items with a required
   quantity split among participants, one atomic Save per item (D50), per-share status,
   honest unit-based progress, filters All / Not fully packed / Unassigned, quick actions,
   five approved starter templates with per-item selection (D52), live updates through
@@ -99,19 +106,19 @@ See [architecture.md](architecture.md). Key entry points:
 
 ## 5. Database migrations (applied, in order)
 
-| Migration                                             | Contents                                                                                                                                                                                                     |
-| ----------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `20261012000000_foundation.sql`                       | `private` schema; nothing executable or readable by API roles by default                                                                                                                                     |
-| `20261013000000_profiles.sql`                         | `locale` enum, `profiles` + RLS + signup trigger, private `avatars` bucket + policies                                                                                                                        |
-| `20261013010000_session_revocation.sql`               | `private.current_user_id()`, password-change revocation trigger, policies moved to the session-aware check, Realtime private-channel policy                                                                  |
-| `20261013020000_password_change_attempts.sql`         | Per-account limiter for current-password verification                                                                                                                                                        |
-| `20261014000000_trips.sql`                            | `trip_role`/`trip_type` enums, `trips`, `trip_members`, `my_trips` view, membership helpers, `guard_row_update` trigger, `create_trip` / `begin_trip_deletion` / `delete_trip`, `trip-covers` bucket + guard |
-| `20261015000000_membership.sql`                       | `trip_signals` (published), `trip_invites`, accept-failure limiter, membership RPCs, `trip_participants`, trip-channel and co-participant avatar policies                                                    |
-| `20261020000000_tasks.sql`                            | `task_status`, `tasks` + RLS, grants and index, deletion guard, completion and signal triggers, `trip_signals.tasks_version`                                                                                 |
-| `20261022000000_group_equipment.sql` (PR #8)          | `equipment_category` / `allocation_status` / `equipment_kind`, `group_items`, `group_allocations`, templates, RLS, grants, guards, locking RPCs, `equipment_version`, all bump triggers deferred (D51)       |
-| `20261023000000_equipment_template_items.sql` (PR #8) | Approved template contents; `apply_template(…, group_item_ids)` (D52)                                                                                                                                        |
+| Migration                                     | Contents                                                                                                                                                                                                     |
+| --------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `20261012000000_foundation.sql`               | `private` schema; nothing executable or readable by API roles by default                                                                                                                                     |
+| `20261013000000_profiles.sql`                 | `locale` enum, `profiles` + RLS + signup trigger, private `avatars` bucket + policies                                                                                                                        |
+| `20261013010000_session_revocation.sql`       | `private.current_user_id()`, password-change revocation trigger, policies moved to the session-aware check, Realtime private-channel policy                                                                  |
+| `20261013020000_password_change_attempts.sql` | Per-account limiter for current-password verification                                                                                                                                                        |
+| `20261014000000_trips.sql`                    | `trip_role`/`trip_type` enums, `trips`, `trip_members`, `my_trips` view, membership helpers, `guard_row_update` trigger, `create_trip` / `begin_trip_deletion` / `delete_trip`, `trip-covers` bucket + guard |
+| `20261015000000_membership.sql`               | `trip_signals` (published), `trip_invites`, accept-failure limiter, membership RPCs, `trip_participants`, trip-channel and co-participant avatar policies                                                    |
+| `20261020000000_tasks.sql`                    | `task_status`, `tasks` + RLS, grants and index, deletion guard, completion and signal triggers, `trip_signals.tasks_version`                                                                                 |
+| `20261022000000_group_equipment.sql`          | `equipment_category` / `allocation_status` / `equipment_kind`, `group_items`, `group_allocations`, templates, RLS, grants, guards, locking RPCs, `equipment_version`, all bump triggers deferred (D51)       |
+| `20261023000000_equipment_template_items.sql` | Approved template contents; `apply_template(…, group_item_ids)` (D52)                                                                                                                                        |
 
-## 6. Test status (M5 branch, PR #8; `main` = M4 counts until the merge)
+## 6. Test status (CI green on PR head `871ac9b`; identical counts locally)
 
 | Suite                      | Command                    | Count                            |
 | -------------------------- | -------------------------- | -------------------------------- |
@@ -170,9 +177,8 @@ See [architecture.md](architecture.md). Key entry points:
 ## 9. Repository and branch state
 
 - Repository: <https://github.com/gur99/Trip_Organiser> (private). The default branch is `main`.
-- `main` = `99d8c0b` (M4 merge `a68c967`, PR #7, plus documentation commits). M5 work is
-  on `feature/group-equipment` (draft PR #8, not merged). CI was green on all 3 jobs for
-  the M4 PR head `f28a5e0` before that merge. M4's intermediate commits `a11b98d`
+- `main` = `092fd3b` (M5 merge, PR #8) plus this documentation commit. CI was green on
+  all 3 jobs for the PR head `871ac9b` before the merge. M4's intermediate commits `a11b98d`
   and `41cdf66` do not build on their own (a staged file move landed early); every other
   commit builds, and history was not rewritten (owner decision).
 - `references/` holds the owner's design reference images (including
@@ -183,36 +189,44 @@ See [architecture.md](architecture.md). Key entry points:
   screenshots.
 - Merged branches kept on GitHub: `feature/authentication`, `docs/milestone-workflow`,
   `feature/trips-core`, `docs/design-guidelines`, `feature/design-refresh`,
-  `feature/membership-invitations`, `feature/tasks`. Delete them only with approval.
+  `feature/membership-invitations`, `feature/tasks`, `feature/group-equipment`. Delete
+  them only with approval.
 - Local development: Docker plus `npm run db:start`, then `npm run env:local`, then
   `npm run dev`. Full instructions are in `README.md`. In an older shell session Docker may
   need `sg docker -c "…"` (for example `npm run db:types` and `npm run db:test`).
 
 ## 10. Next milestone and dependencies
 
-**M5: Group equipment** and **M7: Places and map** are next; each must not start without
-the owner's approval, in its own session. M6 (personal equipment) follows M5; M8 route
-follows M7; then M9 overview and M10 hardening. See the
-[milestone index](milestones/README.md).
+1. **Next.js security patch** first (see §1 and §7): `next` and `eslint-config-next`
+   16.4.0 → 16.4.2, nothing else; full quality gates; separate PR; owner approval before
+   merging.
+2. **M6: Personal equipment** next, in its own session after the patch; the
+   [handoff from M5](milestones/M06-personal-equipment.md#handoff-from-m5) lists what is
+   already built for it. M7 places and map may run in parallel; M8 route follows M7;
+   then M9 overview and M10 hardening. See the [milestone index](milestones/README.md).
 
 **Backlog (approved, not scheduled):** B1 Task email reminders
-([B1](milestones/B01-task-email-reminders.md), PRD §15.1, D48). It is not part of M5 or any
+([B1](milestones/B01-task-email-reminders.md), PRD §15.1, D48). It is not part of any
 milestone yet and needs explicit scheduling approval; it depends on a production email
 provider (§8).
 
-Inputs from M4 for later milestones:
+Inputs from M4 and M5 for later milestones:
 
-- **Signals:** add an area counter to `trip_signals` (for example `equipment_version`) with
-  `private.bump_trip_signal(<trip id column>, <counter>)`, extend `TripSignal` /
-  `signalChanges` and `TripLiveUpdates`, and add a key next to `tripKeys.tasks`. Never
-  publish data tables (D41); `personal_items` never signals other users at all.
-- **Concurrent edits:** M5 must decide (and record) whether its free-text fields use
-  version checks with a conflict dialog (D44) or field-level last write wins like tasks
-  (D46, `src/domain/field-changes.ts`). Quantities always go through the locking RPCs (D18).
-- **Deletion safety:** child tables of a trip should refuse writes once deletion has
-  started, like `private.guard_task_trip_deletion` (D47).
-- **Reusable UI:** `Checkbox` (packing status), `ConfirmActionDialog` in `components/`,
-  the focus keeper (`features/tasks/use-focus-keeper.ts`), the sheet pattern in
-  `task-sheet.tsx`, and E2E helpers in `e2e/support/tasks.ts`.
-- **M9** reuses `taskDueState` / `groupTasks` for the Overview's open, overdue and
-  due-soon counts.
+- **Signals:** add an area counter to `trip_signals` with a **deferred** constraint
+  trigger calling `private.bump_trip_signal(<trip id column>, <counter>)` (D51), extend
+  `TripSignal` / `signalChanges` / `TripLiveUpdates` and `tripKeys`. Never publish data
+  tables (D41); `personal_items` never signals other users at all.
+- **Lock order (D51):** trip row `FOR KEY SHARE` → parent row → membership rows → child
+  rows → writes; never a child before the trip. Multi-statement functions bump at commit.
+- **Concurrent edits:** free text uses field-level last write wins (D46, D49,
+  `src/domain/field-changes.ts`); numbers that protect an invariant are compare-and-set.
+- **Deletion safety:** child tables of a trip refuse writes once deletion has started
+  (`private.guard_trip_child_deletion()`, generic since M5), and client updates/deletes
+  can add `private.trip_accepts_writes(trip_id)` to their policy.
+- **Reusable UI:** `Checkbox` (with a mixed state), `ProgressBar`, `QuantityStepper`,
+  `IconSquare` category tones, `ConfirmActionDialog`, the focus keeper, sheets with a
+  sticky action row (`STICKY_FOOTER`, `useFocusAboveActions`), filter chips that keep the
+  chosen one in view; E2E helpers in `e2e/support/{tasks,equipment}.ts` (including
+  `equipmentText`, which formats the real message files).
+- **M9** reuses `taskDueState` / `groupTasks` and `groupProgress` / `itemState` for the
+  Overview cards.

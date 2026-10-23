@@ -66,6 +66,51 @@ including the Trip Owner.
 - Sharing personal items.
 - Live cross-device sync of the personal list.
 
+## Handoff from M5
+
+M5 (group equipment, merged as `092fd3b`) built parts of M6's foundation. Verify them in
+the code before planning; this list is a starting point, not a plan. **Prerequisite:**
+the Next.js security patch (16.4.0 → 16.4.2) is reviewed and merged first.
+
+**Already built and reusable**
+
+- **Categories:** the `public.equipment_category` enum (12 keys) and
+  `src/domain/equipment-categories.ts` (`EQUIPMENT_CATEGORIES`, `ItemCategory`,
+  `categoryColumns` / `categoryFromColumns`; a built-in key or a custom label, D19);
+  icons and hues in `features/group-equipment/category-style.ts`; labels in
+  `messages/*.json` → `equipment.categories`.
+- **Templates:** five seeded templates with **51 personal items** (`kind = 'personal'`,
+  D20, D52); `fetchTemplates` already returns them as `personal`. The template dialog
+  hides the personal section in M5; `apply_template(trip, template, include_group,
+include_personal, group_item_ids)` raises `not_supported` when `include_personal` is
+  true. M6 implements the personal part: insert only into the **caller's own**
+  `personal_items` (never anyone else's), most likely with a personal selection
+  parameter mirroring `group_item_ids`, and skip names already on the caller's list.
+- **Group items I'm bringing (Mine tab):** the caller's shares are already in the group
+  list (`tripKeys.equipment`, `group_allocations` filtered by `user_id`); statuses change
+  through `useSetAllocationStatus` (version-checked, optimistic).
+- **Patterns:** deletion guard `private.guard_trip_child_deletion()` and
+  `private.trip_accepts_writes(trip_id)` for policies (D47 pattern); the D51 lock order;
+  `guard_row_update` for `version` / `updated_at`; per-field saves
+  (`src/domain/field-changes.ts`); UI pieces `QuantityStepper`, `ProgressBar`,
+  `Checkbox` (with a mixed state), `IconSquare` category tones, sheets with
+  `STICKY_FOOTER` and `useFocusAboveActions`, filter chips; E2E helpers in
+  `e2e/support/equipment.ts` (`equipmentText` formats the real messages).
+- **Privacy guards already in place:** the pgTAP publication guard
+  (`05_membership.test.sql`) already lists `personal_items`; equipment change signals
+  are deferred constraint triggers. `personal_items` must get **no** signal trigger at
+  all (no counter, no Realtime), per D17/D41 and this spec.
+
+**Left for M6 (from M5)**
+
+- The **leave dialog** (`participants.leave.body`) does not yet say that the leaver's
+  group equipment shares become unassigned (the remove dialog does). It was proposed
+  in the M5 plan and deferred, since M6 owns the leave and remove warnings.
+- Personal preparation status: decide whether personal items reuse the
+  `not_ready` / `ready` / `packed` values (the `allocation_status` enum) or get their own
+  type; PRD §7.1 only says "preparation status".
+- The trip-deletion dialog counts (only the Owner's own personal items, per this spec).
+
 ## After implementation
 
 _Not started._

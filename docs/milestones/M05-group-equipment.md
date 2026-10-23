@@ -1,6 +1,6 @@
 # M5 — Group equipment
 
-**Status:** 🚧 In progress: final checkpoint, waiting for approval (branch `feature/group-equipment`, PR #8)
+**Status:** ✅ Completed (PR #8 → merge commit `092fd3b`, 2026-10-23)
 **Depends on:** M4
 
 ## Before implementation
@@ -101,8 +101,8 @@ among participants, and readiness is never misleading.
 
 ## After implementation
 
-**State at the final checkpoint (2026-10-23):** built and verified on
-`feature/group-equipment` (PR #8), **not merged**; waiting for the owner's final approval.
+**Completed 2026-10-23:** PR #8 merged into `main` as `092fd3b` after the owner's final
+approval, with all three CI jobs green on the PR head `871ac9b`.
 
 ### What was implemented
 
@@ -213,19 +213,23 @@ the focus hook and with a resize-only version of it.
 
 ### Git commits and pull requests
 
-- Branch `feature/group-equipment`, draft PR #8 (not merged).
+- Branch `feature/group-equipment` (kept on GitHub), PR #8 → merge commit `092fd3b` on
+  `main` (2026-10-23).
 - Commits: `10bdea9` database, `ec484d6` E2E toast-fade fix, `717008a` D49–D51,
   `a99f87d` domain/server/signals, `ca4330d`/`b190e78`/`5eca49a` template proposal,
-  `f02fb42` seed + selection (D52), `e1d5549` Equipment screen, and the final-checkpoint
-  commit (filters, mobile actions, E2E, docs).
+  `f02fb42` seed + selection (D52), `e1d5549` Equipment screen, `871ac9b` filters,
+  mobile actions, E2E suite and the record.
+- CI: all three jobs green on the PR head `871ac9b` (run 39915000733: lint/types/unit/
+  build; pgTAP 573; integration 85 and E2E 285 passed, 11 skipped, no retries).
 
 ### Completion status
 
-Implemented and verified locally; CI to be confirmed on the final head; **not merged**.
-Waiting for the owner's final approval (completion protocol steps 6–8 follow).
+✅ Completed: merged with a merge commit after the owner's final approval; local and CI
+results identical.
 
 ### Remaining work
 
-- After approval: merge with a merge commit, confirm `main`, write the handoff.
-- M6 (personal equipment) turns on the template preview's personal section and the
-  personal part of `apply_template`.
+- **Next.js security patch (high priority, before any public deployment):** 16.4.0 →
+  16.4.2 in a separate PR (owner approval required to merge).
+- **M6 (personal equipment)** starts in a new session after the security patch; see the
+  handoff in [M06-personal-equipment.md](M06-personal-equipment.md#handoff-from-m5).
