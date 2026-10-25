@@ -212,6 +212,26 @@ enforce anything. [`00_foundation.test.sql`]
   protection was disabled once to show its test fails. The E2E privacy sweep of
   screens and network payloads follows with the UI.
 
+## Trip existence and deletion state (M6 review, D55)
+
+- Callers outside a trip (non-members and revoked sessions) cannot tell a trip whose
+  deletion has started from an ordinary trip or a made-up id: every insert, RPC and
+  read answers them identically (`trip_not_found`, `item_not_found`, `not
+authenticated` or the usual RLS error, depending on the path, but never different
+  per trip). Before D55, an INSERT into `tasks`, `group_items` or `personal_items`
+  raised `trip_deletion_in_progress` for a deleting trip, because the BEFORE-trigger
+  guard ran ahead of RLS, and it locked the trip row for the outsider.
+- The guards now skip outsiders' inserts (no lookup, no lock) and leave the refusal to
+  RLS; participants and privileged code still get `trip_deletion_in_progress`.
+- Already uniform and unchanged: `begin_trip_deletion` / `delete_trip` and the
+  membership RPCs check membership before locking; `accept_invite` answers `invalid`
+  for a deleting trip; allocation RPCs answer `item_not_found`; cover uploads are
+  checked by the Storage API's RLS pre-check (owner-only) before any guard runs.
+- Proven by `09_deletion_state_privacy.test.sql` (14 paths × outsider and revoked
+  session, comparing the answers for the three kinds of trip) and integration tests in
+  `trip-deletion.test.ts` (real tokens; an outsider's insert no longer waits on a
+  deletion in progress). Both fail with the old guards restored.
+
 ## Sessions and immediate global sign-out
 
 Supabase access tokens are signed JWTs. Revoking a session deletes it (and its
