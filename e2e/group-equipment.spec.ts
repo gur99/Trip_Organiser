@@ -524,14 +524,17 @@ for (const locale of ["en", "he"] as const) {
       await input.fill("2");
       await expect(input).toBeInViewport({ ratio: 1 });
       await expect(save).toBeInViewport({ ratio: 1 });
-      const inputBox = (await input.boundingBox())!;
-      const footerBox = (await sheet(page)
-        .locator('[data-slot="dialog-footer"]')
-        .boundingBox())!;
-      // The focused field sits above the action bar, never under it.
-      expect(inputBox.y + inputBox.height).toBeLessThanOrEqual(
-        footerBox.y + 0.5,
-      );
+      // The focused field sits above the action bar, never under it. The focus
+      // keeper scrolls one animation frame after the resize, so wait for it rather
+      // than reading the boxes once.
+      const footer = sheet(page).locator('[data-slot="dialog-footer"]');
+      await expect
+        .poll(async () => {
+          const inputBox = (await input.boundingBox())!;
+          const footerBox = (await footer.boundingBox())!;
+          return inputBox.y + inputBox.height - (footerBox.y + 0.5);
+        })
+        .toBeLessThanOrEqual(0);
       expect(await horizontalOverflow(page)).toBeLessThanOrEqual(0);
       const sheetOverflow = await sheet(page).evaluate(
         (element) => element.scrollWidth - element.clientWidth,
