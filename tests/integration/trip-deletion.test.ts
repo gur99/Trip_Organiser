@@ -260,3 +260,78 @@ describe("deletion and concurrent cover uploads", () => {
     }
   });
 });
+
+describe("outsiders learn nothing about a trip's deletion", () => {
+  /** The error a direct API insert returns, as the caller sees it. */
+  async function insertError(
+    account: Account,
+    table: "tasks" | "group_items" | "personal_items",
+    tripId: string,
+  ) {
+    const row =
+      table === "tasks"
+        ? { trip_id: tripId, title: "Probe" }
+        : { trip_id: tripId, name: "Probe" };
+    const { error } = await account.client.from(table).insert(row as never);
+    return error && { code: error.code, message: error.message };
+  }
+
+  it("a deleting trip, an ordinary trip and a made-up id answer the same", async () => {
+    const outsider = await createAccount("delete-outsider");
+    const revoked = await createAccount("delete-revoked");
+    const deleting = await createTrip(owner, "Going Away");
+    const ordinary = await createTrip(owner, "Staying");
+    await addEditor(deleting, revoked);
+    await addEditor(deleting, editor);
+    await sql`delete from auth.sessions where id = ${revoked.sessionId}`;
+    const begun = await owner.client.rpc("begin_trip_deletion", {
+      p_trip_id: deleting,
+      p_confirm_name: "Going Away",
+    });
+    expect(begun.error).toBeNull();
+
+    for (const account of [outsider, revoked]) {
+      for (const table of ["tasks", "group_items", "personal_items"] as const) {
+        const answers = await Promise.all(
+          [deleting, ordinary, randomUUID()].map((tripId) =>
+            insertError(account, table, tripId),
+          ),
+        );
+        expect(answers[0]?.code).toBe("42501");
+        expect(answers[1]).toEqual(answers[0]);
+        expect(answers[2]).toEqual(answers[0]);
+        expect(answers[0]?.message).not.toContain("deletion");
+      }
+    }
+
+    // A participant with a live session is still told why.
+    expect(await insertError(editor, "tasks", deleting)).toEqual({
+      code: "55000",
+      message: "trip_deletion_in_progress",
+    });
+  });
+
+  // (A failed statement releases its locks at once, so "no lock" is shown by not
+  // waiting: the old guard waited here for FOR KEY SHARE until the timeout.)
+  it("an outsider's insert does not wait on a deletion in progress", async () => {
+    const outsider = await createAccount("delete-wait-outsider");
+    const tripId = await createTrip(owner, "Held");
+
+    // begin_trip_deletion holds the trip row FOR UPDATE until it commits.
+    const deletion = await sessionAs(owner);
+    await deletion.connection`select public.begin_trip_deletion(${tripId}, 'Held')`;
+
+    const probe = await sessionAs(outsider);
+    await probe.connection`set local lock_timeout = '2s'`;
+    const refused = await probe.connection`
+      insert into public.personal_items (trip_id, name) values (${tripId}, 'Probe')`.then(
+      () => null,
+      (error: Error & { code?: string }) => error.code,
+    );
+    expect(refused).toBe("42501");
+    await probe.connection`rollback`;
+    probe.connection.release();
+    await deletion.connection`rollback`;
+    deletion.connection.release();
+  });
+});
