@@ -751,5 +751,15 @@
       "templateNotFound": "This template isn't available.",
       "tryAgain": "That didn't go through because of a simultaneous change. Please try again."
     }
+  },
+  "personalEquipment": {
+    "errors": {
+      "unexpected": "Something went wrong. Please try again.",
+      "tripNotFound": "This trip isn't available to you anymore.",
+      "itemNotFound": "This item no longer exists. It may have been deleted on another of your devices.",
+      "deletionInProgress": "This trip is being deleted, so your checklist can't be changed.",
+      "invalid": "Please check the highlighted fields.",
+      "tryAgain": "That didn't go through. Please try again."
+    }
   }
 }

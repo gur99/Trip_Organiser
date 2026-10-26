@@ -180,12 +180,31 @@ describe("transferSchema", () => {
   });
 });
 
-describe("templateSelectionSchema (D52)", () => {
-  it("takes at least one distinct template item id", () => {
-    expect(templateSelectionSchema.safeParse([a, b]).success).toBe(true);
-    expect(templateSelectionSchema.safeParse([]).success).toBe(false);
-    expect(templateSelectionSchema.safeParse([a, a]).success).toBe(false);
-    expect(templateSelectionSchema.safeParse(["x"]).success).toBe(false);
+describe("templateSelectionSchema (D52, D54)", () => {
+  const valid = (group: string[], personal: string[]) =>
+    templateSelectionSchema.safeParse({ group, personal }).success;
+
+  it("takes distinct template item ids, at least one in total", () => {
+    expect(valid([a, b], [])).toBe(true);
+    expect(valid([], [a])).toBe(true);
+    expect(valid([a], [b])).toBe(true);
+    expect(valid([], [])).toBe(false);
+    expect(valid([a, a], [])).toBe(false);
+    expect(valid([], [b, b])).toBe(false);
+    expect(valid(["x"], [])).toBe(false);
+  });
+
+  it("refuses more than 200 ids per part and unknown keys", () => {
+    const many = Array.from(
+      { length: 201 },
+      (_, n) => `7a000000-0000-4000-8000-${String(n).padStart(12, "0")}`,
+    );
+    expect(valid(many, [])).toBe(false);
+    expect(valid(many.slice(0, 200), many.slice(0, 200))).toBe(true);
+    expect(
+      templateSelectionSchema.safeParse({ group: [a], personal: [], all: true })
+        .success,
+    ).toBe(false);
   });
 });
 

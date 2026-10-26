@@ -46,8 +46,16 @@ export type EquipmentDoneResult = { ok: true } | EquipmentFailure;
 /** statusReset: participants whose Ready/Packed share grew and is Not ready again. */
 export type AllocationResult =
   { ok: true; statusReset: string[] } | EquipmentFailure;
+/** added / skipped: the shared list; personalAdded / personalSkipped: the caller's own. */
 export type TemplateResult =
-  { ok: true; added: number; skipped: number } | EquipmentFailure;
+  | {
+      ok: true;
+      added: number;
+      skipped: number;
+      personalAdded: number;
+      personalSkipped: number;
+    }
+  | EquipmentFailure;
 
 type ItemUpdate = Database["public"]["Tables"]["group_items"]["Update"];
 
@@ -323,31 +331,44 @@ export async function transferAllocation(
 }
 
 /**
- * Adds the group items the user kept in the preview (D52) to the shared list,
- * skipping names it already has. Quantities are editable suggestions and nobody is
- * assigned. Personal items arrive with M6 (D20) and are never requested here.
+ * Adds the template items the user kept in the preview (D52, D54): group items to
+ * the shared list and personal items to the caller's own list only (D20), skipping
+ * names each list already has (the personal check compares only the caller's own
+ * list). Quantities are editable suggestions and nobody is assigned.
  */
 export async function applyTemplate(
   tripId: string,
   templateId: string,
   groupItemIds: string[],
+  personalItemIds: string[] = [],
 ): Promise<TemplateResult> {
   await requireActiveUser();
   if (!isUuid(tripId)) return { ok: false, errorKey: "tripNotFound" };
   if (!templateIdSchema.safeParse(templateId).success) {
     return { ok: false, errorKey: "templateNotFound" };
   }
-  const selection = templateSelectionSchema.safeParse(groupItemIds);
+  const selection = templateSelectionSchema.safeParse({
+    group: groupItemIds,
+    personal: personalItemIds,
+  });
   if (!selection.success) return { ok: false, errorKey: "invalid" };
+  const { group, personal } = selection.data;
   const supabase = await createClient();
   const { data, error } = await supabase.rpc("apply_template", {
     p_trip_id: tripId,
     p_template_id: templateId,
-    p_include_group: true,
-    p_include_personal: false,
-    p_group_item_ids: selection.data,
+    p_include_group: group.length > 0,
+    p_include_personal: personal.length > 0,
+    p_group_item_ids: group,
+    p_personal_item_ids: personal,
   });
   if (error) return writeFailure(error);
   const [counts] = data;
-  return { ok: true, added: counts.added, skipped: counts.skipped };
+  return {
+    ok: true,
+    added: counts.added,
+    skipped: counts.skipped,
+    personalAdded: counts.personal_added,
+    personalSkipped: counts.personal_skipped,
+  };
 }

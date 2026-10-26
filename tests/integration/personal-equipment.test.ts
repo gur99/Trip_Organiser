@@ -10,6 +10,12 @@ import { randomUUID } from "node:crypto";
 import type { RealtimeChannel } from "@supabase/supabase-js";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
+import { personalWriteError } from "@/features/personal-equipment/errors";
+import {
+  countPersonalItems,
+  fetchPersonalItems,
+} from "@/features/personal-equipment/personal-equipment";
+
 import {
   type Account,
   addEditor,
@@ -439,5 +445,82 @@ describe("realtime", () => {
     expect({ ...after, details_version: before.details_version }).toEqual(
       before,
     );
+  });
+});
+
+describe("data layer (Phase 2)", () => {
+  it("fetchers return only the caller's own list, whoever's id they are given", async () => {
+    const tripId = await sharedTrip("Fetchers");
+    const passport = marker("Passport");
+    await addPersonal(editor, tripId, passport);
+    await addPersonal(owner, tripId, "Owner's map");
+
+    const own = await fetchPersonalItems(editor.client, tripId, editor.id);
+    expect(own.map((item) => item.name)).toEqual([passport]);
+    expect(own[0]).toMatchObject({ quantity: 1, status: "not_ready" });
+    expect(own[0]).not.toHaveProperty("userId");
+    expect(await countPersonalItems(editor.client, tripId, editor.id)).toBe(1);
+
+    // The Trip Owner asking for the Editor's list by id gets nothing.
+    expect(await fetchPersonalItems(owner.client, tripId, editor.id)).toEqual(
+      [],
+    );
+    expect(await countPersonalItems(owner.client, tripId, editor.id)).toBe(0);
+    expect(await countPersonalItems(owner.client, tripId, owner.id)).toBe(1);
+    expect(
+      JSON.stringify(await fetchPersonalItems(owner.client, tripId, owner.id)),
+    ).not.toContain(passport);
+  });
+
+  it("real database refusals map to message keys and fields", async () => {
+    const tripId = await sharedTrip("Mapped Errors");
+    const insert = (account: Account, row: Record<string, unknown>) =>
+      account.client
+        .from("personal_items")
+        .insert({ trip_id: tripId, name: "Item", ...row } as never);
+
+    const quantity = await insert(editor, { quantity: 0 });
+    expect(personalWriteError(quantity.error!)).toEqual({
+      errorKey: "invalid",
+      fieldErrors: { quantity: "quantityInvalid" },
+    });
+    const both = await insert(editor, {
+      category: "tools",
+      custom_category: "Mine",
+    });
+    expect(personalWriteError(both.error!)).toEqual({
+      errorKey: "invalid",
+      fieldErrors: { category: "categoryInvalid" },
+    });
+    const notes = await insert(editor, { notes: "x".repeat(2001) });
+    expect(personalWriteError(notes.error!)).toEqual({
+      errorKey: "invalid",
+      fieldErrors: { notes: "notesTooLong" },
+    });
+
+    const outsider = await createAccount("personal-mapped-outsider");
+    const refused = await outsider.client
+      .from("personal_items")
+      .insert({ trip_id: tripId, name: "Intruder" });
+    expect(personalWriteError(refused.error!)).toEqual({
+      errorKey: "tripNotFound",
+    });
+
+    const begun = await owner.client.rpc("begin_trip_deletion", {
+      p_trip_id: tripId,
+      p_confirm_name: "Mapped Errors",
+    });
+    expect(begun.error).toBeNull();
+    const late = await insert(editor, {});
+    expect(personalWriteError(late.error!)).toEqual({
+      errorKey: "deletionInProgress",
+    });
+    // An outsider still cannot tell (D55).
+    const stillRefused = await outsider.client
+      .from("personal_items")
+      .insert({ trip_id: tripId, name: "Intruder" });
+    expect(personalWriteError(stillRefused.error!)).toEqual({
+      errorKey: "tripNotFound",
+    });
   });
 });
