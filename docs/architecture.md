@@ -75,8 +75,13 @@ docs/                   this documentation set
 ```
 
 Feature modules for later milestones follow the same shape. M5 added
-`features/group-equipment`; M6 will add `features/personal-equipment`, a separate module
-with separate (private) query keys.
+`features/group-equipment`; M6 adds `features/personal-equipment` [server layer built,
+UI planned]: `personal-equipment.ts` (fetchers, `personalKeys` under `['me', 'trip', id,
+'personal-equipment']`), `schemas.ts` (reusing the group field rules), `errors.ts`
+(`personalEquipment.errors`), `actions.ts` (create, update incl. status, delete; each
+write also filters on the caller's id) and `queries.ts`; progress and the status cycle
+are in `src/domain/personal-progress.ts` (D53). `applyTemplate` (group module) takes
+group and personal selections (D54).
 
 ## 4. Authentication and request flow [built]
 
