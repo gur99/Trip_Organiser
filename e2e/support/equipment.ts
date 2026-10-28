@@ -124,3 +124,14 @@ export async function itemNames(tripId: string) {
   if (error) throw error;
   return data.map((row) => row.name).sort();
 }
+
+/** One user's personal items in a trip, by name (read directly, bypassing RLS). */
+export async function personalNames(tripId: string, userId: string) {
+  const { data, error } = await admin()
+    .from("personal_items")
+    .select("name")
+    .eq("trip_id", tripId)
+    .eq("user_id", userId);
+  if (error) throw error;
+  return data.map((row) => row.name).sort();
+}

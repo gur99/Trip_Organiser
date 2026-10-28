@@ -34,12 +34,21 @@ export function DeleteTripDialog({
   tripId,
   tripName,
   otherParticipants,
+  groupItems,
+  ownPersonalItems,
   triggerLabel,
 }: {
   tripId: string;
   tripName: string;
   /** Participants other than the Owner. Never includes anyone's private items. */
   otherParticipants: number;
+  /** The trip's shared group items. */
+  groupItems: number;
+  /**
+   * The Owner's own checklist size. Other participants' private lists are deleted
+   * too and are mentioned, but never counted (D16, D54).
+   */
+  ownPersonalItems: number;
   triggerLabel: string;
 }) {
   const t = useTranslations("trip.delete");
@@ -119,7 +128,8 @@ export function DeleteTripDialog({
             <p className="font-semibold">{t("lostTitle")}</p>
             <ul className="mt-1 list-disc ps-5">
               <li>{t("lostDetails")}</li>
-              <li>{t("lostShared")}</li>
+              <li>{t("lostShared", { groupItems })}</li>
+              <li>{t("lostMyChecklist", { count: ownPersonalItems })}</li>
               <li>{t("lostChecklists")}</li>
             </ul>
             <p className="mt-2 font-semibold">

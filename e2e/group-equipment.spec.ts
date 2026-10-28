@@ -8,6 +8,7 @@ import {
   equipmentText,
   getShares,
   itemNames,
+  personalNames,
   seedItems,
   setShareElsewhere,
 } from "./support/equipment";
@@ -361,7 +362,7 @@ for (const locale of ["en", "he"] as const) {
       await expect(page.locator("[data-item-open]")).toHaveCount(2);
     });
 
-    test("templates: deselect items, skip ones already listed; names stay English; personal items stay hidden", async ({
+    test("templates: deselect items, skip ones already listed; names stay English; the personal part starts off from the Group tab", async ({
       page,
     }) => {
       const { owner, tripId } = await sharedTrip(locale, "eq-t");
@@ -380,11 +381,26 @@ for (const locale of ["en", "he"] as const) {
           name: t("templateDialog.groupTitle"),
         }),
       ).toBeVisible();
-      // Personal items (M6) are never shown in M5.
-      await expect(sheet(page).getByText("Sleeping bag")).toHaveCount(0);
+      // The personal part is shown apart and starts off from the Group tab (D54).
+      const personalPart = sheet(page).getByTestId("template-personal");
+      await expect(
+        personalPart.getByRole("heading", {
+          name: t("templateDialog.personalTitle"),
+        }),
+      ).toBeVisible();
+      await expect(
+        personalPart.getByRole("checkbox").first(),
+      ).not.toBeChecked();
+      await expect(
+        personalPart
+          .getByTestId("template-item")
+          .filter({ has: page.getByText("Sleeping bag", { exact: true }) })
+          .getByRole("checkbox"),
+      ).not.toBeChecked();
 
       const templateRow = (name: string) =>
         sheet(page)
+          .getByTestId("template-group")
           .getByTestId("template-item")
           .filter({
             has: page.getByText(name, { exact: true }),
@@ -409,6 +425,7 @@ for (const locale of ["en", "he"] as const) {
       expect(stored).toContain("Trash bag roll");
       expect(stored).not.toContain("Tarp");
       expect(stored).not.toContain("Sleeping bag");
+      expect(await personalNames(tripId, owner.id)).toEqual([]);
       expect(stored.filter((name) => name.toLowerCase() === "tent")).toEqual([
         "tent",
       ]);
