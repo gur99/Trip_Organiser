@@ -11,10 +11,12 @@ Last updated: 2026-10-23, after M5 (PR #8) and the Next.js 16.4.2 security patch
 ([spec and M5 handoff](milestones/M06-personal-equipment.md)). The plan was approved on
 2026-10-23 (owner answers Q1–Q4 are recorded in the spec). Phase 1 (database, RLS,
 privacy tests) passed Checkpoint 1 (2026-10-25) together with the D55 fix (outsiders
-cannot tell whether a trip is being deleted). Phase 2 (server: domain, schemas,
-actions, queries, template action) is at Checkpoint 2, awaiting the owner's review;
-Phases 3–4 (UI, E2E, visual review, docs) have not started. Draft PR #10. Baseline:
-CI green on `main` = `5dc1eca`.
+cannot tell whether a trip is being deleted); Phase 2 (server layer) passed
+Checkpoint 2 (2026-10-28). Phase 3 (UI: Group | Mine tabs, the private checklist, item
+sheet, "Group items I'm bringing", the two-part template dialog, leave and deletion
+dialog counts) is at Checkpoint 3, awaiting the owner's visual review; Phase 4 (the
+personal E2E suite with the network privacy sweep, final docs) has not started. Draft
+PR #10. Baseline: CI green on `main` = `5dc1eca`.
 
 M7 (Places and map) may still run in parallel with M6.
 

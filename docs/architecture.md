@@ -75,8 +75,12 @@ docs/                   this documentation set
 ```
 
 Feature modules for later milestones follow the same shape. M5 added
-`features/group-equipment`; M6 adds `features/personal-equipment` [server layer built,
-UI planned]: `personal-equipment.ts` (fetchers, `personalKeys` under `['me', 'trip', id,
+`features/group-equipment`; M6 adds `features/personal-equipment` [server layer and UI
+built; components in `components/` (Mine tab view, rows, quick add, item sheet,
+"Group items I'm bringing") and the client hooks in `use-personal-mutations.ts`,
+refetched on focus with `staleTime: 0`, never Realtime]. The Equipment page's tabs are
+`group-equipment/components/equipment-tabs.tsx` (`?tab=mine`, D54), and the category
+grouping is shared (`category-sections.tsx`). Modules: `personal-equipment.ts` (fetchers, `personalKeys` under `['me', 'trip', id,
 'personal-equipment']`), `schemas.ts` (reusing the group field rules), `errors.ts`
 (`personalEquipment.errors`), `actions.ts` (create, update incl. status, delete; each
 write also filters on the caller's id) and `queries.ts`; progress and the status cycle
