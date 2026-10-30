@@ -3,7 +3,7 @@
 **This is the authoritative development status.** Update it at the end of every milestone,
 following the completion protocol in [milestones/README.md](milestones/README.md).
 
-Last updated: 2026-10-23, after M5 (PR #8) and the Next.js 16.4.2 security patch (PR #9) were merged.
+Last updated: 2026-10-30, M6 implementation finished (Phase 4), awaiting the owner's final approval to merge PR #10.
 
 ## 1. Current milestone
 
@@ -12,11 +12,12 @@ Last updated: 2026-10-23, after M5 (PR #8) and the Next.js 16.4.2 security patch
 2026-10-23 (owner answers Q1–Q4 are recorded in the spec). Phase 1 (database, RLS,
 privacy tests) passed Checkpoint 1 (2026-10-25) together with the D55 fix (outsiders
 cannot tell whether a trip is being deleted); Phase 2 (server layer) passed
-Checkpoint 2 (2026-10-28). Phase 3 (UI: Group | Mine tabs, the private checklist, item
+Checkpoint 2 (2026-10-28); Phase 3 (UI: Group | Mine tabs, the private checklist, item
 sheet, "Group items I'm bringing", the two-part template dialog, leave and deletion
-dialog counts) is at Checkpoint 3, awaiting the owner's visual review; Phase 4 (the
-personal E2E suite with the network privacy sweep, final docs) has not started. Draft
-PR #10. Baseline: CI green on `main` = `5dc1eca`.
+dialog counts) passed Checkpoint 3 (2026-10-30). Phase 4 (the personal E2E suite with
+the network privacy sweep, final docs and the
+[M6 record](milestones/M06-personal-equipment.md#after-implementation)) is done.
+**Draft PR #10 is not merged: it waits for the owner's explicit final approval.**
 
 M7 (Places and map) may still run in parallel with M6.
 
@@ -83,8 +84,15 @@ M7 (Places and map) may still run in parallel with M6.
   honest unit-based progress, filters All / Not fully packed / Unassigned, quick actions,
   five approved starter templates with per-item selection (D52), live updates through
   `equipment_version`, locking RPCs with one lock order and deferred change signals (D51).
-- **Not built yet:** personal equipment (M6), maps and route (M7/M8), overview content
-  (M9).
+- **Personal equipment (M6, on PR #10, not merged yet):** a private checklist per
+  trip in the Equipment section's **Mine** tab (Group stays the default, D54), visible
+  and editable only by its owner, enforced by RLS (not even the Trip Owner can read
+  it). Quick add, status cycle (Not ready / Ready / Packed, D53), an item sheet,
+  item-based progress, "Group items I'm bringing" kept apart, personal templates
+  for the caller only, no Realtime (refetch on focus), counts in the leave and
+  deletion dialogs limited to the user's own list. Outsiders cannot tell whether a
+  trip is being deleted (D55).
+- **Not built yet:** maps and route (M7/M8), overview content (M9).
 
 ## 4. Architecture and important modules
 
@@ -104,6 +112,7 @@ See [architecture.md](architecture.md). Key entry points:
 | Membership (M3)               | `src/domain/{invite,trip-signals}.ts`, `src/features/membership/*` (actions, invite-cookie, participants, components incl. `trip-live-updates`), `src/app/(auth)/invite/*`                                                    |
 | Tasks (M4)                    | `src/domain/{task-due,field-changes}.ts`, `src/features/tasks/*` (actions, schemas, errors, queries, tasks, hooks, components), `src/app/(app)/trips/[tripId]/tasks/page.tsx`                                                 |
 | Group equipment (M5)          | `src/domain/{group-progress,allocation-draft,equipment-categories}.ts`, `src/features/group-equipment/*` (actions, schemas, errors, equipment, queries, hooks, components), `src/app/(app)/trips/[tripId]/equipment/page.tsx` |
+| Personal equipment (M6)       | `src/domain/{personal-progress,equipment-tabs}.ts`, `src/features/personal-equipment/*` (actions, schemas, errors, fetchers, queries, hooks, components), `group-equipment/components/equipment-tabs.tsx`                     |
 | Client data (M3)              | `src/lib/query/query-provider.tsx` (TanStack Query), `src/components/ui/{dialog,dropdown-menu}.tsx`                                                                                                                           |
 
 ## 5. Database migrations (applied, in order)
@@ -119,15 +128,17 @@ See [architecture.md](architecture.md). Key entry points:
 | `20261020000000_tasks.sql`                    | `task_status`, `tasks` + RLS, grants and index, deletion guard, completion and signal triggers, `trip_signals.tasks_version`                                                                                 |
 | `20261022000000_group_equipment.sql`          | `equipment_category` / `allocation_status` / `equipment_kind`, `group_items`, `group_allocations`, templates, RLS, grants, guards, locking RPCs, `equipment_version`, all bump triggers deferred (D51)       |
 | `20261023000000_equipment_template_items.sql` | Approved template contents; `apply_template(…, group_item_ids)` (D52)                                                                                                                                        |
+| `20261024000000_personal_equipment.sql`       | `personal_items` (owner-only RLS, column grants, row and deletion guards, cascade from `trip_members`, never published, no signal); `apply_template(…, personal_item_ids)` for the caller only (D53, D54)    |
+| `20261025000000_deletion_state_privacy.sql`   | `private.is_client_outside_trip`; deletion guards skip outsiders' inserts so RLS answers them (D55)                                                                                                          |
 
-## 6. Test status (CI green on PR head `871ac9b`; identical counts locally)
+## 6. Test status (M6 branch, local; CI is reported on PR #10)
 
 | Suite                      | Command                    | Count                            |
 | -------------------------- | -------------------------- | -------------------------------- |
-| Static checks + unit       | `npm run check`            | 298 unit tests (20 files)        |
-| Database (pgTAP)           | `npm run db:test`          | 573 tests (8 files)              |
-| Integration                | `npm run test:integration` | 85 (6 files)                     |
-| End-to-end + accessibility | `npm run test:e2e`         | 285 passed; 11 skipped by design |
+| Static checks + unit       | `npm run check`            | 316 unit tests (22 files)        |
+| Database (pgTAP)           | `npm run db:test`          | 709 tests (10 files)             |
+| Integration                | `npm run test:integration` | 97 (7 files)                     |
+| End-to-end + accessibility | `npm run test:e2e`         | 305 passed; 11 skipped by design |
 | Build                      | `npm run build`            | passes                           |
 
 ## 7. Known bugs and limitations
@@ -180,16 +191,17 @@ See [architecture.md](architecture.md). Key entry points:
 - Repository: <https://github.com/gur99/Trip_Organiser> (private). The default branch is `main`.
 - `main` = `b33739f` (Next.js 16.4.2 security patch, PR #9, on top of the M5 merge
   `092fd3b`, PR #8, and its documentation commit `84e6754`) plus this documentation
-  commit. CI was green on all 3 jobs for both PR heads (`871ac9b`, `2a1d7a6`) and for
-  `84e6754` before the patch merge. M4's intermediate commits `a11b98d`
+  commit `5dc1eca`. CI was green on all 3 jobs for both PR heads (`871ac9b`, `2a1d7a6`) and for
+  `84e6754` before the patch merge. `feature/personal-equipment` (M6, PR #10) branches
+  from `5dc1eca` and is not merged. M4's intermediate commits `a11b98d`
   and `41cdf66` do not build on their own (a staged file move landed early); every other
   commit builds, and history was not rewritten (owner decision).
 - `references/` holds the owner's design reference images (including
   `references/trip cards/`, the six AI images approved as assets by D39). It is
   git-ignored on purpose: never commit, bundle or modify those files. Bundled copies
   live in `src/assets/images/` with `LICENSES.md`.
-- `design-review/` (git-ignored) holds the local M2b, M3, M4 and M5 (`m5-final`) review
-  screenshots.
+- `design-review/` (git-ignored) holds the local M2b, M3, M4, M5 (`m5-final`) and M6
+  (`m6-checkpoint-3`) review screenshots.
 - Merged branches kept on GitHub: `feature/authentication`, `docs/milestone-workflow`,
   `feature/trips-core`, `docs/design-guidelines`, `feature/design-refresh`,
   `feature/membership-invitations`, `feature/tasks`, `feature/group-equipment`,
@@ -202,10 +214,13 @@ See [architecture.md](architecture.md). Key entry points:
 
 1. **Next.js security patch:** done (PR #9 → `b33739f`; `next` and `eslint-config-next`
    16.4.2).
-2. **M6: Personal equipment** next, in its own session; the
-   [handoff from M5](milestones/M06-personal-equipment.md#handoff-from-m5) lists what is
-   already built for it. M7 places and map may run in parallel; M8 route follows M7;
-   then M9 overview and M10 hardening. See the [milestone index](milestones/README.md).
+2. **M6: Personal equipment:** implementation finished on `feature/personal-equipment`
+   (PR #10); merge only after the owner's explicit final approval and green CI, then
+   mark it ✅ here and in the milestone index.
+3. **M7: Places and map** next, in its own session and only with approval; M8 route
+   follows M7; then M9 overview (including the private "My checklist" card, which
+   reuses `personalProgress`) and M10 hardening. See the
+   [milestone index](milestones/README.md).
 
 **Backlog (approved, not scheduled):** B1 Task email reminders
 ([B1](milestones/B01-task-email-reminders.md), PRD §15.1, D48). It is not part of any

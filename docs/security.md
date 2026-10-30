@@ -179,7 +179,7 @@ enforce anything. [`00_foundation.test.sql`]
   (`tests/integration/group-equipment.test.ts`) and E2E (`e2e/group-equipment.spec.ts`);
   each protection was disabled once to show its test fails.
 
-## Personal equipment (M6) [database built; UI planned]
+## Personal equipment (M6)
 
 - **Owner of the row only (D16).** Every policy on `personal_items` is
   `user_id = (select private.current_user_id())`, so the Trip Owner, other Editors,
@@ -206,11 +206,30 @@ enforce anything. [`00_foundation.test.sql`]
   test with the Trip Owner and the item's owner both listening).
 - **No writes during permanent deletion (D47 pattern):** the shared guard refuses
   writes once deletion has started, and updates and deletes match nothing then.
-- Proven with pgTAP (`08_personal_equipment.test.sql`) and integration
-  (`tests/integration/personal-equipment.test.ts`): REST, RPC and Realtime with real
-  tokens, including a sweep of every trip table the Trip Owner can read. Each
-  protection was disabled once to show its test fails. The E2E privacy sweep of
-  screens and network payloads follows with the UI.
+- **The app adds no path around RLS.** Every fetch and write in
+  `features/personal-equipment` also filters on the caller's id (a unit test checks
+  each update and delete); server pages read only the caller's own list and own count;
+  the private cache key (`['me', …]`) is removed when membership ends; errors map to
+  translation keys (`personalEquipment.errors`), never to raw database text. Nothing
+  logs item contents.
+- **Counts never cover anyone else (D54).** The trip-deletion dialog shows the group
+  item count and the Owner's own checklist count, and mentions other participants'
+  checklists without a number; the leave dialog shows the leaver's own count; the
+  remove dialog shows no count and loads no checklist.
+- Proven with pgTAP (`08_personal_equipment.test.sql`), integration
+  (`tests/integration/personal-equipment.test.ts`: REST, RPC and Realtime with real
+  tokens, including a sweep of every trip table the Trip Owner can read) and E2E
+  (`e2e/personal-equipment.spec.ts`, en/he × phone/desktop): an Editor adds an item with
+  a unique marker through the UI, edits its note and status, and the Trip Owner then
+  browses every trip screen (dashboard, overview, both equipment tabs, tasks, map,
+  participants, settings, the deletion and remove dialogs) while the Editor keeps
+  editing. The marker is in no page, no request or response body (HTML, RSC payloads,
+  Server Action results, REST) and no Realtime frame, and every checklist request the
+  Owner's browser makes asks for the Owner's own rows. The sweep checks that it sees the
+  Owner's own item and live frames, so it cannot pass by recording nothing. Each
+  protection was disabled once to show its test fails; with only the app's filter
+  removed, RLS alone still kept the marker out (the URL check caught the change), and
+  with RLS also opened the sweep failed on the first screen.
 
 ## Trip existence and deletion state (M6 review, D55)
 
@@ -366,7 +385,7 @@ These are approved designs. They are not built yet.
 | M3           | Built (see "Membership and invitations").                                                                                                                                                                                                                            |
 | M4           | Built (see "Tasks").                                                                                                                                                                                                                                                 |
 | M5           | Built (see "Group equipment").                                                                                                                                                                                                                                       |
-| M6           | Database built (see "Personal equipment"). Planned with the UI: deletion and leave dialogs count only the current user's own items; the E2E screen and network-payload sweep.                                                                                        |
+| M6           | Built (see "Personal equipment").                                                                                                                                                                                                                                    |
 | M7           | The MapTiler key is restricted to the app's origin.                                                                                                                                                                                                                  |
 | M10          | CSP and security headers. CAPTCHA (or client-IP forwarding) for Auth. Account deletion through one `server-only` service-role module. An orphan-file sweep. Per-trip row caps. Sentry with PII scrubbing.                                                            |
 | B1 (backlog) | Task email reminders (not scheduled, D48): recipients resolved from active membership at delivery time; one email per recipient (no shared address lists); elevated access confined to one server-only module or private function; no task data in logs or Realtime. |

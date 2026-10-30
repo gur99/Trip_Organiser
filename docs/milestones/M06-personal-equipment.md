@@ -1,6 +1,6 @@
 # M6 — Personal equipment
 
-**Status:** 🚧 In progress (plan approved 2026-10-23; Phase 1 at Checkpoint 1)
+**Status:** 🚧 In progress (plan approved 2026-10-23; all four phases done, awaiting the owner's final approval to merge PR #10)
 **Depends on:** M5 (templates, categories)
 
 ## Before implementation
@@ -134,4 +134,161 @@ include_personal, group_item_ids)` raises `not_supported` when `include_personal
 
 ## After implementation
 
-_Not started._
+**Implementation finished 2026-10-30** on `feature/personal-equipment` (draft PR #10).
+Not merged: the owner's explicit final approval is required. The milestone is
+"completed" only once the PR is merged with every CI job green.
+
+### What was implemented
+
+- **Database** (`20261024000000_personal_equipment.sql`): `public.personal_items`
+  (trip_id, user_id defaulting to the caller, name, built-in category or custom label,
+  quantity 1–9999, status `not_ready`/`ready`/`packed`, notes, version). Four RLS
+  policies, all `user_id = (select private.current_user_id())`; insert also needs
+  membership, update and delete also need `trip_accepts_writes`. Column grants without
+  `user_id`/`trip_id`; `guard_row_update` keeps id, trip_id, user_id and created_at
+  immutable; FK (trip_id, user_id) → trip_members ON DELETE CASCADE; the shared deletion
+  guard. No publication and no change-signal trigger. `apply_template` gained
+  `p_personal_item_ids` and returns `personal_added` / `personal_skipped`: personal items
+  go to the caller only, compared with the caller's own list only.
+- **Deletion-state privacy (D55, `20261025000000_deletion_state_privacy.sql`):** found
+  during the Checkpoint 1 review. Outsiders' inserts into `tasks`, `group_items` and
+  `personal_items` skip the deletion guard, so RLS gives its usual error: a deleting trip,
+  an ordinary trip and a made-up id answer alike, and an outsider no longer locks the trip row.
+- **Domain:** `personal-progress.ts` (status cycle, item-based progress, D53) and
+  `equipment-tabs.ts` (a pure module, so the server page and the client tabs share it).
+- **Server:** `features/personal-equipment` actions (create, update incl. status, delete;
+  `requireActiveUser`, zero rows mean the item is gone or the session ended), schemas
+  reusing the group field rules, error mapping to `personalEquipment.errors`, fetchers and
+  queries that always filter on the caller; `applyTemplate` takes group and personal
+  selections; own counts for the leave and deletion dialogs.
+- **UI:**
+  - Equipment tabs **Group | Mine**: Group is the default, the choice is kept as
+    `?tab=mine`, the arrow keys are mirrored in RTL, and only the active panel renders.
+  - The Mine tab: a privacy note, its own progress line and bar, quick add, rows by
+    category with the status pill first (tap to move it on, optimistic), and an empty state
+    with a template button.
+  - The item sheet: name, status, category or custom label, quantity, notes and delete
+    with confirmation. It warns when the item was deleted on another device and merges
+    newer saves into untouched fields.
+  - **Group items I'm bringing**, separate, with its own count and status buttons.
+  - The two-part template dialog: the tab's own section starts on (D54), with per-item
+    selection in both parts.
+  - The leave dialog (shares become unassigned, plus the user's own count) and the deletion
+    dialog (group count, own count, and others' checklists without a number).
+  - The private cache is dropped on `membership_ended`. English and Hebrew.
+
+### Important architectural decisions
+
+- **D53** statuses reused, item-based progress, field-level last write wins, no signal
+  trigger; **D54** tabs, template defaults, `apply_template` signature and dialog
+  counts; **D55** no deletion-state disclosure to outsiders.
+
+### Deviations from the spec
+
+- **Deletion-state privacy (D55):** not in the original scope. It was added at the
+  owner's request at Checkpoint 1.
+- **Errors:** personal errors have their own namespace (`personalEquipment.errors`)
+  instead of reusing `equipment.errors`, so the messages can say "your checklist".
+- **Shared component:** the Sonner toast close button grew from 20 to 24 px, the WCAG 2.2
+  target size, because axe flagged it in the new flows.
+- **Group filter:** the Group tab's filter is restored from the URL when the tab remounts.
+- **Overview card:** the private "My checklist" card on the Overview stays in M9 (PRD §10).
+
+### Files and modules changed
+
+- **Database:** the two migrations above; `08_personal_equipment.test.sql` (100) and
+  `09_deletion_state_privacy.test.sql` (36); `07_group_equipment.test.sql` updated for the
+  new `apply_template` signature.
+- **Domain:** `src/domain/{personal-progress,equipment-tabs}.ts` (+ tests).
+- **Feature:** `src/features/personal-equipment/` (personal-equipment, schemas, errors,
+  actions, queries, use-personal-mutations, components: personal-view,
+  personal-item-row, personal-quick-add, personal-item-sheet, bringing-section).
+- **Group equipment:** schemas (shared field rules, two-part selection), actions
+  (`applyTemplate`), `countGroupItems` / `getGroupItemCount`, and components
+  `equipment-tabs`, `category-sections` (extracted), `equipment-view`, `template-dialog`
+  (rewritten).
+- **Routes and other modules:**
+  - Pages: equipment, participants and settings.
+  - Membership: `participants-view`, `trip-live-updates`.
+  - Trips: `delete-trip-dialog`.
+  - `components/ui/sonner.tsx`.
+  - Messages: `personalEquipment`, `equipment.tabs` / `templateDialog` / `toast`,
+    `participants.leave`, `trip.delete`.
+- **Tests:**
+  - Integration: `tests/integration/personal-equipment.test.ts`, plus additions to
+    `trip-deletion` and `group-equipment`.
+  - E2E: `e2e/personal-equipment.spec.ts`, `e2e/support/equipment.ts` (`appText`,
+    `seedPersonalItems`, `personalRows`, `personalNames`), plus updates to
+    `group-equipment` and `design-trips`.
+- **Docs:** decisions D53–D55, PRD §6/§7, architecture, security, this record, project
+  status.
+
+### Tests executed and results
+
+| Suite                      | Result                                                                                                                                                                                                   |
+| -------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `npm run check`            | lint, types, format, i18n parity, logical CSS; **316** unit tests (22 files; 18 new: progress, schemas, error mapping, the static user_id-filter check, message coverage)                                |
+| `npm run db:test`          | **709** pgTAP (136 new: the privacy matrix, structural guards, no-WHERE update/delete, templates, cascades, deletion, and the D55 answer comparisons)                                                    |
+| `npm run test:integration` | **97** (12 new: REST privacy, a payload sweep of every table the Owner can read, outsiders and revoked sessions, cascades, deletion, concurrent templates, Realtime silence, error mapping, D55 answers) |
+| `npm run test:e2e`         | **305 passed** (20 new in `e2e/personal-equipment.spec.ts`, en/he × phone/desktop), 11 skipped by design, 0 failed                                                                                       |
+| `npm run build`            | passes                                                                                                                                                                                                   |
+
+**What the E2E spec covers** (`e2e/personal-equipment.spec.ts`, 5 tests × en/he ×
+phone/desktop):
+
+- **The privacy sweep:** see security.md, "Personal equipment".
+- **The checklist journey:**
+  - Group is the default tab; the arrow keys follow the reading direction and the URL
+    keeps `?tab=mine` across a reload.
+  - Quick add keeps focus. Cycling a status saves it; the sheet edits status and notes,
+    and focus returns to the row. Delete asks first.
+  - Group items I'm bringing keep their own count and stay out of the progress.
+- **A template from the empty Mine tab:** group starts off, and 11 items go to the
+  caller only, untranslated.
+- **Leaving:** the warning shows the shares and the own count; both are gone afterwards
+  and the Owner's list is untouched.
+- **Removing:** the dialog shows no count and no contents, the Owner's browser makes no
+  checklist request, and the cascade deletes the list.
+- **Accessibility:** axe on every state, in both languages.
+
+Teeth:
+
+- **Database:** every protection was disabled once and its pgTAP or integration test
+  failed (policies, grants, the insert policy's membership check, the row guard, the
+  deletion guard, `trip_accepts_writes`, `apply_template`'s caller scoping, the
+  publication and signal guards). Restoring the old guards made every D55 test fail.
+- **E2E:** removing the app's user_id filter failed the sweep's request check. RLS
+  still kept the data out on its own. Adding an allow-all SELECT policy as well made the
+  sweep fail on the first screen that loads checklists.
+
+### Known issues
+
+- No live cross-device sync of the personal list (by design, D17): another device
+  catches up on focus or after a change.
+- No per-trip item cap before M10 (as for tasks and group items).
+- Hebrew copy still needs a native-speaker review (M10).
+
+### Git commits and pull requests
+
+- Branch `feature/personal-equipment`, draft PR #10 (not merged).
+- Commits:
+  - Phase 1: `1d9f3ef` database and `ed60350` docs.
+  - D55: `5df6f42` (fix) and `d71b6f5` (docs).
+  - `7f0af81` the E2E focus-keeper wait.
+  - Phase 2: `29538bb` server layer and `7e7ed82` docs.
+  - Phase 3: `7fccc86` UI and `1e6576d` docs.
+  - Phase 4: the personal E2E suite and this record.
+- CI: all three jobs green on every checkpoint head (`1e6576d` most recently); Phase 4's
+  head is reported in the final checkpoint.
+
+### Completion status
+
+🚧 Implementation finished and verified locally. Awaiting the owner's final approval;
+then the PR is merged with a merge commit after CI passes on its head.
+
+### Remaining work
+
+- Merge PR #10 after approval. After the merge, update the status and the milestone index
+  to ✅ and write the handoff.
+- **M7 (Places and map)** may start afterwards in its own session, with its approval. The
+  B1 backlog stays unscheduled.

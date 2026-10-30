@@ -1,6 +1,6 @@
 # Trip Organizer — Product Requirements (approved)
 
-**Status:** current source of truth for product behavior. Last updated in M5 (2026-10-23).
+**Status:** current source of truth for product behavior. Last updated in M6 (2026-10-30).
 **Origin:** based on the original brief v1.2 ([archive/PRD-v1.2-original.md](archive/PRD-v1.2-original.md)),
 plus every decision approved since. Where the two differ, **this document wins**.
 Decision IDs (D#) refer to [decisions.md](decisions.md).
@@ -114,15 +114,16 @@ privacy enforced by the backend.
   - Recipients must sign in first, and always join as Editor.
   - No trip details are shown before joining.
   - Every failure gets one generic error.
-- **Leaving:** a participant who leaves is warned that their **personal checklist for the
-  trip will be permanently deleted**.
+- **Leaving:** a participant who leaves is warned that the group equipment they were
+  bringing becomes unassigned and that their **personal checklist for the trip (with its
+  item count) will be permanently deleted** (D54).
 - **Removing a participant (Owner):** the dialog warns that the participant's private
   checklist will be deleted too, without showing any of its content or counts.
 - **What removal and leaving do:** access is revoked at once. The person's group equipment
   assignments are deleted, so those quantities become unassigned. Their tasks become
   unassigned, and their personal items for that trip are deleted.
 
-## 7. Equipment — group implemented in M5; personal planned (M6)
+## 7. Equipment — group implemented in M5, personal in M6
 
 Two distinct kinds (D16), managed in clearly separated areas.
 
@@ -130,10 +131,17 @@ Two distinct kinds (D16), managed in clearly separated areas.
 
 - Belongs to one user within one trip.
 - **Only that user can see or change it.** The Trip Owner cannot see it either.
-- Never appears in shared queries, realtime events, shared summaries or deletion counts.
-  This is enforced by the database.
-- Fields: name, category, quantity, preparation status, notes.
-- Managed in **My Equipment**. Personal progress is visible only to its owner.
+- Never appears in shared queries, realtime events or shared summaries, and never in
+  anyone else's counts: the trip-deletion dialog shows only the current user's own count
+  (D54). This is enforced by the database.
+- Fields: name, category, quantity, preparation status (Not ready / Ready / Packed, D53),
+  notes.
+- Managed in the **Mine** tab of the Equipment section (Group is the default tab,
+  `?tab=mine`, D54). Personal progress counts packed items, is visible only to its owner
+  and never includes the group items they are bringing, which the same tab shows
+  separately with their own count.
+- The list refreshes when the window regains focus and after every change; it has no
+  live cross-device sync (D17).
 
 ### 7.2 Group equipment (collaborative)
 
@@ -175,6 +183,9 @@ Two distinct kinds (D16), managed in clearly separated areas.
   - A preview always separates "Group equipment (shared with everyone)" from "Your personal
     checklist (only you)", with an include toggle for each.
   - Personal items are only ever added to the list of the person applying the template.
+  - The section of the tab the preview was opened from starts switched on and the other
+    off (D54). Personal items can be deselected one by one too, and names already on the
+    caller's own checklist are skipped.
   - Quantities are fixed defaults for about four people, editable afterwards; applying
     assigns nobody. Every group item can be deselected in the preview, and names the list
     already has are skipped (case-insensitive).
