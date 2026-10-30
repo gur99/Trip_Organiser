@@ -135,3 +135,74 @@ export async function personalNames(tripId: string, userId: string) {
   if (error) throw error;
   return data.map((row) => row.name).sort();
 }
+
+/**
+ * Any other namespace of the app's messages, formatted the same way (loosely typed:
+ * a wrong key shows up as a failed assertion on the raw key).
+ */
+export function appText(locale: "en" | "he", namespace: string) {
+  const t = createTranslator({
+    locale,
+    messages: locale === "en" ? en : he,
+    namespace: namespace as never,
+  }) as unknown as {
+    (key: string, values?: Record<string, string | number>): string;
+    markup(key: string, values: Record<string, unknown>): string;
+  };
+  const plain = (chunks: string) => chunks;
+  return Object.assign(
+    (key: string, values?: Record<string, string | number>) => t(key, values),
+    {
+      markup: (key: string, values: Record<string, string | number> = {}) =>
+        t.markup(key, { ...values, bdi: plain }),
+    },
+  );
+}
+
+export interface SeedPersonalItem {
+  name: string;
+  quantity?: number;
+  status?: Status;
+  notes?: string | null;
+}
+
+/** Seeds one user's private checklist straight into the database. */
+export async function seedPersonalItems(
+  tripId: string,
+  userId: string,
+  items: SeedPersonalItem[],
+) {
+  const { error } = await admin()
+    .from("personal_items")
+    .insert(
+      items.map((item) => ({
+        trip_id: tripId,
+        user_id: userId,
+        name: item.name,
+        quantity: item.quantity ?? 1,
+        status: item.status ?? "not_ready",
+        notes: item.notes ?? null,
+      })),
+    );
+  if (error) throw error;
+}
+
+/** One user's personal items as stored, by name (read directly, bypassing RLS). */
+export async function personalRows(tripId: string, userId: string) {
+  const { data, error } = await admin()
+    .from("personal_items")
+    .select("name, quantity, status, notes")
+    .eq("trip_id", tripId)
+    .eq("user_id", userId);
+  if (error) throw error;
+  return Object.fromEntries(
+    data.map((row) => [
+      row.name,
+      {
+        quantity: row.quantity,
+        status: row.status as Status,
+        notes: row.notes,
+      },
+    ]),
+  );
+}
