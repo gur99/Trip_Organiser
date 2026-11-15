@@ -980,7 +980,6 @@ describe("soak", () => {
       "required_below_assigned",
       "trip_not_found",
     ]);
-    const seen = new Map<string, number>();
     const ops: number[] = [0, 0, 0, 0, 0, 0, 0, 0];
     const unexpected: string[] = [];
     // mulberry32: a small seeded generator, so a failing mix can be replayed.
@@ -991,14 +990,28 @@ describe("soak", () => {
       t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
       return (((t ^ (t >>> 14)) >>> 0) % 2 ** 32) % n;
     };
+    // Each client's steps (item, person, kind) are drawn before anything runs, so the
+    // mix is the same on every run. Only the interleaving varies, and with it the
+    // values drawn inside a step and which writes are refused.
+    const perClient = 40;
+    const plans = clients.map(() =>
+      Array.from({ length: perClient }, () => ({
+        item: random(items.length),
+        target: random(clients.length),
+        kind: random(8),
+      })),
+    );
 
-    async function operation(actor: Account) {
-      const itemId = items[random(items.length)];
-      const target = clients[random(clients.length)];
+    async function operation(
+      actor: Account,
+      step: { item: number; target: number; kind: number },
+    ) {
+      const itemId = items[step.item];
+      const target = clients[step.target];
       const current = await shares(itemId);
       const mine = current.find((s) => s.user_id === target.id);
       let error: { code?: string; message: string } | null = null;
-      const kind = random(8);
+      const kind = step.kind;
       ops[kind]++;
       switch (kind) {
         case 0:
@@ -1101,7 +1114,6 @@ describe("soak", () => {
       }
       if (error) {
         const key = error.message;
-        seen.set(key, (seen.get(key) ?? 0) + 1);
         if (
           !expected.has(key) &&
           !(error.code === "23503" && key.includes("tasks_assignee"))
@@ -1111,23 +1123,17 @@ describe("soak", () => {
       }
     }
 
-    const perClient = 40;
     await Promise.all(
-      clients.map(async (actor) => {
-        for (let n = 0; n < perClient; n++) await operation(actor);
+      clients.map(async (actor, n) => {
+        for (const step of plans[n]) await operation(actor, step);
       }),
     );
 
+    // Every refusal was an expected one. Which refusals occur depends on timing, so the
+    // soak does not require any; the named tests above provoke each one on purpose.
     expect(unexpected).toEqual([]);
-    // The mix was real: every kind of operation ran, and contention produced refusals.
+    // The mix was real: every kind of operation ran (fixed by the plan).
     expect(ops.every((count) => count > 0)).toBe(true);
-    for (const refusal of [
-      "exceeds_remaining",
-      "allocation_changed",
-      "required_below_assigned",
-    ]) {
-      expect(seen.get(refusal) ?? 0).toBeGreaterThan(0);
-    }
     const totals = await sql<
       { id: string; required: number; assigned: number }[]
     >`
