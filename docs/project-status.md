@@ -3,23 +3,17 @@
 **This is the authoritative development status.** Update it at the end of every milestone,
 following the completion protocol in [milestones/README.md](milestones/README.md).
 
-Last updated: 2026-10-30, M6 implementation finished (Phase 4), awaiting the owner's final approval to merge PR #10.
+Last updated: 2026-11-15, after M6 (PR #10) was merged.
 
 ## 1. Current milestone
 
-**M6: Personal equipment — 🚧 in progress** on `feature/personal-equipment`
-([spec and M5 handoff](milestones/M06-personal-equipment.md)). The plan was approved on
-2026-10-23 (owner answers Q1–Q4 are recorded in the spec). Phase 1 (database, RLS,
-privacy tests) passed Checkpoint 1 (2026-10-25) together with the D55 fix (outsiders
-cannot tell whether a trip is being deleted); Phase 2 (server layer) passed
-Checkpoint 2 (2026-10-28); Phase 3 (UI: Group | Mine tabs, the private checklist, item
-sheet, "Group items I'm bringing", the two-part template dialog, leave and deletion
-dialog counts) passed Checkpoint 3 (2026-10-30). Phase 4 (the personal E2E suite with
-the network privacy sweep, final docs and the
-[M6 record](milestones/M06-personal-equipment.md#after-implementation)) is done.
-**Draft PR #10 is not merged: it waits for the owner's explicit final approval.**
+**None in progress.** M6 (Personal equipment) was completed on 2026-11-15: PR #10 merged
+as `868da23` after the owner's final approval, with CI green on the PR head `4d6e518`
+([record](milestones/M06-personal-equipment.md#after-implementation)).
 
-M7 (Places and map) may still run in parallel with M6.
+**Next: M7 (Places and map)**, in a new session, only after its plan is approved
+([spec](milestones/M07-places-map.md)). Do not start it, or the B1 backlog, without that
+approval.
 
 ## 2. Completed milestones
 
@@ -32,6 +26,7 @@ M7 (Places and map) may still run in parallel with M6.
 | M3  | Membership, invitations, realtime infrastructure (D41–D44)               | PR #6 → merge commit `d95d059`          | [M03-membership-invitations.md](milestones/M03-membership-invitations.md) |
 | M4  | Tasks (D45–D47)                                                          | PR #7 → merge commit `a68c967`          | [M04-tasks.md](milestones/M04-tasks.md)                                   |
 | M5  | Group equipment (D49–D52)                                                | PR #8 → merge commit `092fd3b`          | [M05-group-equipment.md](milestones/M05-group-equipment.md)               |
+| M6  | Personal equipment (D53–D55)                                             | PR #10 → merge commit `868da23`         | [M06-personal-equipment.md](milestones/M06-personal-equipment.md)         |
 
 ## 3. Implemented features
 
@@ -84,7 +79,7 @@ M7 (Places and map) may still run in parallel with M6.
   honest unit-based progress, filters All / Not fully packed / Unassigned, quick actions,
   five approved starter templates with per-item selection (D52), live updates through
   `equipment_version`, locking RPCs with one lock order and deferred change signals (D51).
-- **Personal equipment (M6, on PR #10, not merged yet):** a private checklist per
+- **Personal equipment (M6, D53–D55):** a private checklist per
   trip in the Equipment section's **Mine** tab (Group stays the default, D54), visible
   and editable only by its owner, enforced by RLS (not even the Trip Owner can read
   it). Quick add, status cycle (Not ready / Ready / Packed, D53), an item sheet,
@@ -131,7 +126,7 @@ See [architecture.md](architecture.md). Key entry points:
 | `20261024000000_personal_equipment.sql`       | `personal_items` (owner-only RLS, column grants, row and deletion guards, cascade from `trip_members`, never published, no signal); `apply_template(…, personal_item_ids)` for the caller only (D53, D54)    |
 | `20261025000000_deletion_state_privacy.sql`   | `private.is_client_outside_trip`; deletion guards skip outsiders' inserts so RLS answers them (D55)                                                                                                          |
 
-## 6. Test status (M6 branch, local; CI is reported on PR #10)
+## 6. Test status (CI green on PR head `4d6e518`; identical counts locally)
 
 | Suite                      | Command                    | Count                            |
 | -------------------------- | -------------------------- | -------------------------------- |
@@ -189,11 +184,10 @@ See [architecture.md](architecture.md). Key entry points:
 ## 9. Repository and branch state
 
 - Repository: <https://github.com/gur99/Trip_Organiser> (private). The default branch is `main`.
-- `main` = `b33739f` (Next.js 16.4.2 security patch, PR #9, on top of the M5 merge
-  `092fd3b`, PR #8, and its documentation commit `84e6754`) plus this documentation
-  commit `5dc1eca`. CI was green on all 3 jobs for both PR heads (`871ac9b`, `2a1d7a6`) and for
-  `84e6754` before the patch merge. `feature/personal-equipment` (M6, PR #10) branches
-  from `5dc1eca` and is not merged. M4's intermediate commits `a11b98d`
+- `main` = `868da23` (the M6 merge, PR #10, on top of `5dc1eca`: the Next.js 16.4.2
+  patch merge `b33739f`, PR #9, and the M5 merge `092fd3b`, PR #8) plus this
+  documentation commit. CI was green on all 3 jobs for the M6 PR head `4d6e518`, and
+  earlier for `871ac9b`, `2a1d7a6` and `5dc1eca`. M4's intermediate commits `a11b98d`
   and `41cdf66` do not build on their own (a staged file move landed early); every other
   commit builds, and history was not rewritten (owner decision).
 - `references/` holds the owner's design reference images (including
@@ -205,7 +199,8 @@ See [architecture.md](architecture.md). Key entry points:
 - Merged branches kept on GitHub: `feature/authentication`, `docs/milestone-workflow`,
   `feature/trips-core`, `docs/design-guidelines`, `feature/design-refresh`,
   `feature/membership-invitations`, `feature/tasks`, `feature/group-equipment`,
-  `fix/next-security-patch`. Delete them only with approval.
+  `fix/next-security-patch`, `feature/personal-equipment`. Delete them only with
+  approval.
 - Local development: Docker plus `npm run db:start`, then `npm run env:local`, then
   `npm run dev`. Full instructions are in `README.md`. In an older shell session Docker may
   need `sg docker -c "…"` (for example `npm run db:types` and `npm run db:test`).
@@ -214,9 +209,7 @@ See [architecture.md](architecture.md). Key entry points:
 
 1. **Next.js security patch:** done (PR #9 → `b33739f`; `next` and `eslint-config-next`
    16.4.2).
-2. **M6: Personal equipment:** implementation finished on `feature/personal-equipment`
-   (PR #10); merge only after the owner's explicit final approval and green CI, then
-   mark it ✅ here and in the milestone index.
+2. **M6: Personal equipment:** done (PR #10 → `868da23`).
 3. **M7: Places and map** next, in its own session and only with approval; M8 route
    follows M7; then M9 overview (including the private "My checklist" card, which
    reuses `personalProgress`) and M10 hardening. See the
@@ -227,7 +220,7 @@ See [architecture.md](architecture.md). Key entry points:
 milestone yet and needs explicit scheduling approval; it depends on a production email
 provider (§8).
 
-Inputs from M4 and M5 for later milestones:
+Inputs from M4, M5 and M6 for later milestones:
 
 - **Signals:** add an area counter to `trip_signals` with a **deferred** constraint
   trigger calling `private.bump_trip_signal(<trip id column>, <counter>)` (D51), extend
@@ -246,4 +239,9 @@ Inputs from M4 and M5 for later milestones:
   chosen one in view; E2E helpers in `e2e/support/{tasks,equipment}.ts` (including
   `equipmentText`, which formats the real message files).
 - **M9** reuses `taskDueState` / `groupTasks` and `groupProgress` / `itemState` for the
-  Overview cards.
+  Overview cards, and `personalProgress` with the private `personalKeys` cache for the
+  "My checklist" card ([handoff from M6](milestones/M09-overview-readiness.md#handoff-from-m6)).
+- **Private data (M6):** a per-user table uses `user_id = (select current_user_id())` on
+  every policy, a composite FK to `trip_members` that cascades, no publication and no
+  signal; fetchers filter on the caller too, and its E2E reuses the network sweep in
+  `e2e/personal-equipment.spec.ts`.

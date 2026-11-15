@@ -1,6 +1,6 @@
 # M6 — Personal equipment
 
-**Status:** 🚧 In progress (plan approved 2026-10-23; all four phases done, awaiting the owner's final approval to merge PR #10)
+**Status:** ✅ Completed (PR #10 → merge commit `868da23`, 2026-11-15)
 **Depends on:** M5 (templates, categories)
 
 ## Before implementation
@@ -134,9 +134,9 @@ include_personal, group_item_ids)` raises `not_supported` when `include_personal
 
 ## After implementation
 
-**Implementation finished 2026-10-30** on `feature/personal-equipment` (draft PR #10).
-Not merged: the owner's explicit final approval is required. The milestone is
-"completed" only once the PR is merged with every CI job green.
+**Completed 2026-11-15:** PR #10 merged into `main` as `868da23` after the owner's final
+approval, with all three CI jobs green on the PR head `4d6e518` (implementation finished
+2026-10-30).
 
 ### What was implemented
 
@@ -270,25 +270,27 @@ Teeth:
 
 ### Git commits and pull requests
 
-- Branch `feature/personal-equipment`, draft PR #10 (not merged).
+- Branch `feature/personal-equipment` (kept on GitHub), PR #10 → merge commit `868da23`
+  on `main` (2026-11-15).
 - Commits:
   - Phase 1: `1d9f3ef` database and `ed60350` docs.
   - D55: `5df6f42` (fix) and `d71b6f5` (docs).
   - `7f0af81` the E2E focus-keeper wait.
   - Phase 2: `29538bb` server layer and `7e7ed82` docs.
   - Phase 3: `7fccc86` UI and `1e6576d` docs.
-  - Phase 4: the personal E2E suite and this record.
-- CI: all three jobs green on every checkpoint head (`1e6576d` most recently); Phase 4's
-  head is reported in the final checkpoint.
+  - Phase 4: `2d66d15` the personal E2E suite and `4d6e518` this record.
+- CI: all three jobs green on every checkpoint head and on the PR head `4d6e518`
+  (run 41040319988: lint/types/unit/build; pgTAP 709; integration 97 and E2E 305
+  passed, 11 skipped).
 
 ### Completion status
 
-🚧 Implementation finished and verified locally. Awaiting the owner's final approval;
-then the PR is merged with a merge commit after CI passes on its head.
+✅ Completed: merged with a merge commit after the owner's final approval; local and CI
+results identical.
 
 ### Remaining work
 
-- Merge PR #10 after approval. After the merge, update the status and the milestone index
-  to ✅ and write the handoff.
-- **M7 (Places and map)** may start afterwards in its own session, with its approval. The
-  B1 backlog stays unscheduled.
+- **M7 (Places and map)** is next, in its own session and only after its plan is
+  approved. The B1 backlog stays unscheduled.
+- **M9** builds the private "My checklist" Overview card on M6; see the
+  [handoff from M6](M09-overview-readiness.md#handoff-from-m6).

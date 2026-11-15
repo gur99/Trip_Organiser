@@ -49,6 +49,29 @@ it.
 - Analytics.
 - Notifications.
 
+## Handoff from M6
+
+M6 (personal equipment, merged as `868da23`) built what the private card needs. Verify
+it in the code before planning; this list is a starting point, not a plan.
+
+- **Data:** `fetchPersonalItems(supabase, tripId, userId)` in
+  `src/features/personal-equipment/personal-equipment.ts` (always filtered on the
+  caller's id as well as RLS) and the private key `personalKeys.list(tripId)` =
+  `['me', 'trip', id, 'personal-equipment']`, `staleTime: 0`, refetched on focus, never
+  Realtime (D17), removed on `membership_ended`. Reuse that cache; never add a shared
+  aggregate or a signal for it (D53).
+- **Progress:** `personalProgress(items)` in `src/domain/personal-progress.ts` (packed
+  items of all items, plus ready / not ready; `complete` only when every item is packed;
+  an empty list has `total = 0`, so show an empty state, not 0% or 100%).
+- **"Group items I'm bringing":** the caller's shares from the shared equipment list
+  (`tripKeys.equipment`), as in `personal-equipment/components/bringing-section.tsx`;
+  their count is kept apart from the checklist progress.
+- **Deep links:** the Equipment page reads `?tab=group|mine` (`src/domain/equipment-tabs.ts`)
+  and the Group filter `?filter=`.
+- **Privacy test pattern:** `e2e/personal-equipment.spec.ts` records every request and
+  response body and every Realtime frame of a browser context (`recordTraffic`) and
+  searches them for a unique marker; reuse it for the two-user Overview E2E.
+
 ## After implementation
 
 _Not started._
