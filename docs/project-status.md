@@ -184,10 +184,12 @@ See [architecture.md](architecture.md). Key entry points:
 ## 9. Repository and branch state
 
 - Repository: <https://github.com/gur99/Trip_Organiser> (private). The default branch is `main`.
-- `main` = `868da23` (the M6 merge, PR #10, on top of `5dc1eca`: the Next.js 16.4.2
-  patch merge `b33739f`, PR #9, and the M5 merge `092fd3b`, PR #8) plus this
-  documentation commit. CI was green on all 3 jobs for the M6 PR head `4d6e518`, and
-  earlier for `871ac9b`, `2a1d7a6` and `5dc1eca`. M4's intermediate commits `a11b98d`
+- `main` = `17e224a` (PR #11: the M5 equipment soak test made deterministic, after it
+  failed once on `main` at `f1a6be7`, run 43722110055) on top of the M6 completion docs
+  `f1a6be7` and the M6 merge `868da23` (PR #10, on top of `5dc1eca`: the Next.js 16.4.2
+  patch merge `b33739f`, PR #9, and the M5 merge `092fd3b`, PR #8), plus this
+  documentation commit. CI was green on all 3 jobs for the PR heads `9bd9c39` (PR #11)
+  and `4d6e518` (M6), and earlier for `871ac9b`, `2a1d7a6` and `5dc1eca`. M4's intermediate commits `a11b98d`
   and `41cdf66` do not build on their own (a staged file move landed early); every other
   commit builds, and history was not rewritten (owner decision).
 - `references/` holds the owner's design reference images (including
@@ -199,8 +201,8 @@ See [architecture.md](architecture.md). Key entry points:
 - Merged branches kept on GitHub: `feature/authentication`, `docs/milestone-workflow`,
   `feature/trips-core`, `docs/design-guidelines`, `feature/design-refresh`,
   `feature/membership-invitations`, `feature/tasks`, `feature/group-equipment`,
-  `fix/next-security-patch`, `feature/personal-equipment`. Delete them only with
-  approval.
+  `fix/next-security-patch`, `feature/personal-equipment`, `fix/soak-test-determinism`.
+  Delete them only with approval.
 - Local development: Docker plus `npm run db:start`, then `npm run env:local`, then
   `npm run dev`. Full instructions are in `README.md`. In an older shell session Docker may
   need `sg docker -c "…"` (for example `npm run db:types` and `npm run db:test`).
