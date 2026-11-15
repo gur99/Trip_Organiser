@@ -23,6 +23,8 @@ export function Toaster({
         closeButtonAriaLabel: closeLabel,
         classNames: {
           toast: "font-sans text-sm shadow-raised",
+          // WCAG 2.2 target size: Sonner's own close button is 20 × 20 px.
+          closeButton: "!size-6",
           success: "[&_[data-icon]]:text-success",
           error: "[&_[data-icon]]:text-destructive",
         },

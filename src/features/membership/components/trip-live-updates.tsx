@@ -15,6 +15,7 @@ import { createClient } from "@/lib/supabase/client";
 
 import { consumeIntentionalExit } from "../intentional-exit";
 import { fetchTripSignal, tripKeys } from "../participants";
+import { personalKeys } from "@/features/personal-equipment/personal-equipment";
 
 /**
  * Keeps an open trip current (D41). Renders nothing.
@@ -63,6 +64,7 @@ export function TripLiveUpdates({
     if (ended.current) return;
     ended.current = true;
     queryClient.removeQueries({ queryKey: tripKeys.all(tripId) });
+    queryClient.removeQueries({ queryKey: personalKeys.list(tripId) });
     if (!consumeIntentionalExit(tripId)) toast(t("accessEnded"));
     router.replace("/");
   });

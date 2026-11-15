@@ -112,6 +112,19 @@ export async function fetchEquipment(
   return data.map(toGroupItem);
 }
 
+/** How many group items the trip has (shared data; the trip-deletion dialog, D54). */
+export async function countGroupItems(
+  supabase: Client,
+  tripId: string,
+): Promise<number> {
+  const { count, error } = await supabase
+    .from("group_items")
+    .select("id", { count: "exact", head: true })
+    .eq("trip_id", tripId);
+  if (error) throw error;
+  return count ?? 0;
+}
+
 /** The seeded starter templates, in their fixed order (D20). */
 export async function fetchTemplates(
   supabase: Client,

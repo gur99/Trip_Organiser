@@ -7,6 +7,7 @@ import {
   getActiveInvites,
   getParticipants,
 } from "@/features/membership/queries";
+import { getOwnPersonalItemCount } from "@/features/personal-equipment/queries";
 import { getTripForMember } from "@/features/trips/queries";
 import { getCurrentProfile } from "@/lib/auth/session";
 
@@ -28,9 +29,11 @@ export default async function TripParticipantsPage({
     getCurrentProfile(),
   ]);
   if (!trip || !profile) notFound();
-  const [participants, invites] = await Promise.all([
+  const [participants, invites, ownPersonalItems] = await Promise.all([
     getParticipants(trip.id),
     trip.myRole === "owner" ? getActiveInvites(trip.id) : Promise.resolve([]),
+    // Only the caller's own items, for their leave warning (D54).
+    getOwnPersonalItemCount(trip.id, profile.id),
   ]);
 
   return (
@@ -39,6 +42,7 @@ export default async function TripParticipantsPage({
       myUserId={profile.id}
       initialParticipants={participants}
       initialInvites={invites}
+      ownPersonalItems={ownPersonalItems}
     />
   );
 }

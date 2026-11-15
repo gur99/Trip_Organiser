@@ -1,6 +1,12 @@
 "use client";
 
-import { ChevronLeft, ChevronRight, LoaderCircle, Users } from "lucide-react";
+import {
+  ChevronLeft,
+  ChevronRight,
+  LoaderCircle,
+  LockKeyhole,
+  Users,
+} from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useId, useState } from "react";
 import { toast } from "sonner";
@@ -17,11 +23,12 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { IconSquare } from "@/components/ui/icon-square";
+import { useRefreshPersonalItems } from "@/features/personal-equipment/use-personal-mutations";
 import { cn } from "@/lib/utils";
 
 import { applyTemplate } from "../actions";
 import { categoryStyle } from "../category-style";
-import type { EquipmentTemplate } from "../equipment";
+import type { EquipmentTemplate, TemplateItem } from "../equipment";
 import type { EquipmentErrorKey } from "../errors";
 import { useFocusAboveActions } from "../use-focus-above-actions";
 import { useRefreshEquipment } from "../use-equipment-mutations";
@@ -30,87 +37,126 @@ import { SHEET_SCROLL, STICKY_FOOTER } from "./item-sheet";
 /** The same comparison apply_template uses (trimmed, NFC, case-insensitive). */
 const nameKey = (name: string) => name.normalize("NFC").trim().toLowerCase();
 
+type Part = "group" | "personal";
+
 /**
- * Starting from a template (D20, D52): pick one, then review its group items. Every
- * item can be left out; items the list already has are shown and skipped. Quantities
- * are suggestions for about four people and nothing is assigned. The personal part
- * of templates arrives with M6 and is not shown here.
+ * Starting from a template (D20, D52, D54): pick one, then review its items in two
+ * clearly separate parts, group equipment (shared with everyone) and the caller's
+ * personal items (only ever added to their own list). The part of the tab the
+ * dialog was opened from starts selected; the other starts unselected and can be
+ * switched on. Every item can be left out; items a list already has are shown and
+ * skipped. Quantities are suggestions and nothing is assigned.
  */
 export function TemplateDialog({
   open,
   onOpenChange,
   tripId,
   templates,
-  existingNames,
+  startWith,
+  existingGroupNames,
+  existingPersonalNames,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   tripId: string;
   templates: EquipmentTemplate[];
-  existingNames: string[];
+  /** The part that starts selected: the tab the dialog was opened from. */
+  startWith: Part;
+  existingGroupNames: string[];
+  /** The caller's own checklist only. */
+  existingPersonalNames: string[];
 }) {
   const t = useTranslations("equipment");
-  const refresh = useRefreshEquipment(tripId);
+  const refreshGroup = useRefreshEquipment(tripId);
+  const refreshPersonal = useRefreshPersonalItems(tripId);
   const keepFocusVisible = useFocusAboveActions<HTMLDivElement>();
   const [templateId, setTemplateId] = useState<string | null>(null);
-  const [selected, setSelected] = useState<Set<string>>(new Set());
+  const [selected, setSelected] = useState<Record<Part, Set<string>>>({
+    group: new Set(),
+    personal: new Set(),
+  });
   const [pending, setPending] = useState(false);
   const [errorKey, setErrorKey] = useState<EquipmentErrorKey>();
-  const allId = useId();
-  const listId = useId();
 
   const template = templates.find((candidate) => candidate.id === templateId);
-  const existing = new Set(existingNames.map(nameKey));
-  const addable = (template?.group ?? []).filter(
-    (item) => !existing.has(nameKey(item.name)),
-  );
-  const chosen = addable.filter((item) => selected.has(item.id));
+  const existing: Record<Part, Set<string>> = {
+    group: new Set(existingGroupNames.map(nameKey)),
+    personal: new Set(existingPersonalNames.map(nameKey)),
+  };
+  const addable = (part: Part) =>
+    (template?.[part] ?? []).filter(
+      (item) => !existing[part].has(nameKey(item.name)),
+    );
+  const chosen = (part: Part) =>
+    addable(part).filter((item) => selected[part].has(item.id));
+  const chosenCount = chosen("group").length + chosen("personal").length;
 
   function reset() {
     setTemplateId(null);
-    setSelected(new Set());
+    setSelected({ group: new Set(), personal: new Set() });
     setErrorKey(undefined);
   }
 
   function choose(next: EquipmentTemplate) {
+    const all = (part: Part) =>
+      new Set(
+        next[part]
+          .filter((item) => !existing[part].has(nameKey(item.name)))
+          .map((item) => item.id),
+      );
     setTemplateId(next.id);
     setErrorKey(undefined);
-    setSelected(
-      new Set(
-        next.group
-          .filter((item) => !existing.has(nameKey(item.name)))
-          .map((item) => item.id),
-      ),
-    );
+    setSelected({
+      group: startWith === "group" ? all("group") : new Set(),
+      personal: startWith === "personal" ? all("personal") : new Set(),
+    });
   }
 
-  function toggle(id: string, on: boolean) {
+  function setPart(part: Part, ids: Set<string>) {
+    setSelected((current) => ({ ...current, [part]: ids }));
+  }
+
+  function toggle(part: Part, id: string, on: boolean) {
     setSelected((current) => {
-      const next = new Set(current);
+      const next = new Set(current[part]);
       if (on) next.add(id);
       else next.delete(id);
-      return next;
+      return { ...current, [part]: next };
     });
   }
 
   async function apply() {
-    if (!template || chosen.length === 0 || pending) return;
+    if (!template || chosenCount === 0 || pending) return;
+    const groupIds = chosen("group").map((item) => item.id);
+    const personalIds = chosen("personal").map((item) => item.id);
     setPending(true);
     setErrorKey(undefined);
     try {
       const result = await applyTemplate(
         tripId,
         template.id,
-        chosen.map((item) => item.id),
+        groupIds,
+        personalIds,
       );
       if (result.ok) {
-        await refresh();
-        toast.success(
-          t("toast.templateApplied", {
-            added: result.added,
-            skipped: result.skipped,
-          }),
-        );
+        if (groupIds.length > 0) {
+          await refreshGroup();
+          toast.success(
+            t("toast.templateApplied", {
+              added: result.added,
+              skipped: result.skipped,
+            }),
+          );
+        }
+        if (personalIds.length > 0) {
+          await refreshPersonal();
+          toast.success(
+            t("toast.templateAppliedPersonal", {
+              added: result.personalAdded,
+              skipped: result.personalSkipped,
+            }),
+          );
+        }
         reset();
         onOpenChange(false);
         return;
@@ -123,12 +169,8 @@ export function TemplateDialog({
     }
   }
 
-  const allState =
-    chosen.length === 0
-      ? false
-      : chosen.length === addable.length
-        ? true
-        : "indeterminate";
+  const parts: Part[] =
+    startWith === "group" ? ["group", "personal"] : ["personal", "group"];
 
   return (
     <Dialog
@@ -183,8 +225,9 @@ export function TemplateDialog({
                         )}
                       </span>
                       <span className="text-sm text-muted-foreground">
-                        {t("templateDialog.itemCount", {
-                          count: candidate.group.length,
+                        {t("templateDialog.itemCounts", {
+                          group: candidate.group.length,
+                          personal: candidate.personal.length,
                         })}
                       </span>
                     </span>
@@ -197,99 +240,32 @@ export function TemplateDialog({
               ))}
             </ul>
           ) : (
-            <section
-              aria-labelledby={`${listId}-title`}
-              className="flex flex-col gap-2"
-            >
-              <div className="flex items-start gap-3">
-                <IconSquare icon={Users} size="sm" />
-                <div className="flex min-w-0 flex-col gap-0.5">
-                  <h3 id={`${listId}-title`} className="font-semibold">
-                    {t("templateDialog.groupTitle")}
-                  </h3>
-                  <p className="text-sm text-muted-foreground">
-                    {t("templateDialog.groupHint")}
-                  </p>
-                </div>
-              </div>
-              {addable.length > 0 ? (
-                <div className="flex items-center gap-1 border-b pb-1">
-                  <Checkbox
-                    id={allId}
-                    checked={allState}
-                    onCheckedChange={(checked) =>
-                      setSelected(
-                        checked === true
-                          ? new Set(addable.map((item) => item.id))
-                          : new Set(),
-                      )
-                    }
-                  />
-                  <label
-                    htmlFor={allId}
-                    className="flex-1 cursor-pointer py-2 font-semibold"
-                  >
-                    {t("templateDialog.includeGroup", {
-                      count: chosen.length,
-                      total: addable.length,
-                    })}
-                  </label>
-                </div>
-              ) : null}
-              <ul className="flex max-h-[45vh] flex-col overflow-y-auto">
-                {template.group.map((item) => {
-                  const already = existing.has(nameKey(item.name));
-                  const id = `${listId}-${item.id}`;
-                  const style = categoryStyle({
-                    kind: "builtin",
-                    key: item.category,
-                  });
-                  return (
-                    <li
-                      key={item.id}
-                      data-testid="template-item"
-                      className="flex items-center gap-1"
-                    >
-                      <Checkbox
-                        id={id}
-                        checked={!already && selected.has(item.id)}
-                        disabled={already || pending}
-                        onCheckedChange={(checked) =>
-                          toggle(item.id, checked === true)
-                        }
-                      />
-                      <label
-                        htmlFor={id}
-                        className="flex min-w-0 flex-1 cursor-pointer items-center gap-3 py-2"
-                      >
-                        <IconSquare
-                          icon={style.icon}
-                          tone={style.tone}
-                          size="sm"
-                        />
-                        <span className="flex min-w-0 flex-col">
-                          {/* Aligned to the page's start; the name keeps its own direction. */}
-                          <span className="font-medium [overflow-wrap:anywhere]">
-                            <bdi>{item.name}</bdi>
-                          </span>
-                          <span className="text-sm text-muted-foreground">
-                            {already
-                              ? t("templateDialog.already")
-                              : t("templateDialog.itemMeta", {
-                                  category: t(`categories.${item.category}`),
-                                  count: item.defaultQuantity,
-                                })}
-                          </span>
-                        </span>
-                      </label>
-                    </li>
-                  );
-                })}
-              </ul>
+            <>
+              {parts.map((part) => (
+                <TemplatePart
+                  key={part}
+                  part={part}
+                  items={template[part]}
+                  existing={existing[part]}
+                  selected={selected[part]}
+                  addableCount={addable(part).length}
+                  chosenCount={chosen(part).length}
+                  disabled={pending}
+                  onAll={(on) =>
+                    setPart(
+                      part,
+                      on
+                        ? new Set(addable(part).map((item) => item.id))
+                        : new Set(),
+                    )
+                  }
+                  onToggle={(id, on) => toggle(part, id, on)}
+                />
+              ))}
               <p className="text-sm text-muted-foreground">
                 {t("templateDialog.suggestions")}
               </p>
-            </section>
+            </>
           )}
 
           {errorKey ? (
@@ -312,7 +288,7 @@ export function TemplateDialog({
               <Button
                 type="button"
                 onClick={apply}
-                disabled={pending || chosen.length === 0}
+                disabled={pending || chosenCount === 0}
               >
                 {pending ? (
                   <>
@@ -320,7 +296,7 @@ export function TemplateDialog({
                     {t("templateDialog.applying")}
                   </>
                 ) : (
-                  t("templateDialog.apply", { count: chosen.length })
+                  t("templateDialog.apply", { count: chosenCount })
                 )}
               </Button>
             ) : null}
@@ -328,5 +304,140 @@ export function TemplateDialog({
         </div>
       </DialogContent>
     </Dialog>
+  );
+}
+
+/** One part of the preview: a heading that says who sees it, then its items. */
+function TemplatePart({
+  part,
+  items,
+  existing,
+  selected,
+  addableCount,
+  chosenCount,
+  disabled,
+  onAll,
+  onToggle,
+}: {
+  part: Part;
+  items: TemplateItem[];
+  existing: Set<string>;
+  selected: Set<string>;
+  addableCount: number;
+  chosenCount: number;
+  disabled: boolean;
+  onAll: (on: boolean) => void;
+  onToggle: (id: string, on: boolean) => void;
+}) {
+  const t = useTranslations("equipment");
+  const id = useId();
+  if (items.length === 0) return null;
+  const personal = part === "personal";
+  const allState =
+    chosenCount === 0
+      ? false
+      : chosenCount === addableCount
+        ? true
+        : "indeterminate";
+
+  return (
+    <section
+      aria-labelledby={`${id}-title`}
+      data-testid={`template-${part}`}
+      className={cn(
+        "flex flex-col gap-2 rounded-xl border p-3",
+        personal && "border-primary/25 bg-primary-tint/40",
+      )}
+    >
+      <div className="flex items-start gap-3">
+        <IconSquare icon={personal ? LockKeyhole : Users} size="sm" />
+        <div className="flex min-w-0 flex-col gap-0.5">
+          <h3 id={`${id}-title`} className="font-semibold">
+            {personal
+              ? t("templateDialog.personalTitle")
+              : t("templateDialog.groupTitle")}
+          </h3>
+          <p className="text-sm text-muted-foreground">
+            {personal
+              ? t("templateDialog.personalHint")
+              : t("templateDialog.groupHint")}
+          </p>
+        </div>
+      </div>
+      {addableCount > 0 ? (
+        <div className="flex items-center gap-1 border-b pb-1">
+          <Checkbox
+            id={`${id}-all`}
+            checked={allState}
+            disabled={disabled}
+            onCheckedChange={(checked) => onAll(checked === true)}
+          />
+          <label
+            htmlFor={`${id}-all`}
+            className="flex-1 cursor-pointer py-2 font-semibold"
+          >
+            {personal
+              ? t("templateDialog.includePersonal", {
+                  count: chosenCount,
+                  total: addableCount,
+                })
+              : t("templateDialog.includeGroup", {
+                  count: chosenCount,
+                  total: addableCount,
+                })}
+          </label>
+        </div>
+      ) : null}
+      <ul className="flex flex-col">
+        {items.map((item) => {
+          const already = existing.has(nameKey(item.name));
+          const itemId = `${id}-${item.id}`;
+          const style = categoryStyle({ kind: "builtin", key: item.category });
+          return (
+            <li
+              key={item.id}
+              data-testid="template-item"
+              className="flex items-center gap-1"
+            >
+              <Checkbox
+                id={itemId}
+                checked={!already && selected.has(item.id)}
+                disabled={already || disabled}
+                onCheckedChange={(checked) =>
+                  onToggle(item.id, checked === true)
+                }
+              />
+              <label
+                htmlFor={itemId}
+                className="flex min-w-0 flex-1 cursor-pointer items-center gap-3 py-2"
+              >
+                <IconSquare icon={style.icon} tone={style.tone} size="sm" />
+                <span className="flex min-w-0 flex-col">
+                  {/* Aligned to the page's start; the name keeps its own direction. */}
+                  <span className="font-medium [overflow-wrap:anywhere]">
+                    <bdi>{item.name}</bdi>
+                  </span>
+                  <span className="text-sm text-muted-foreground">
+                    {already
+                      ? personal
+                        ? t("templateDialog.alreadyPersonal")
+                        : t("templateDialog.already")
+                      : personal
+                        ? t("templateDialog.personalMeta", {
+                            category: t(`categories.${item.category}`),
+                            count: item.defaultQuantity,
+                          })
+                        : t("templateDialog.itemMeta", {
+                            category: t(`categories.${item.category}`),
+                            count: item.defaultQuantity,
+                          })}
+                  </span>
+                </span>
+              </label>
+            </li>
+          );
+        })}
+      </ul>
+    </section>
   );
 }

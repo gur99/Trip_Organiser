@@ -8,6 +8,7 @@ import {
   equipmentText,
   getShares,
   itemNames,
+  personalNames,
   seedItems,
   setShareElsewhere,
 } from "./support/equipment";
@@ -361,7 +362,7 @@ for (const locale of ["en", "he"] as const) {
       await expect(page.locator("[data-item-open]")).toHaveCount(2);
     });
 
-    test("templates: deselect items, skip ones already listed; names stay English; personal items stay hidden", async ({
+    test("templates: deselect items, skip ones already listed; names stay English; the personal part starts off from the Group tab", async ({
       page,
     }) => {
       const { owner, tripId } = await sharedTrip(locale, "eq-t");
@@ -380,11 +381,26 @@ for (const locale of ["en", "he"] as const) {
           name: t("templateDialog.groupTitle"),
         }),
       ).toBeVisible();
-      // Personal items (M6) are never shown in M5.
-      await expect(sheet(page).getByText("Sleeping bag")).toHaveCount(0);
+      // The personal part is shown apart and starts off from the Group tab (D54).
+      const personalPart = sheet(page).getByTestId("template-personal");
+      await expect(
+        personalPart.getByRole("heading", {
+          name: t("templateDialog.personalTitle"),
+        }),
+      ).toBeVisible();
+      await expect(
+        personalPart.getByRole("checkbox").first(),
+      ).not.toBeChecked();
+      await expect(
+        personalPart
+          .getByTestId("template-item")
+          .filter({ has: page.getByText("Sleeping bag", { exact: true }) })
+          .getByRole("checkbox"),
+      ).not.toBeChecked();
 
       const templateRow = (name: string) =>
         sheet(page)
+          .getByTestId("template-group")
           .getByTestId("template-item")
           .filter({
             has: page.getByText(name, { exact: true }),
@@ -409,6 +425,7 @@ for (const locale of ["en", "he"] as const) {
       expect(stored).toContain("Trash bag roll");
       expect(stored).not.toContain("Tarp");
       expect(stored).not.toContain("Sleeping bag");
+      expect(await personalNames(tripId, owner.id)).toEqual([]);
       expect(stored.filter((name) => name.toLowerCase() === "tent")).toEqual([
         "tent",
       ]);
@@ -524,14 +541,17 @@ for (const locale of ["en", "he"] as const) {
       await input.fill("2");
       await expect(input).toBeInViewport({ ratio: 1 });
       await expect(save).toBeInViewport({ ratio: 1 });
-      const inputBox = (await input.boundingBox())!;
-      const footerBox = (await sheet(page)
-        .locator('[data-slot="dialog-footer"]')
-        .boundingBox())!;
-      // The focused field sits above the action bar, never under it.
-      expect(inputBox.y + inputBox.height).toBeLessThanOrEqual(
-        footerBox.y + 0.5,
-      );
+      // The focused field sits above the action bar, never under it. The focus
+      // keeper scrolls one animation frame after the resize, so wait for it rather
+      // than reading the boxes once.
+      const footer = sheet(page).locator('[data-slot="dialog-footer"]');
+      await expect
+        .poll(async () => {
+          const inputBox = (await input.boundingBox())!;
+          const footerBox = (await footer.boundingBox())!;
+          return inputBox.y + inputBox.height - (footerBox.y + 0.5);
+        })
+        .toBeLessThanOrEqual(0);
       expect(await horizontalOverflow(page)).toBeLessThanOrEqual(0);
       const sheetOverflow = await sheet(page).evaluate(
         (element) => element.scrollWidth - element.clientWidth,

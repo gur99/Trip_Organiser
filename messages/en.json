@@ -186,14 +186,15 @@
       "body": "The trip and all of its data are deleted for everyone. This can't be undone.",
       "lostTitle": "What will be deleted",
       "lostDetails": "Trip details, dates and the cover photo",
-      "lostShared": "Everything shared in this trip",
-      "lostChecklists": "Every participant's personal checklist for this trip",
+      "lostShared": "Everything shared in this trip{groupItems, plural, =0 {} one {, including # group equipment item} other {, including # group equipment items}}",
+      "lostChecklists": "Every other participant's private checklist (only they can see what's on it)",
       "participants": "{count, plural, =0 {No one else has access to this trip.} one {# other participant will lose access.} other {# other participants will lose access.}}",
       "confirmLabel": "Type the trip name to confirm",
       "confirmHint": "Type <bdi>{name}</bdi> exactly.",
       "confirm": "Delete permanently",
       "deleting": "Deleting…",
-      "cancel": "Cancel"
+      "cancel": "Cancel",
+      "lostMyChecklist": "Your personal checklist{count, plural, =0 { (empty)} one { (# item)} other { (# items)}}"
     },
     "edit": "Edit trip",
     "stats": {
@@ -447,7 +448,7 @@
       "cardBody": "You'll lose access to the trip. To come back, you'll need a new invitation.",
       "button": "Leave trip",
       "title": "Leave this trip?",
-      "body": "You lose access right away, and your personal checklist for this trip is permanently deleted. This can't be undone.",
+      "body": "You lose access right away. Group equipment you were bringing becomes unassigned, and your personal checklist for this trip{count, plural, =0 {} one { (# item)} other { (# items)}} is permanently deleted. This can't be undone.",
       "confirm": "Leave trip",
       "pending": "Leaving…",
       "done": "You left the trip."
@@ -659,19 +660,24 @@
     "templateDialog": {
       "open": "Start from a template",
       "title": "Start from a template",
-      "description": "Pick a template to see its shared items. Nothing is assigned, and every quantity can be changed later.",
-      "previewDescription": "Untick anything the group doesn't need. Quantities are suggestions for about four people.",
-      "itemCount": "{count, plural, one {# shared item} other {# shared items}}",
+      "description": "Pick a template to see its items. Nothing is assigned, and every quantity can be changed later.",
+      "previewDescription": "Untick anything you don't need. Quantities are suggestions; group ones are for about four people.",
       "groupTitle": "Group equipment (shared with everyone)",
       "groupHint": "Everyone on the trip sees these items.",
       "includeGroup": "Include group equipment ({count} of {total})",
       "itemMeta": "{category} · needs {count}",
       "already": "Already on the list",
-      "suggestions": "Items already on the list are skipped.",
+      "suggestions": "Items already on a list are skipped.",
       "apply": "{count, plural, =0 {Add items} one {Add # item} other {Add # items}}",
       "applying": "Adding…",
       "back": "All templates",
-      "cancel": "Cancel"
+      "cancel": "Cancel",
+      "itemCounts": "{group, plural, one {# shared item} other {# shared items}} · {personal, plural, one {# personal} other {# personal}}",
+      "personalTitle": "Your personal items (only you)",
+      "personalHint": "Added only to your own checklist. No one else can see them, not even the trip owner.",
+      "includePersonal": "Include your personal items ({count} of {total})",
+      "personalMeta": "{category} · {count, plural, one {# item} other {# items}}",
+      "alreadyPersonal": "Already on your checklist"
     },
     "toast": {
       "added": "Item added",
@@ -681,7 +687,8 @@
       "moved": "Moved",
       "statusReset": "<bdi>{name}</bdi>'s <bdi>{item}</bdi> is Not ready again",
       "templateApplied": "{added, plural, =0 {No new items} one {# item added} other {# items added}}{skipped, plural, =0 {} one { (# already on the list)} other { (# already on the list)}}",
-      "statusResetMine": "Your <bdi>{item}</bdi> is Not ready again"
+      "statusResetMine": "Your <bdi>{item}</bdi> is Not ready again",
+      "templateAppliedPersonal": "{added, plural, =0 {No new items for your checklist} one {# item added to your checklist} other {# items added to your checklist}}{skipped, plural, =0 {} one { (# already on it)} other { (# already on it)}}"
     },
     "empty": {
       "title": "No group equipment yet",
@@ -750,6 +757,79 @@
       "notAParticipant": "That person is no longer part of this trip.",
       "templateNotFound": "This template isn't available.",
       "tryAgain": "That didn't go through because of a simultaneous change. Please try again."
+    },
+    "tabs": {
+      "label": "Equipment lists",
+      "group": "Group",
+      "mine": "Mine"
+    }
+  },
+  "personalEquipment": {
+    "title": "My checklist",
+    "summary": "{count, plural, =0 {No items yet} one {# item} other {# items}}",
+    "privacy": "Only you can see this checklist. No one else on the trip can, not even the trip owner.",
+    "progress": {
+      "label": "{packed} of {total} packed",
+      "allPacked": "All {count} packed",
+      "none": "Nothing to pack yet",
+      "ready": "{count} ready",
+      "notReady": "{count} not ready"
+    },
+    "quickAdd": {
+      "label": "New item for my checklist",
+      "placeholder": "Add an item, for example Passport",
+      "quantity": "How many",
+      "decrease": "Fewer",
+      "increase": "More",
+      "submit": "Add",
+      "adding": "Adding…"
+    },
+    "row": {
+      "quantity": "×{count}",
+      "statusButton": "{item}: {status}. Mark as {next}"
+    },
+    "empty": {
+      "title": "Your checklist is empty",
+      "body": "Add what you need to bring, or start from a template. Only you will see it."
+    },
+    "sheet": {
+      "description": "Only you can see this item.",
+      "close": "Close",
+      "quantity": "How many",
+      "status": "Status",
+      "delete": "Delete item",
+      "deletedElsewhere": "This item was deleted on another of your devices. Nothing here can be saved any more.",
+      "save": "Save",
+      "saving": "Saving…",
+      "cancel": "Cancel"
+    },
+    "deleteDialog": {
+      "title": "Delete <bdi>{name}</bdi>?",
+      "body": "It's removed from your checklist. This can't be undone.",
+      "confirm": "Delete",
+      "pending": "Deleting…",
+      "cancel": "Cancel"
+    },
+    "toast": {
+      "added": "Added to your checklist",
+      "saved": "Saved",
+      "deleted": "Item deleted"
+    },
+    "bringing": {
+      "title": "Group items I'm bringing",
+      "description": "Your share of the group equipment. Everyone on the trip sees who brings what.",
+      "count": "{packed} of {count} packed",
+      "empty": "You're not bringing any group items yet.",
+      "emptyAction": "See group equipment",
+      "share": "Your {count} of {required}"
+    },
+    "errors": {
+      "unexpected": "Something went wrong. Please try again.",
+      "tripNotFound": "This trip isn't available to you anymore.",
+      "itemNotFound": "This item no longer exists. It may have been deleted on another of your devices.",
+      "deletionInProgress": "This trip is being deleted, so your checklist can't be changed.",
+      "invalid": "Please check the highlighted fields.",
+      "tryAgain": "That didn't go through. Please try again."
     }
   }
 }

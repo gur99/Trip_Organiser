@@ -179,6 +179,78 @@ enforce anything. [`00_foundation.test.sql`]
   (`tests/integration/group-equipment.test.ts`) and E2E (`e2e/group-equipment.spec.ts`);
   each protection was disabled once to show its test fails.
 
+## Personal equipment (M6)
+
+- **Owner of the row only (D16).** Every policy on `personal_items` is
+  `user_id = (select private.current_user_id())`, so the Trip Owner, other Editors,
+  outsiders and revoked sessions read nothing and their updates and deletes affect
+  0 rows (no error, so nothing reveals that a row exists). Inserts also require
+  membership of the trip. A pgTAP guard checks that all four policies start with
+  that condition and apply to signed-in users only.
+- **Ownership cannot be forged or moved.** `user_id` comes from the column default
+  (`current_user_id()`); clients have no INSERT or UPDATE grant on `user_id` or
+  `trip_id`, the insert policy refuses another user's id even if that grant were
+  ever widened (tested), and `guard_row_update` makes both columns immutable even
+  for privileged code.
+- **No data outlives membership (D21).** The composite FK `(trip_id, user_id)` →
+  `trip_members` cascades: leaving, removal and trip deletion delete the user's items
+  in the same transaction. Ownership transfer grants no access to anyone's list.
+- **Nothing reads another user's list.** No view or helper touches the table; a pgTAP
+  guard fails if any function other than `apply_template` mentions it.
+  `apply_template` (SECURITY DEFINER) inserts only with `user_id = caller` and
+  compares names only with the caller's own list, so its added/skipped counts reveal
+  nothing about other users (tested both ways).
+- **Never published and never signalled (D17, D41, D53).** Not in any publication and
+  no change-signal trigger, so no Realtime payload, no `postgres_changes` event and no
+  `trip_signals` counter moves when someone edits their private list (integration
+  test with the Trip Owner and the item's owner both listening).
+- **No writes during permanent deletion (D47 pattern):** the shared guard refuses
+  writes once deletion has started, and updates and deletes match nothing then.
+- **The app adds no path around RLS.** Every fetch and write in
+  `features/personal-equipment` also filters on the caller's id (a unit test checks
+  each update and delete); server pages read only the caller's own list and own count;
+  the private cache key (`['me', …]`) is removed when membership ends; errors map to
+  translation keys (`personalEquipment.errors`), never to raw database text. Nothing
+  logs item contents.
+- **Counts never cover anyone else (D54).** The trip-deletion dialog shows the group
+  item count and the Owner's own checklist count, and mentions other participants'
+  checklists without a number; the leave dialog shows the leaver's own count; the
+  remove dialog shows no count and loads no checklist.
+- Proven with pgTAP (`08_personal_equipment.test.sql`), integration
+  (`tests/integration/personal-equipment.test.ts`: REST, RPC and Realtime with real
+  tokens, including a sweep of every trip table the Trip Owner can read) and E2E
+  (`e2e/personal-equipment.spec.ts`, en/he × phone/desktop): an Editor adds an item with
+  a unique marker through the UI, edits its note and status, and the Trip Owner then
+  browses every trip screen (dashboard, overview, both equipment tabs, tasks, map,
+  participants, settings, the deletion and remove dialogs) while the Editor keeps
+  editing. The marker is in no page, no request or response body (HTML, RSC payloads,
+  Server Action results, REST) and no Realtime frame, and every checklist request the
+  Owner's browser makes asks for the Owner's own rows. The sweep checks that it sees the
+  Owner's own item and live frames, so it cannot pass by recording nothing. Each
+  protection was disabled once to show its test fails; with only the app's filter
+  removed, RLS alone still kept the marker out (the URL check caught the change), and
+  with RLS also opened the sweep failed on the first screen.
+
+## Trip existence and deletion state (M6 review, D55)
+
+- Callers outside a trip (non-members and revoked sessions) cannot tell a trip whose
+  deletion has started from an ordinary trip or a made-up id: every insert, RPC and
+  read answers them identically (`trip_not_found`, `item_not_found`, `not
+authenticated` or the usual RLS error, depending on the path, but never different
+  per trip). Before D55, an INSERT into `tasks`, `group_items` or `personal_items`
+  raised `trip_deletion_in_progress` for a deleting trip, because the BEFORE-trigger
+  guard ran ahead of RLS, and it locked the trip row for the outsider.
+- The guards now skip outsiders' inserts (no lookup, no lock) and leave the refusal to
+  RLS; participants and privileged code still get `trip_deletion_in_progress`.
+- Already uniform and unchanged: `begin_trip_deletion` / `delete_trip` and the
+  membership RPCs check membership before locking; `accept_invite` answers `invalid`
+  for a deleting trip; allocation RPCs answer `item_not_found`; cover uploads are
+  checked by the Storage API's RLS pre-check (owner-only) before any guard runs.
+- Proven by `09_deletion_state_privacy.test.sql` (14 paths × outsider and revoked
+  session, comparing the answers for the three kinds of trip) and integration tests in
+  `trip-deletion.test.ts` (real tokens; an outsider's insert no longer waits on a
+  deletion in progress). Both fail with the old guards restored.
+
 ## Sessions and immediate global sign-out
 
 Supabase access tokens are signed JWTs. Revoking a session deletes it (and its
@@ -313,7 +385,7 @@ These are approved designs. They are not built yet.
 | M3           | Built (see "Membership and invitations").                                                                                                                                                                                                                            |
 | M4           | Built (see "Tasks").                                                                                                                                                                                                                                                 |
 | M5           | Built (see "Group equipment").                                                                                                                                                                                                                                       |
-| M6           | `personal_items`: every policy is `user_id = current_user_id()`. No RPC or view reads it. It is never published to Realtime. Deletion counts never include other users' items.                                                                                       |
+| M6           | Built (see "Personal equipment").                                                                                                                                                                                                                                    |
 | M7           | The MapTiler key is restricted to the app's origin.                                                                                                                                                                                                                  |
 | M10          | CSP and security headers. CAPTCHA (or client-IP forwarding) for Auth. Account deletion through one `server-only` service-role module. An orphan-file sweep. Per-trip row caps. Sentry with PII scrubbing.                                                            |
 | B1 (backlog) | Task email reminders (not scheduled, D48): recipients resolved from active membership at delivery time; one email per recipient (no shared address lists); elevated access confined to one server-only module or private function; no task data in logs or Realtime. |

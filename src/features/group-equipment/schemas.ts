@@ -165,14 +165,36 @@ export const transferSchema = z
 
 export type TransferInput = z.input<typeof transferSchema>;
 
-/** The template's group items the user kept in the preview (D52); at least one. */
-export const templateSelectionSchema = z
+const templateItemIds = z
   .array(z.uuid({ error: "changesInvalid" }), { error: "changesInvalid" })
-  .min(1, { error: "changesInvalid" })
   .max(200, { error: "changesInvalid" })
   .refine((ids) => new Set(ids).size === ids.length, {
     error: "changesInvalid",
   });
+
+/**
+ * The template items the user kept in the preview (D52, D54): group items for the
+ * shared list and personal items for the caller's own list. Either part may be
+ * empty, not both.
+ */
+export const templateSelectionSchema = z
+  .strictObject({ group: templateItemIds, personal: templateItemIds })
+  .refine(
+    (selection) => selection.group.length + selection.personal.length > 0,
+    {
+      error: "changesInvalid",
+    },
+  );
+
+export type TemplateSelection = z.input<typeof templateSelectionSchema>;
+
+/** Field rules shared with personal equipment (M6): same limits and messages. */
+export {
+  category as itemCategorySchema,
+  name as itemNameSchema,
+  notes as itemNotesSchema,
+  quantityRequired as itemQuantitySchema,
+};
 
 /** Field → validation key, from a Zod error (the first issue per field wins). */
 export function itemFieldErrors(

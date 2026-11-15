@@ -8,12 +8,7 @@ import { useEffect, useId, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { SectionCard } from "@/components/ui/card";
 import { EmptyState } from "@/components/ui/empty-state";
-import { IconSquare } from "@/components/ui/icon-square";
 import { ProgressBar } from "@/components/ui/progress-bar";
-import {
-  EQUIPMENT_CATEGORIES,
-  type ItemCategory,
-} from "@/domain/equipment-categories";
 import {
   EQUIPMENT_FILTERS,
   type EquipmentFilter,
@@ -29,61 +24,16 @@ import { byData, useFocusKeeper } from "@/features/tasks/use-focus-keeper";
 import { createClient } from "@/lib/supabase/client";
 import { cn } from "@/lib/utils";
 
-import { categoryStyle } from "../category-style";
 import {
   type EquipmentTemplate,
   fetchEquipment,
   type GroupItem,
 } from "../equipment";
+import { CategorySection, sectionsOf } from "./category-sections";
 import { ItemRow } from "./item-row";
 import { ItemSheet } from "./item-sheet";
 import { QuickAddItem } from "./quick-add-item";
 import { TemplateDialog } from "./template-dialog";
-
-/** A list section: one built-in category, one custom label, or no category. */
-interface Section {
-  key: string;
-  category: ItemCategory;
-  items: GroupItem[];
-}
-
-/** Built-in categories in their fixed order, then custom labels, then no category. */
-function sectionsOf(items: GroupItem[], locale: string): Section[] {
-  const builtin = new Map<string, GroupItem[]>();
-  const custom = new Map<string, GroupItem[]>();
-  const none: GroupItem[] = [];
-  for (const item of items) {
-    if (item.category?.kind === "builtin") {
-      builtin.set(item.category.key, [
-        ...(builtin.get(item.category.key) ?? []),
-        item,
-      ]);
-    } else if (item.category?.kind === "custom") {
-      custom.set(item.category.label, [
-        ...(custom.get(item.category.label) ?? []),
-        item,
-      ]);
-    } else {
-      none.push(item);
-    }
-  }
-  return [
-    ...EQUIPMENT_CATEGORIES.flatMap((key) => {
-      const list = builtin.get(key);
-      return list
-        ? [{ key, category: { kind: "builtin", key } as const, items: list }]
-        : [];
-    }),
-    ...[...custom.keys()]
-      .sort((a, b) => a.localeCompare(b, locale))
-      .map((label) => ({
-        key: `custom:${label}`,
-        category: { kind: "custom", label } as const,
-        items: custom.get(label)!,
-      })),
-    ...(none.length ? [{ key: "none", category: null, items: none }] : []),
-  ];
-}
 
 /**
  * The trip's shared group equipment (M5). Data comes from the client cache, seeded
@@ -99,6 +49,7 @@ export function EquipmentView({
   initialItems,
   initialParticipants,
   templates,
+  personalNames,
 }: {
   tripId: string;
   myUserId: string;
@@ -107,9 +58,17 @@ export function EquipmentView({
   initialItems: GroupItem[];
   initialParticipants: Participant[];
   templates: EquipmentTemplate[];
+  /** The caller's own checklist (for the template preview's personal part). */
+  personalNames: string[];
 }) {
   const t = useTranslations("equipment");
-  const [filter, setFilter] = useState<EquipmentFilter>(initialFilter);
+  // Coming back from the Mine tab remounts the list: the URL still holds the filter
+  // (on the first render it is the same value the server used).
+  const [filter, setFilter] = useState<EquipmentFilter>(() => {
+    if (typeof window === "undefined") return initialFilter;
+    const fromUrl = new URL(window.location.href).searchParams.get("filter");
+    return EQUIPMENT_FILTERS.find((option) => option === fromUrl) ?? "all";
+  });
   const [openItemId, setOpenItemId] = useState<string | null>(null);
   const [templatesOpen, setTemplatesOpen] = useState(false);
   const keepFocus = useFocusKeeper();
@@ -335,45 +294,10 @@ export function EquipmentView({
         onOpenChange={setTemplatesOpen}
         tripId={tripId}
         templates={templates}
-        existingNames={items.map((item) => item.name)}
+        startWith="group"
+        existingGroupNames={items.map((item) => item.name)}
+        existingPersonalNames={personalNames}
       />
     </div>
-  );
-}
-
-function CategorySection({
-  category,
-  children,
-}: {
-  category: ItemCategory;
-  children: React.ReactNode;
-}) {
-  const t = useTranslations("equipment.categories");
-  const id = useId();
-  const style = categoryStyle(category);
-  const count = Array.isArray(children) ? children.length : 1;
-  return (
-    <section
-      aria-labelledby={id}
-      className="rounded-2xl border bg-card p-3 shadow-soft md:p-4"
-    >
-      <h3
-        id={id}
-        className="flex items-center gap-3 px-2 pt-1 pb-2 font-semibold"
-      >
-        <IconSquare icon={style.icon} tone={style.tone} size="sm" />
-        {category?.kind === "custom" ? (
-          <span className="min-w-0 [overflow-wrap:anywhere]">
-            <bdi>{category.label}</bdi>
-          </span>
-        ) : (
-          t(category ? category.key : "none")
-        )}
-        <span className="rounded-full bg-muted px-2 py-0.5 text-caption text-muted-foreground tabular-nums">
-          {count}
-        </span>
-      </h3>
-      <ul className="flex flex-col divide-y">{children}</ul>
-    </section>
   );
 }

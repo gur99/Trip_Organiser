@@ -44,7 +44,8 @@ const TEXT = {
     lost: [
       "Trip details, dates and the cover photo",
       "Everything shared in this trip",
-      "Every participant's personal checklist for this trip",
+      "Your personal checklist (empty)",
+      "Every other participant's private checklist (only they can see what's on it)",
       "1 other participant will lose access.",
     ],
   },
@@ -66,7 +67,8 @@ const TEXT = {
     lost: [
       "פרטי הטיול, התאריכים ותמונת השער",
       "כל מה ששותף בטיול",
-      "רשימת הציוד האישית של כל משתתף בטיול הזה",
+      "רשימת הציוד האישית שלך (ריקה)",
+      "רשימת הציוד הפרטית של כל משתתף אחר (רק הם רואים מה יש בה)",
       "משתתף אחד נוסף יאבד את הגישה.",
     ],
   },

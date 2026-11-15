@@ -69,11 +69,14 @@ export function ParticipantsView({
   myUserId,
   initialParticipants,
   initialInvites,
+  ownPersonalItems,
 }: {
   tripId: string;
   myUserId: string;
   initialParticipants: Participant[];
   initialInvites: InviteLink[];
+  /** How many items the caller's own checklist holds (never anyone else's). */
+  ownPersonalItems: number;
 }) {
   const t = useTranslations("participants");
   const { data: participants = initialParticipants } = useQuery({
@@ -153,7 +156,7 @@ export function ParticipantsView({
               {null}
             </SectionCard>
           ) : (
-            <LeaveTripCard tripId={tripId} />
+            <LeaveTripCard tripId={tripId} personalItems={ownPersonalItems} />
           )}
         </div>
       </div>
@@ -423,7 +426,17 @@ function InviteLinksCard({
   );
 }
 
-function LeaveTripCard({ tripId }: { tripId: string }) {
+/**
+ * Leaving: the warning says the leaver's group shares become unassigned and their
+ * own checklist (with its size, theirs only) is deleted (D21, D54).
+ */
+function LeaveTripCard({
+  tripId,
+  personalItems,
+}: {
+  tripId: string;
+  personalItems: number;
+}) {
   const t = useTranslations("participants.leave");
   const router = useRouter();
   const [open, setOpen] = useState(false);
@@ -449,7 +462,7 @@ function LeaveTripCard({ tripId }: { tripId: string }) {
         onOpenChange={setOpen}
         destructive
         title={t("title")}
-        description={t("body")}
+        description={t("body", { count: personalItems })}
         confirmLabel={t("confirm")}
         pendingLabel={t("pending")}
         action={async () => {

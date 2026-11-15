@@ -177,6 +177,60 @@ export type Database = {
           },
         ];
       };
+      personal_items: {
+        Row: {
+          category: Database["public"]["Enums"]["equipment_category"] | null;
+          created_at: string;
+          custom_category: string | null;
+          id: string;
+          name: string;
+          notes: string | null;
+          quantity: number;
+          status: Database["public"]["Enums"]["allocation_status"];
+          trip_id: string;
+          updated_at: string;
+          user_id: string;
+          version: number;
+        };
+        ComputedFields: never;
+        Insert: {
+          category?: Database["public"]["Enums"]["equipment_category"] | null;
+          created_at?: string;
+          custom_category?: string | null;
+          id?: string;
+          name: string;
+          notes?: string | null;
+          quantity?: number;
+          status?: Database["public"]["Enums"]["allocation_status"];
+          trip_id: string;
+          updated_at?: string;
+          user_id?: string;
+          version?: number;
+        };
+        Update: {
+          category?: Database["public"]["Enums"]["equipment_category"] | null;
+          created_at?: string;
+          custom_category?: string | null;
+          id?: string;
+          name?: string;
+          notes?: string | null;
+          quantity?: number;
+          status?: Database["public"]["Enums"]["allocation_status"];
+          trip_id?: string;
+          updated_at?: string;
+          user_id?: string;
+          version?: number;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "personal_items_owner_is_participant";
+            columns: ["trip_id", "user_id"];
+            isOneToOne: false;
+            referencedRelation: "trip_members";
+            referencedColumns: ["trip_id", "user_id"];
+          },
+        ];
+      };
       profiles: {
         Row: {
           avatar_path: string | null;
@@ -523,11 +577,14 @@ export type Database = {
           p_group_item_ids?: string[];
           p_include_group: boolean;
           p_include_personal: boolean;
+          p_personal_item_ids?: string[];
           p_template_id: string;
           p_trip_id: string;
         };
         Returns: {
           added: number;
+          personal_added: number;
+          personal_skipped: number;
           skipped: number;
         }[];
       };

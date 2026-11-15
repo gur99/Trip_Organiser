@@ -5,6 +5,8 @@ import { getTranslations } from "next-intl/server";
 
 import { FormAlert } from "@/components/forms/form-alert";
 import { SectionCard } from "@/components/ui/card";
+import { getGroupItemCount } from "@/features/group-equipment/queries";
+import { getOwnPersonalItemCount } from "@/features/personal-equipment/queries";
 import { CoverManager } from "@/features/trips/components/cover-manager";
 import { DeleteTripDialog } from "@/features/trips/components/delete-trip-dialog";
 import { TripDetailsList } from "@/features/trips/components/trip-details-list";
@@ -14,6 +16,7 @@ import {
   getTripForMember,
   tripFormValues,
 } from "@/features/trips/queries";
+import { getCurrentProfile } from "@/lib/auth/session";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("trip.settings");
@@ -48,7 +51,15 @@ export default async function TripSettingsPage({
     );
   }
 
-  const coverUrl = (await getCoverUrls([trip], "cover"))[trip.id] ?? null;
+  const [coverUrls, profile, groupItems] = await Promise.all([
+    getCoverUrls([trip], "cover"),
+    getCurrentProfile(),
+    getGroupItemCount(trip.id),
+  ]);
+  if (!profile) notFound();
+  const coverUrl = coverUrls[trip.id] ?? null;
+  // The Owner's own checklist only: other participants' lists are never counted.
+  const ownPersonalItems = await getOwnPersonalItemCount(trip.id, profile.id);
 
   return (
     <div className="flex max-w-2xl flex-col gap-6">
@@ -97,6 +108,8 @@ export default async function TripSettingsPage({
           tripId={trip.id}
           tripName={trip.name}
           otherParticipants={trip.participantCount - 1}
+          groupItems={groupItems}
+          ownPersonalItems={ownPersonalItems}
           triggerLabel={t("deleteButton")}
         />
       </SectionCard>

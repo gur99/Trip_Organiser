@@ -925,7 +925,7 @@ describe("templates", () => {
     expect(data).toEqual([{ name: "Camp stove" }, { name: "Tent" }]);
   });
 
-  it("personal items are refused until M6", async () => {
+  it("personal items go only to the caller's own list, never the shared one (M6)", async () => {
     const tripId = await sharedTrip("Template Personal");
     const result = await owner.client.rpc("apply_template", {
       p_trip_id: tripId,
@@ -933,7 +933,22 @@ describe("templates", () => {
       p_include_group: true,
       p_include_personal: true,
     });
-    expect(result.error?.message).toBe("not_supported");
+    expect(result.error).toBeNull();
+    expect(result.data?.[0]).toEqual({
+      added: 2,
+      skipped: 0,
+      personal_added: 1,
+      personal_skipped: 0,
+    });
+    const { data: shared } = await admin
+      .from("group_items")
+      .select("name")
+      .eq("trip_id", tripId)
+      .order("name");
+    expect(shared).toEqual([{ name: "Camp stove" }, { name: "Tent" }]);
+    const personal = await sql<{ user_id: string; name: string }[]>`
+      select user_id, name from public.personal_items where trip_id = ${tripId}`;
+    expect(personal).toEqual([{ user_id: owner.id, name: "Sleeping bag" }]);
   });
 });
 
